@@ -75,6 +75,62 @@
       cursor: pointer;
     }
 
+    #bot-select,
+    #bot-select::picker(select) {
+      appearance: base-select;
+    }
+
+    #bot-select {
+      min-inline-size: min(345px, 82vw);
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      line-height: 1.25;
+    }
+
+    #bot-select::picker-icon {
+      color: var(--muted);
+      transition: transform 150ms ease-out;
+    }
+
+    #bot-select:open::picker-icon {
+      transform: rotate(180deg);
+    }
+
+    #bot-select::picker(select) {
+      margin-block-start: 6px;
+      padding: 0.35rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      box-shadow: 0 14px 36px rgb(0 0 0 / 0.55);
+      max-block-size: min(75dvh, 520px);
+    }
+
+    #bot-select option {
+      padding: 0.42rem 0.65rem;
+      border-radius: 6px;
+      color: var(--text);
+      font-size: 0.875rem;
+      cursor: pointer;
+      gap: 0.5rem;
+    }
+
+    #bot-select option:hover {
+      background: #203d2e;
+    }
+
+    #bot-select option:checked {
+      background: #1f4733;
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    #bot-select option::checkmark {
+      color: var(--gold);
+    }
+
     button.ctrl-btn.primary {
       background: #1f7a4a;
       border-color: #2ea164;
@@ -495,7 +551,7 @@
     <h1>♥ Hearts AI — 100-Point Match <span class="pill" style="font-size:0.72rem;font-weight:500;">100% Browser WebAssembly</span></h1>
     <div class="controls">
       <label for="bot-select">Opponents:</label>
-      <select id="bot-select"></select>
+      <select id="bot-select" name="opponent"></select>
       <button type="button" id="new-match-btn" class="ctrl-btn primary">New 100-Pt Match</button>
     </div>
   </header>
@@ -624,7 +680,11 @@
         botSelect.value = selectedKey;
         return;
       }
-      for (const b of bots) {
+      // If the browser lacks customizable <select> (e.g. Firefox on macOS),
+      // list strongest-first so the default bot sits at index 0 and native
+      // macOS menus open downward showing every model instead of clipping at the top.
+      const ordered = CSS.supports("appearance", "base-select") ? bots : [...bots].reverse();
+      for (const b of ordered) {
         const opt = document.createElement("option");
         opt.value = b.key;
         opt.textContent = b.label;
