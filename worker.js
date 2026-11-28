@@ -2,14 +2,17 @@ import initHeartsWasm from './hearts_wasm.js';
 
 const BOT_KEY_TO_ID = {
   random: 0,
-  smart: 1,
-  ismcts_2k: 2,
-  l3_gm_boss: 3,
-  nnue_4k: 4,
-  v2c_solo: 5,
-  v2c_fast: 6,
-  v2c_eq8k: 7,
-  v2c_boss: 8,
+  dumb: 1,
+  smart_v2: 2,
+  mc: 3,
+  mc_dumb: 4,
+  ismcts_2k: 5,
+  l3_gm_boss: 6,
+  nnue_4k: 7,
+  v2c_solo: 8,
+  v2c_fast: 9,
+  v2c_eq8k: 10,
+  v2c_boss: 11,
 };
 
 let wasm = null;
@@ -60,8 +63,8 @@ async function ensureReady() {
     wasm._wasm_init_weights(ptrNnue, ptrV, ptrP, ptrPass);
 
     const [lo, hi] = randomSeedPair();
-    // Default to L6 Boss v2c (id=8)
-    wasm._wasm_new_hand(8, 1, lo, hi);
+    // Default to L6 Boss v2c (id=11)
+    wasm._wasm_new_hand(11, 1, lo, hi);
   })();
   return readyPromise;
 }
@@ -78,7 +81,7 @@ self.onmessage = async (event) => {
     if (path === '/api/state') {
       ptr = wasm._wasm_get_state();
     } else if (path === '/api/new') {
-      const botId = BOT_KEY_TO_ID[body?.opponent] ?? 8;
+      const botId = BOT_KEY_TO_ID[body?.opponent] ?? 11;
       const reset = body?.reset_match ? 1 : 0;
       const [lo, hi] = randomSeedPair();
       ptr = wasm._wasm_new_hand(botId, reset, lo, hi);
