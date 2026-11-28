@@ -552,6 +552,7 @@
     <div class="controls">
       <label for="bot-select">Opponents:</label>
       <select id="bot-select" name="opponent"></select>
+      <button type="button" id="download-log-btn" class="ctrl-btn" hidden>Download Log</button>
       <button type="button" id="new-match-btn" class="ctrl-btn primary">New 100-Pt Match</button>
     </div>
   </header>
@@ -573,6 +574,7 @@
 
     <div class="banner" id="end-banner" hidden aria-live="polite">
       <span id="end-text"></span>
+      <button type="button" id="end-download-log-btn" class="ctrl-btn" hidden>Download Log</button>
       <button type="button" id="next-hand-btn" class="ctrl-btn primary">Deal Next Hand</button>
     </div>
 
@@ -612,6 +614,7 @@
         <tbody id="standings-body"></tbody>
       </table>
       <form method="dialog" class="dialog-actions">
+        <button type="button" id="dialog-download-log-btn" class="ctrl-btn" hidden>Download Match Log (.json)</button>
         <button type="submit" value="close" class="ctrl-btn">Review Table</button>
         <button type="submit" value="new-match" class="ctrl-btn primary" autofocus>Play New 100-Pt Match</button>
       </form>
@@ -630,8 +633,102 @@
     let shownMatchModalForHand = -1;
 
     const botSelect = document.getElementById("bot-select");
+    const downloadLogBtn = document.getElementById("download-log-btn");
+    const endDownloadLogBtn = document.getElementById("end-download-log-btn");
+    const dialogDownloadLogBtn = document.getElementById("dialog-download-log-btn");
     const newMatchBtn = document.getElementById("new-match-btn");
     const nextHandBtn = document.getElementById("next-hand-btn");
+
+    const MATCH_LOG_STORAGE_KEY = "hearts_ai_match_log_v1";
+    const SEAT_SHORT = ["You", "West", "North", "East"];
+    let matchLog = (() => {
+      try {
+        const raw = localStorage.getItem(MATCH_LOG_STORAGE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
+      }
+    })();
+
+    function updateLogButtons() {
+      const n = matchLog && Array.isArray(matchLog.hands) ? matchLog.hands.length : 0;
+      const show = n > 0;
+      const suffix = n === 1 ? "1 hand" : `${n} hands`;
+      downloadLogBtn.hidden = !show;
+      downloadLogBtn.textContent = `Download Log (${suffix})`;
+      endDownloadLogBtn.hidden = !show;
+      endDownloadLogBtn.textContent = `Download Log (${suffix})`;
+      dialogDownloadLogBtn.hidden = !show;
+    }
+
+    function recordCompletedHand(snap) {
+      if (!snap || !snap.completed_hand_log) return;
+      const entry = snap.completed_hand_log;
+      const nowIso = new Date().toISOString().slice(0, 19);
+      const botMeta = (snap.bots_available || []).find((b) => b.key === snap.opponent_key);
+      const botLabel = botMeta ? botMeta.label : snap.opponent_key;
+
+      const sameHand1 =
+        matchLog &&
+        entry.hand_number === 1 &&
+        matchLog.opponent_key === snap.opponent_key &&
+        matchLog.hands.length === 1 &&
+        JSON.stringify(matchLog.hands[0].dealt_hands) === JSON.stringify(entry.dealt_hands);
+      if (sameHand1) {
+        updateLogButtons();
+        return;
+      }
+
+      // Start fresh matchLog on Hand 1 or opponent switch
+      if (!matchLog || entry.hand_number === 1 || matchLog.opponent_key !== snap.opponent_key) {
+        matchLog = {
+          started_at: nowIso,
+          updated_at: nowIso,
+          opponent_key: snap.opponent_key,
+          opponent_label: botLabel,
+          match_target: snap.match_target,
+          hands_played: 0,
+          match_done: false,
+          match_winners: [],
+          final_scores: { You: 0, West: 0, North: 0, East: 0 },
+          hands: [],
+        };
+      }
+      if (!matchLog.hands.some((h) => h.hand_number === entry.hand_number)) {
+        matchLog.hands.push(entry);
+      }
+      matchLog.updated_at = nowIso;
+      matchLog.hands_played = snap.hands_played;
+      matchLog.match_done = snap.match_done;
+      matchLog.match_winners = (snap.match_winners || []).map((w) => SEAT_SHORT[w]);
+      matchLog.final_scores = {
+        You: snap.session_scores[0],
+        West: snap.session_scores[1],
+        North: snap.session_scores[2],
+        East: snap.session_scores[3],
+      };
+      try {
+        localStorage.setItem(MATCH_LOG_STORAGE_KEY, JSON.stringify(matchLog));
+      } catch {
+        // Ignore storage quota errors in private browsing
+      }
+      updateLogButtons();
+    }
+
+    function downloadMatchLog() {
+      if (!matchLog || !matchLog.hands || matchLog.hands.length === 0) return;
+      const stamp = new Date().toISOString().replace(/[-:]/g, "").replace("T", "_").slice(0, 15);
+      const fname = `match_${stamp}_${matchLog.opponent_key}.json`;
+      const blob = new Blob([JSON.stringify(matchLog, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = fname;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
     const endBanner = document.getElementById("end-banner");
     const endText = document.getElementById("end-text");
     const passBanner = document.getElementById("pass-banner");
@@ -734,6 +831,10 @@
 
     function render(snap, overrideTrick = null, winnerSeat = null) {
       state = snap;
+      if (snap.done && snap.completed_hand_log) {
+        recordCompletedHand(snap);
+      }
+      updateLogButtons();
       populateBotSelect(snap.bots_available, snap.opponent_key);
 
       const isPassing = snap.phase === "pass";
@@ -990,6 +1091,10 @@
     nextHandBtn.addEventListener("click", () => startNewHand(Boolean(state && state.match_done)));
     newMatchBtn.addEventListener("click", () => startNewHand(true));
     botSelect.addEventListener("change", () => startNewHand(true));
+    downloadLogBtn.addEventListener("click", downloadMatchLog);
+    endDownloadLogBtn.addEventListener("click", downloadMatchLog);
+    dialogDownloadLogBtn.addEventListener("click", downloadMatchLog);
+    updateLogButtons();
 
     (async () => {
       const token = ++runToken;
