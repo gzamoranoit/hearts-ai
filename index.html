@@ -552,7 +552,6 @@
     <div class="controls">
       <label for="bot-select">Opponents:</label>
       <select id="bot-select" name="opponent"></select>
-      <button type="button" id="download-log-btn" class="ctrl-btn" hidden>Download Log</button>
       <button type="button" id="new-match-btn" class="ctrl-btn primary">New 100-Pt Match</button>
     </div>
   </header>
@@ -574,7 +573,6 @@
 
     <div class="banner" id="end-banner" hidden aria-live="polite">
       <span id="end-text"></span>
-      <button type="button" id="end-download-log-btn" class="ctrl-btn" hidden>Download Log</button>
       <button type="button" id="next-hand-btn" class="ctrl-btn primary">Deal Next Hand</button>
     </div>
 
@@ -633,8 +631,6 @@
     let shownMatchModalForHand = -1;
 
     const botSelect = document.getElementById("bot-select");
-    const downloadLogBtn = document.getElementById("download-log-btn");
-    const endDownloadLogBtn = document.getElementById("end-download-log-btn");
     const dialogDownloadLogBtn = document.getElementById("dialog-download-log-btn");
     const newMatchBtn = document.getElementById("new-match-btn");
     const nextHandBtn = document.getElementById("next-hand-btn");
@@ -652,13 +648,7 @@
 
     function updateLogButtons() {
       const n = matchLog && Array.isArray(matchLog.hands) ? matchLog.hands.length : 0;
-      const show = n > 0;
-      const suffix = n === 1 ? "1 hand" : `${n} hands`;
-      downloadLogBtn.hidden = !show;
-      downloadLogBtn.textContent = `Download Log (${suffix})`;
-      endDownloadLogBtn.hidden = !show;
-      endDownloadLogBtn.textContent = `Download Log (${suffix})`;
-      dialogDownloadLogBtn.hidden = !show;
+      dialogDownloadLogBtn.hidden = n === 0;
     }
 
     function recordCompletedHand(snap) {
@@ -1091,8 +1081,6 @@
     nextHandBtn.addEventListener("click", () => startNewHand(Boolean(state && state.match_done)));
     newMatchBtn.addEventListener("click", () => startNewHand(true));
     botSelect.addEventListener("change", () => startNewHand(true));
-    downloadLogBtn.addEventListener("click", downloadMatchLog);
-    endDownloadLogBtn.addEventListener("click", downloadMatchLog);
     dialogDownloadLogBtn.addEventListener("click", downloadMatchLog);
     updateLogButtons();
 
