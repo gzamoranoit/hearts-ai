@@ -1,0 +1,944 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hearts AI — 100-Point Table</title>
+  <style>
+    :root {
+      --bg: #0b1611;
+      --felt-center: #19613a;
+      --felt-edge: #0f3d24;
+      --panel: #13251c;
+      --border: #2a4a38;
+      --text: #f3f7f4;
+      --muted: #a6bfb0;
+      --gold: #facc15;
+      --cyan: #38bdf8;
+      --red: #dc2626;
+      --ink: #111827;
+      --card-bg: #fffdf9;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.75rem 1.25rem;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      letter-spacing: 0.01em;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .controls label {
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+
+    select, button.ctrl-btn {
+      min-block-size: 36px;
+      padding: 0.35rem 0.75rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #1a3326;
+      color: var(--text);
+      font-size: 0.875rem;
+      cursor: pointer;
+    }
+
+    button.ctrl-btn.primary {
+      background: #1f7a4a;
+      border-color: #2ea164;
+      font-weight: 600;
+    }
+
+    button.ctrl-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    :where(button, select) {
+      transition: box-shadow 150ms ease-out, scale 150ms ease-out, transform 150ms ease-out, background-color 150ms ease-out;
+    }
+
+    button:not(:disabled):hover {
+      box-shadow: 0 4px 12px rgb(0 0 0 / 0.35);
+    }
+
+    button:not(:disabled):active {
+      scale: 0.96;
+    }
+
+    :where(button, select):focus-visible {
+      outline: 3px solid var(--gold);
+      outline-offset: 3px;
+    }
+
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem;
+      gap: 0.8rem;
+      max-width: 1020px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.55rem;
+      font-size: 0.88rem;
+    }
+
+    .pill {
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .pill.active {
+      border-color: var(--gold);
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    .pill.broken {
+      border-color: #ef4444;
+      color: #fca5a5;
+    }
+
+    .pill.passed-info {
+      border-color: #3b82f6;
+      color: #bfdbfe;
+    }
+
+    .table-grid {
+      width: 100%;
+      flex: 1;
+      min-height: 345px;
+      background: radial-gradient(circle at center, var(--felt-center) 0%, var(--felt-edge) 100%);
+      border: 6px solid #2b1d12;
+      border-radius: 28px;
+      box-shadow: inset 0 0 40px rgb(0 0 0 / 0.45), 0 12px 30px rgb(0 0 0 / 0.45);
+      display: grid;
+      grid-template-columns: 195px 1fr 195px;
+      grid-template-rows: auto 1fr auto;
+      align-items: center;
+      justify-items: center;
+      padding: 1rem;
+      gap: 0.5rem;
+    }
+
+    .seat {
+      background: rgb(11 22 17 / 0.82);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.55rem 0.8rem;
+      min-width: 165px;
+      text-align: center;
+    }
+
+    .seat.turn {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 2px rgb(250 204 21 / 0.28);
+    }
+
+    .seat-north { grid-column: 2; grid-row: 1; }
+    .seat-west  { grid-column: 1; grid-row: 2; }
+    .seat-east  { grid-column: 3; grid-row: 2; }
+    .seat-south { grid-column: 2; grid-row: 3; }
+
+    .seat-name {
+      font-weight: 600;
+      font-size: 0.86rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .seat-meta {
+      font-size: 0.79rem;
+      color: var(--muted);
+    }
+
+    .seat-match {
+      font-size: 0.82rem;
+      margin-top: 0.15rem;
+      color: #e5f5ec;
+    }
+
+    .seat-match strong {
+      color: var(--gold);
+    }
+
+    .void-tags {
+      margin-top: 0.25rem;
+      display: flex;
+      justify-content: center;
+      gap: 0.25rem;
+      flex-wrap: wrap;
+      min-height: 1.1rem;
+    }
+
+    .void-tag {
+      font-size: 0.72rem;
+      padding: 0.05rem 0.35rem;
+      border-radius: 4px;
+      background: rgb(255 255 255 / 0.1);
+      color: #d1e7d9;
+    }
+
+    .trick-area {
+      grid-column: 2;
+      grid-row: 2;
+      display: grid;
+      grid-template-columns: 82px 82px 82px;
+      grid-template-rows: 108px 108px;
+      align-items: center;
+      justify-items: center;
+      gap: 0.35rem;
+    }
+
+    .slot-north { grid-column: 2; grid-row: 1; }
+    .slot-west  { grid-column: 1; grid-row: 1 / span 2; }
+    .slot-east  { grid-column: 3; grid-row: 1 / span 2; }
+    .slot-south { grid-column: 2; grid-row: 2; }
+
+    .card-slot {
+      width: 74px;
+      height: 104px;
+      border-radius: 10px;
+      border: 1px dashed rgb(255 255 255 / 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .played-card {
+      width: 74px;
+      height: 104px;
+      border-radius: 10px;
+      background: var(--card-bg);
+      color: var(--ink);
+      border: 2px solid #d1d5db;
+      box-shadow: 0 6px 14px rgb(0 0 0 / 0.38);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 0.35rem 0.45rem;
+      font-weight: 700;
+      user-select: none;
+    }
+
+    .played-card.red { color: var(--red); }
+    .played-card.winner {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgb(250 204 21 / 0.55), 0 8px 18px rgb(0 0 0 / 0.45);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .played-card {
+        animation: pop-in 160ms ease-out both;
+      }
+      @keyframes pop-in {
+        from { opacity: 0; transform: scale(0.86); }
+        to { opacity: 1; transform: scale(1); }
+      }
+    }
+
+    .card-corner {
+      font-size: 0.95rem;
+      line-height: 1;
+      align-self: flex-start;
+    }
+
+    .card-center {
+      font-size: 1.75rem;
+      line-height: 1;
+      align-self: center;
+    }
+
+    .card-corner-bottom {
+      font-size: 0.95rem;
+      line-height: 1;
+      align-self: flex-end;
+      transform: rotate(180deg);
+    }
+
+    .hand-section {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .hand-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.45rem;
+      min-height: 122px;
+      padding: 0.45rem 0.35rem 0.25rem;
+    }
+
+    button.hand-card {
+      position: relative;
+      width: 72px;
+      height: 104px;
+      border-radius: 10px;
+      background: var(--card-bg);
+      color: var(--ink);
+      border: 2px solid #cbd5e1;
+      box-shadow: 0 4px 10px rgb(0 0 0 / 0.3);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 0.35rem 0.42rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button.hand-card.red { color: var(--red); }
+
+    button.hand-card.legal {
+      border-color: var(--gold);
+      transform: translateY(-4px);
+    }
+
+    button.hand-card.legal:hover {
+      transform: translateY(-12px);
+      box-shadow: 0 10px 20px rgb(0 0 0 / 0.45);
+    }
+
+    button.hand-card.pass-selected {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgb(56 189 248 / 0.45), 0 10px 20px rgb(0 0 0 / 0.45);
+      transform: translateY(-16px);
+    }
+
+    button.hand-card.received-card::after {
+      content: "NEW";
+      position: absolute;
+      top: -9px;
+      right: -6px;
+      background: #0284c7;
+      color: #ffffff;
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 0.1rem 0.32rem;
+      border-radius: 999px;
+      border: 1px solid #bae6fd;
+    }
+
+    button.hand-card:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .banner {
+      padding: 0.7rem 1.15rem;
+      border-radius: 12px;
+      background: #173326;
+      border: 1px solid var(--gold);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.85rem;
+      font-size: 0.94rem;
+    }
+
+    .banner.pass-banner {
+      border-color: var(--cyan);
+      background: #102a36;
+    }
+
+    .banner[hidden] { display: none; }
+
+    /* Native modal <dialog> for 100-Point Match Over */
+    dialog {
+      padding: 0;
+      border: 1px solid var(--gold);
+      border-radius: 16px;
+      background: var(--panel);
+      color: var(--text);
+      max-width: 440px;
+      width: calc(100% - 2rem);
+      box-shadow: 0 24px 60px rgb(0 0 0 / 0.65);
+    }
+
+    dialog[open] {
+      display: flex;
+      flex-direction: column;
+    }
+
+    dialog:modal {
+      overscroll-behavior: contain;
+    }
+
+    dialog::backdrop {
+      background: rgb(5 12 9 / 0.74);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+
+    .dialog-body {
+      padding: 1.35rem 1.5rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .dialog-body h1 {
+      margin: 0;
+      font-size: 1.3rem;
+      color: var(--gold);
+    }
+
+    .dialog-body p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .standings-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    .standings-table caption {
+      text-align: left;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 0.4rem;
+    }
+
+    .standings-table th,
+    .standings-table td {
+      padding: 0.45rem 0.6rem;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    .standings-table td.num,
+    .standings-table th.num {
+      text-align: right;
+    }
+
+    .standings-table tr.winner-row td {
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .dialog-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.6rem;
+      margin-top: 0.25rem;
+    }
+
+    @media (max-width: 720px) {
+      .table-grid {
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: auto auto auto auto;
+      }
+      .seat-north { grid-column: 1 / span 2; grid-row: 1; }
+      .seat-west  { grid-column: 1; grid-row: 2; }
+      .seat-east  { grid-column: 2; grid-row: 2; }
+      .trick-area { grid-column: 1 / span 2; grid-row: 3; }
+      .seat-south { grid-column: 1 / span 2; grid-row: 4; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>♥ Hearts AI — 100-Point Match <span class="pill" style="font-size:0.72rem;font-weight:500;">100% Browser WebAssembly</span></h1>
+    <div class="controls">
+      <label for="bot-select">Opponents:</label>
+      <select id="bot-select"></select>
+      <button type="button" id="new-match-btn" class="ctrl-btn primary">New 100-Pt Match</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="status-bar">
+      <span class="pill" id="hand-pill">Hand 1 · Pass Left</span>
+      <span class="pill" id="trick-pill">Passing Phase</span>
+      <span class="pill" id="hearts-pill">Hearts Unbroken</span>
+      <span class="pill active" id="turn-pill" aria-live="polite">Loading WebAssembly AI (~1.2 MB)...</span>
+      <span class="pill passed-info" id="passed-pill" hidden></span>
+    </div>
+
+    <div class="banner pass-banner" id="pass-banner" hidden aria-live="polite">
+      <span id="pass-text">Select 3 cards to pass</span>
+      <button type="button" id="confirm-pass-btn" class="ctrl-btn primary" disabled>Pass 3 Cards (0/3)</button>
+      <button type="button" id="clear-pass-btn" class="ctrl-btn">Clear</button>
+    </div>
+
+    <div class="banner" id="end-banner" hidden aria-live="polite">
+      <span id="end-text"></span>
+      <button type="button" id="next-hand-btn" class="ctrl-btn primary">Deal Next Hand</button>
+    </div>
+
+    <div class="table-grid">
+      <div class="seat seat-north" id="seat-2"></div>
+      <div class="seat seat-west" id="seat-1"></div>
+
+      <div class="trick-area">
+        <div class="card-slot slot-north" id="slot-2"></div>
+        <div class="card-slot slot-west" id="slot-1"></div>
+        <div class="card-slot slot-east" id="slot-3"></div>
+        <div class="card-slot slot-south" id="slot-0"></div>
+      </div>
+
+      <div class="seat seat-east" id="seat-3"></div>
+      <div class="seat seat-south" id="seat-0"></div>
+    </div>
+
+    <div class="hand-section">
+      <div class="hand-row" id="hand-row"></div>
+    </div>
+  </main>
+
+  <dialog id="match-dialog" aria-labelledby="match-dialog-title">
+    <div class="dialog-body">
+      <h1 id="match-dialog-title">Match Complete</h1>
+      <p id="match-dialog-subtitle"></p>
+      <table class="standings-table">
+        <caption>Final 100-Point Standings (lowest score wins)</caption>
+        <thead>
+          <tr>
+            <th scope="col">Rank</th>
+            <th scope="col">Player</th>
+            <th scope="col" class="num">Total Pts</th>
+          </tr>
+        </thead>
+        <tbody id="standings-body"></tbody>
+      </table>
+      <form method="dialog" class="dialog-actions">
+        <button type="submit" value="close" class="ctrl-btn">Review Table</button>
+        <button type="submit" value="new-match" class="ctrl-btn primary" autofocus>Play New 100-Pt Match</button>
+      </form>
+    </div>
+  </dialog>
+
+  <script type="module">
+    const SUIT_SYMBOLS = ["♣", "♦", "♠", "♥"];
+    const SUIT_NAMES = ["Clubs", "Diamonds", "Spades", "Hearts"];
+    const RANK_NAMES = ["2", "3", "4", "5", "6", "7", "8", "9", "10", "Jack", "Queen", "King", "Ace"];
+
+    let state = null;
+    let busy = false;
+    let runToken = 0;
+    let selectedPass = new Set();
+    let shownMatchModalForHand = -1;
+
+    const botSelect = document.getElementById("bot-select");
+    const newMatchBtn = document.getElementById("new-match-btn");
+    const nextHandBtn = document.getElementById("next-hand-btn");
+    const endBanner = document.getElementById("end-banner");
+    const endText = document.getElementById("end-text");
+    const passBanner = document.getElementById("pass-banner");
+    const passText = document.getElementById("pass-text");
+    const confirmPassBtn = document.getElementById("confirm-pass-btn");
+    const clearPassBtn = document.getElementById("clear-pass-btn");
+    const passedPill = document.getElementById("passed-pill");
+    const handRow = document.getElementById("hand-row");
+    const matchDialog = document.getElementById("match-dialog");
+
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+    const engineWorker = new Worker(new URL("./worker.js", import.meta.url), { type: "module" });
+    let nextReqId = 1;
+    const pendingReqs = new Map();
+    engineWorker.onmessage = (e) => {
+      const { id, ok, data, error } = e.data;
+      const entry = pendingReqs.get(id);
+      if (!entry) return;
+      pendingReqs.delete(id);
+      if (ok) entry.resolve(data);
+      else entry.reject(new Error(error || "Wasm engine error"));
+    };
+    engineWorker.onerror = (err) => {
+      document.getElementById("turn-pill").textContent = "Engine error: " + (err.message || "check console");
+    };
+
+    function api(path, body = null) {
+      return new Promise((resolve, reject) => {
+        const id = nextReqId++;
+        pendingReqs.set(id, { resolve, reject });
+        engineWorker.postMessage({ id, path, body });
+      });
+    }
+
+    function cardMarkup(card) {
+      return `
+        <span class="card-corner">${card.rank_symbol}${card.suit_symbol}</span>
+        <span class="card-center" aria-hidden="true">${card.suit_symbol}</span>
+        <span class="card-corner-bottom" aria-hidden="true">${card.rank_symbol}${card.suit_symbol}</span>
+      `;
+    }
+
+    function populateBotSelect(bots, selectedKey) {
+      if (botSelect.options.length > 0) {
+        botSelect.value = selectedKey;
+        return;
+      }
+      for (const b of bots) {
+        const opt = document.createElement("option");
+        opt.value = b.key;
+        opt.textContent = b.label;
+        botSelect.appendChild(opt);
+      }
+      botSelect.value = selectedKey;
+    }
+
+    function openMatchDialog(snap) {
+      const winnerNames = snap.match_winners.map((p) => snap.names[p]);
+      const youWon = snap.match_winners.includes(0);
+      document.getElementById("match-dialog-title").textContent = youWon
+        ? (snap.match_winners.length > 1 ? "Shared Victory!" : "You Win the Match!")
+        : "Match Complete";
+      document.getElementById("match-dialog-subtitle").textContent =
+        `Winner${winnerNames.length > 1 ? "s" : ""}: ${winnerNames.join(" & ")} after ${snap.hands_played} hands (threshold: ${snap.match_target} pts).`;
+
+      const rows = [0, 1, 2, 3]
+        .map((p) => ({ seat: p, name: snap.names[p], score: snap.session_scores[p] }))
+        .sort((a, b) => a.score - b.score);
+
+      const tbody = document.getElementById("standings-body");
+      tbody.innerHTML = "";
+      rows.forEach((row, idx) => {
+        const tr = document.createElement("tr");
+        if (snap.match_winners.includes(row.seat)) tr.className = "winner-row";
+        tr.innerHTML = `
+          <td>#${idx + 1}</td>
+          <td>${row.name}</td>
+          <td class="num">${row.score}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      if (!matchDialog.open) {
+        matchDialog.showModal();
+      }
+    }
+
+    matchDialog.addEventListener("close", () => {
+      const action = matchDialog.returnValue;
+      matchDialog.returnValue = "";
+      if (action === "new-match") {
+        startNewHand(true);
+      }
+    });
+
+    function render(snap, overrideTrick = null, winnerSeat = null) {
+      state = snap;
+      populateBotSelect(snap.bots_available, snap.opponent_key);
+
+      const isPassing = snap.phase === "pass";
+      if (!isPassing) selectedPass.clear();
+
+      document.getElementById("hand-pill").textContent =
+        `Hand ${snap.hand_number} · ${snap.pass_label}`;
+
+      const trickNum = Math.min(snap.trick_index + 1, 13);
+      document.getElementById("trick-pill").textContent = isPassing
+        ? "3-Card Pass"
+        : (snap.done ? "Hand Complete" : `Trick ${trickNum} / 13`);
+
+      const heartsPill = document.getElementById("hearts-pill");
+      heartsPill.textContent = snap.hearts_broken ? "♥ Hearts Broken" : "Hearts Unbroken";
+      heartsPill.classList.toggle("broken", snap.hearts_broken);
+
+      // Show private reminder of the 3 cards you passed this hand
+      if (!isPassing && snap.passed_cards && snap.passed_cards.length === 3 && snap.passed_to_name) {
+        const listStr = snap.passed_cards.map((c) => `${c.rank_symbol}${c.suit_symbol}`).join(" ");
+        passedPill.textContent = `Passed to ${snap.passed_to_name}: ${listStr}`;
+        passedPill.hidden = false;
+      } else {
+        passedPill.hidden = true;
+      }
+
+      const turnPill = document.getElementById("turn-pill");
+      if (snap.match_done && winnerSeat === null) {
+        const wNames = snap.match_winners.map((p) => snap.names[p]).join(" & ");
+        turnPill.textContent = `🏆 Match Over — Winner: ${wNames}`;
+      } else if (snap.done) {
+        if (snap.moon_shooter !== null) {
+          turnPill.textContent = snap.moon_subtracted
+            ? `🌙 ${snap.names[snap.moon_shooter]} shot the moon (-26 pts)!`
+            : `🌙 ${snap.names[snap.moon_shooter]} shot the moon (+26 to others)!`;
+        } else {
+          turnPill.textContent = "Hand finished!";
+        }
+      } else if (isPassing) {
+        turnPill.textContent = `${snap.pass_label} (to ${snap.passed_to_name}) — pick 3 cards`;
+      } else if (winnerSeat !== null) {
+        turnPill.textContent = `${snap.names[winnerSeat]} wins the trick!`;
+      } else if (snap.current_player === 0) {
+        turnPill.textContent = snap.just_swapped
+          ? (snap.current_trick.length === 0 ? "Swap complete! Your turn — lead 2♣" : "Swap complete! Your turn — pick a highlighted card")
+          : "Your turn — pick a highlighted card";
+      } else {
+        turnPill.textContent = `${snap.names[snap.current_player]} is thinking...`;
+      }
+
+      // Passing banner
+      if (isPassing && !busy) {
+        passText.textContent =
+          `Hand ${snap.hand_number}: ${snap.pass_label} to ${snap.passed_to_name}. Select 3 cards to pass.`;
+        confirmPassBtn.textContent = `Pass 3 Cards (${selectedPass.size}/3)`;
+        confirmPassBtn.disabled = selectedPass.size !== 3;
+        clearPassBtn.disabled = selectedPass.size === 0;
+        passBanner.hidden = false;
+      } else {
+        passBanner.hidden = true;
+      }
+
+      // Seats (0=South/You, 1=West, 2=North, 3=East)
+      for (let p = 0; p < 4; p++) {
+        const seatEl = document.getElementById(`seat-${p}`);
+        seatEl.classList.toggle(
+          "turn",
+          !snap.done && !isPassing && winnerSeat === null && snap.current_player === p
+        );
+
+        const voidsHtml = snap.voids[p]
+          .map((isVoid, s) => (isVoid ? `<span class="void-tag">void ${SUIT_SYMBOLS[s]}</span>` : ""))
+          .join("");
+
+        seatEl.innerHTML = `
+          <div class="seat-name">${snap.names[p]}</div>
+          <div class="seat-match">Match: <strong>${snap.session_scores[p]}</strong> / ${snap.match_target}</div>
+          <div class="seat-meta">
+            Hand: ${snap.scores[p]} pts${p === 0 ? "" : ` &middot; ${snap.hand_sizes[p]} cards`}
+          </div>
+          <div class="void-tags">${voidsHtml}</div>
+        `;
+      }
+
+      // Center trick slots
+      const trickToShow = overrideTrick !== null ? overrideTrick : snap.current_trick;
+      for (let p = 0; p < 4; p++) {
+        document.getElementById(`slot-${p}`).innerHTML = "";
+      }
+      for (const entry of trickToShow) {
+        const slot = document.getElementById(`slot-${entry.player}`);
+        const div = document.createElement("div");
+        div.className = "played-card"
+          + (entry.card.is_red ? " red" : "")
+          + (winnerSeat === entry.player ? " winner" : "");
+        div.innerHTML = cardMarkup(entry.card);
+        slot.appendChild(div);
+      }
+
+      // End-of-hand / End-of-match banner
+      if (snap.done && winnerSeat === null) {
+        let moonMsg = "";
+        if (snap.moon_shooter !== null) {
+          moonMsg = snap.moon_subtracted
+            ? `🌙 ${snap.names[snap.moon_shooter]} SHOT THE MOON (-26 pts)! `
+            : `🌙 ${snap.names[snap.moon_shooter]} SHOT THE MOON (+26 to opponents)! `;
+        }
+        endText.textContent =
+          `${moonMsg}Hand pts — You: ${snap.scores[0]}, West: ${snap.scores[1]}, ` +
+          `North: ${snap.scores[2]}, East: ${snap.scores[3]}`;
+        nextHandBtn.textContent = snap.match_done ? "New 100-Pt Match" : "Deal Next Hand";
+        endBanner.hidden = false;
+
+        if (snap.match_done && shownMatchModalForHand !== snap.hands_played) {
+          shownMatchModalForHand = snap.hands_played;
+          openMatchDialog(snap);
+        }
+      } else {
+        endBanner.hidden = true;
+      }
+
+      // Human hand buttons
+      const legalSet = new Set(busy || winnerSeat !== null ? [] : snap.legal_cards);
+      const recvSet = new Set(snap.just_swapped ? snap.received_cards.map((c) => c.id) : []);
+      handRow.innerHTML = "";
+      for (const card of snap.hand) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        const isRecv = recvSet.has(card.id);
+        if (isPassing) {
+          const isPicked = selectedPass.has(card.id);
+          btn.className = "hand-card"
+            + (card.is_red ? " red" : "")
+            + (isPicked ? " pass-selected" : " legal");
+          btn.disabled = busy || (!isPicked && selectedPass.size >= 3);
+          btn.setAttribute("aria-pressed", isPicked ? "true" : "false");
+          btn.setAttribute("aria-label", `${RANK_NAMES[card.rank]} of ${SUIT_NAMES[card.suit]}`);
+          btn.innerHTML = cardMarkup(card);
+          btn.addEventListener("click", () => onTogglePassCard(card.id));
+        } else {
+          const isLegal = legalSet.has(card.id);
+          btn.className = "hand-card"
+            + (card.is_red ? " red" : "")
+            + (isLegal ? " legal" : "")
+            + (isRecv ? " received-card" : "");
+          btn.disabled = !isLegal;
+          btn.setAttribute(
+            "aria-label",
+            `${RANK_NAMES[card.rank]} of ${SUIT_NAMES[card.suit]}${isRecv ? " (newly received)" : ""}${isLegal ? "" : " (not legal)"}`
+          );
+          btn.innerHTML = cardMarkup(card);
+          btn.addEventListener("click", () => onHumanPlay(card.id));
+        }
+        handRow.appendChild(btn);
+      }
+    }
+
+    function onTogglePassCard(cardId) {
+      if (busy || !state || state.phase !== "pass") return;
+      if (selectedPass.has(cardId)) {
+        selectedPass.delete(cardId);
+      } else if (selectedPass.size < 3) {
+        selectedPass.add(cardId);
+      }
+      render(state);
+    }
+
+    async function onConfirmPass() {
+      if (busy || selectedPass.size !== 3) return;
+      const token = ++runToken;
+      busy = true;
+      const cards = Array.from(selectedPass);
+      selectedPass.clear();
+      const next = await api("/api/pass", { cards });
+      if (token !== runToken) return;
+      render(next);
+      await advanceBots(token);
+    }
+
+    async function pauseIfTrickFinished(snap, token) {
+      if (snap.trick_just_finished && snap.last_completed_trick) {
+        render(snap, snap.last_completed_trick, snap.last_trick_winner);
+        await sleep(1050);
+        if (token !== runToken) return false;
+        render(snap);
+      }
+      return true;
+    }
+
+    async function advanceBots(token) {
+      busy = true;
+      while (
+        token === runToken
+        && state
+        && !state.done
+        && state.phase === "play"
+        && state.current_player !== 0
+      ) {
+        render(state);
+        await sleep(320);
+        if (token !== runToken) return;
+        const next = await api("/api/bot_step", {});
+        if (token !== runToken) return;
+        if (next.trick_just_finished) {
+          const ok = await pauseIfTrickFinished(next, token);
+          if (!ok) return;
+        } else {
+          render(next);
+        }
+      }
+      if (token === runToken) {
+        busy = false;
+        render(state);
+      }
+    }
+
+    async function onHumanPlay(cardId) {
+      if (busy) return;
+      const token = ++runToken;
+      busy = true;
+      const next = await api("/api/play", { card: cardId });
+      if (token !== runToken) return;
+      if (next.trick_just_finished) {
+        const ok = await pauseIfTrickFinished(next, token);
+        if (!ok) return;
+      } else {
+        render(next);
+      }
+      await advanceBots(token);
+    }
+
+    async function startNewHand(resetMatch = false) {
+      const token = ++runToken;
+      busy = true;
+      selectedPass.clear();
+      if (resetMatch) shownMatchModalForHand = -1;
+      const next = await api("/api/new", {
+        opponent: botSelect.value || "v2c_boss",
+        reset_match: resetMatch,
+      });
+      if (token !== runToken) return;
+      busy = false;
+      render(next);
+      if (next.phase === "play") {
+        await advanceBots(token);
+      }
+    }
+
+    confirmPassBtn.addEventListener("click", onConfirmPass);
+    clearPassBtn.addEventListener("click", () => {
+      selectedPass.clear();
+      if (state) render(state);
+    });
+    nextHandBtn.addEventListener("click", () => startNewHand(Boolean(state && state.match_done)));
+    newMatchBtn.addEventListener("click", () => startNewHand(true));
+    botSelect.addEventListener("change", () => startNewHand(true));
+
+    (async () => {
+      const token = ++runToken;
+      const snap = await api("/api/state");
+      render(snap);
+      if (snap.phase === "play") {
+        await advanceBots(token);
+      }
+    })();
+  </script>
+</body>
+</html>
