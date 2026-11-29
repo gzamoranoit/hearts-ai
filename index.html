@@ -529,8 +529,170 @@
     .dialog-actions {
       display: flex;
       justify-content: flex-end;
+      flex-wrap: wrap;
       gap: 0.6rem;
       margin-top: 0.25rem;
+    }
+
+    /* Multiplayer Lobby Dialog & Copy Button */
+    #mp-dialog {
+      max-width: 500px;
+      border-color: var(--cyan);
+    }
+
+    #mp-dialog .dialog-body h1 {
+      color: var(--cyan);
+    }
+
+    .mp-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .mp-field label {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .mp-input {
+      min-block-size: 38px;
+      padding: 0.45rem 0.7rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0d1d15;
+      color: var(--text);
+      font-size: 0.9rem;
+      width: 100%;
+    }
+
+    .mp-input:focus-visible {
+      outline: 3px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    .mp-row {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .mp-row .mp-input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .mp-divider {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .mp-seats {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .mp-seat-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.5rem 0.7rem;
+      border-radius: 8px;
+      background: #0d1d15;
+      border: 1px solid var(--border);
+      font-size: 0.88rem;
+    }
+
+    .mp-badge {
+      font-size: 0.74rem;
+      padding: 0.14rem 0.5rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .mp-badge.human {
+      border-color: #2ea164;
+      color: #86efac;
+      background: rgb(31 122 74 / 0.25);
+    }
+
+    .mp-badge.offline {
+      border-color: #ef4444;
+      color: #fca5a5;
+      background: rgb(220 38 38 / 0.2);
+    }
+
+    .mp-status {
+      font-size: 0.84rem;
+      color: var(--cyan);
+      min-block-size: 1.25em;
+    }
+
+    .mp-status.error {
+      color: #fca5a5;
+    }
+
+    .copy {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .copy-button {
+      min-inline-size: 44px;
+      min-block-size: 38px;
+    }
+
+    .copy-tip {
+      position: absolute;
+      inset-block-end: calc(100% + 6px);
+      inset-inline-end: 0;
+      padding: 0.22rem 0.55rem;
+      border-radius: 6px;
+      background: #0c1f16;
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      font-size: 0.76rem;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 150ms ease-out, transform 150ms ease-out;
+    }
+
+    .copy-button[data-copied] + .copy-tip,
+    .copy-button[data-failed] + .copy-tip {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .copy-button[data-failed] + .copy-tip {
+      border-color: #ef4444;
+      color: #fca5a5;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .copy-tip {
+        transform: none;
+        transition: opacity 150ms ease-out;
+      }
+    }
+
+    .ctrl-btn.mp-active {
+      border-color: var(--cyan);
+      color: #bae6fd;
+      background: #102a36;
     }
 
     @media (max-width: 720px) {
@@ -552,6 +714,7 @@
     <div class="controls">
       <label for="bot-select">Opponents:</label>
       <select id="bot-select" name="opponent"></select>
+      <button type="button" id="mp-btn" class="ctrl-btn" hidden>Play With Friends</button>
       <button type="button" id="new-match-btn" class="ctrl-btn primary">New 100-Pt Match</button>
     </div>
   </header>
@@ -614,12 +777,64 @@
       <form method="dialog" class="dialog-actions">
         <button type="button" id="dialog-download-log-btn" class="ctrl-btn" hidden>Download Match Log (.json)</button>
         <button type="submit" value="close" class="ctrl-btn">Review Table</button>
-        <button type="submit" value="new-match" class="ctrl-btn primary" autofocus>Play New 100-Pt Match</button>
+        <button type="submit" id="dialog-new-match-btn" value="new-match" class="ctrl-btn primary" autofocus>Play New 100-Pt Match</button>
+      </form>
+    </div>
+  </dialog>
+
+  <dialog id="mp-dialog" aria-labelledby="mp-dialog-title">
+    <div class="dialog-body">
+      <h1 id="mp-dialog-title">Play With Friends (P2P)</h1>
+      <p>Play live turn-based Hearts with 1–3 friends over WebRTC. Any open seats are automatically filled by your chosen AI bot.</p>
+
+      <div id="mp-setup-panel">
+        <div class="mp-field">
+          <label for="mp-name-input">Your Display Name</label>
+          <input id="mp-name-input" class="mp-input" type="text" maxlength="24" placeholder="e.g. Gaspar" autocomplete="nickname" autofocus />
+        </div>
+
+        <div class="mp-row" style="margin-top: 0.8rem;">
+          <button type="button" id="mp-create-btn" class="ctrl-btn primary" style="flex: 1;">Create Room (Host)</button>
+        </div>
+
+        <div class="mp-divider" style="margin: 0.85rem 0 0.65rem;">or join a friend's room</div>
+
+        <div class="mp-row">
+          <input id="mp-code-input" class="mp-input" type="text" maxlength="8" placeholder="6-letter code (e.g. K7M4P2)" aria-label="Room code" style="text-transform: uppercase;" />
+          <button type="button" id="mp-join-btn" class="ctrl-btn">Join Room</button>
+        </div>
+      </div>
+
+      <div id="mp-room-panel" hidden>
+        <div class="mp-field">
+          <label for="mp-invite-url">Shareable Room Link (send to friends)</label>
+          <div class="mp-row">
+            <input id="mp-invite-url" class="mp-input" type="text" readonly />
+            <span class="copy">
+              <button type="button" class="ctrl-btn copy-button" command="--copy" commandfor="mp-invite-url">Copy Link</button>
+              <span class="copy-tip" role="status"></span>
+            </span>
+          </div>
+        </div>
+
+        <div class="mp-field" style="margin-top: 0.75rem;">
+          <label>Table Seats (empty seats use your selected AI bot)</label>
+          <ul id="mp-seats-list" class="mp-seats"></ul>
+        </div>
+      </div>
+
+      <div id="mp-status" class="mp-status" role="status"></div>
+
+      <form method="dialog" class="dialog-actions">
+        <button type="button" id="mp-leave-btn" class="ctrl-btn" hidden>Leave Room</button>
+        <button type="button" id="mp-start-btn" class="ctrl-btn primary" hidden>Start 100-Pt Match</button>
+        <button type="submit" value="close" class="ctrl-btn">Close</button>
       </form>
     </div>
   </dialog>
 
   <script type="module">
+    const IS_WASM_STATIC = true;
     const SUIT_SYMBOLS = ["♣", "♦", "♠", "♥"];
     const SUIT_NAMES = ["Clubs", "Diamonds", "Spades", "Hearts"];
     const RANK_NAMES = ["2", "3", "4", "5", "6", "7", "8", "9", "10", "Jack", "Queen", "King", "Ace"];
@@ -728,6 +943,82 @@
     const passedPill = document.getElementById("passed-pill");
     const handRow = document.getElementById("hand-row");
     const matchDialog = document.getElementById("match-dialog");
+    const dialogNewMatchBtn = document.getElementById("dialog-new-match-btn");
+
+    const mpBtn = document.getElementById("mp-btn");
+    const mpDialog = document.getElementById("mp-dialog");
+    const mpSetupPanel = document.getElementById("mp-setup-panel");
+    const mpRoomPanel = document.getElementById("mp-room-panel");
+    const mpNameInput = document.getElementById("mp-name-input");
+    const mpCodeInput = document.getElementById("mp-code-input");
+    const mpCreateBtn = document.getElementById("mp-create-btn");
+    const mpJoinBtn = document.getElementById("mp-join-btn");
+    const mpInviteUrl = document.getElementById("mp-invite-url");
+    const mpSeatsList = document.getElementById("mp-seats-list");
+    const mpStatus = document.getElementById("mp-status");
+    const mpLeaveBtn = document.getElementById("mp-leave-btn");
+    const mpStartBtn = document.getElementById("mp-start-btn");
+
+    let mp = null;
+    let mpInitPromise = null;
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    /* Modern copy-button with Invoker Command + CommandEvent fallback */
+    const copyTimers = new WeakMap();
+    let lastCopyMessage = "";
+
+    function reportCopy(button, ok) {
+      const tip = button.nextElementSibling;
+      if (!tip) return;
+      clearTimeout(copyTimers.get(button));
+      button.removeAttribute("data-copied");
+      button.removeAttribute("data-failed");
+      let message = ok ? "Copied" : "Copy failed";
+      if (message === lastCopyMessage) message += "\u00A0";
+      lastCopyMessage = message;
+      tip.textContent = "";
+      void button.offsetWidth;
+      button.setAttribute(ok ? "data-copied" : "data-failed", "");
+      requestAnimationFrame(() => { tip.textContent = message; });
+      copyTimers.set(button, setTimeout(() => {
+        button.removeAttribute("data-copied");
+        button.removeAttribute("data-failed");
+        tip.textContent = "";
+      }, 2000));
+    }
+
+    async function copyTargetText(button, target) {
+      const text = target.matches("input, textarea") ? target.value : target.innerText.trim();
+      if (!text) return;
+      try {
+        await navigator.clipboard.writeText(text);
+        reportCopy(button, true);
+      } catch {
+        reportCopy(button, false);
+      }
+    }
+
+    if ("CommandEvent" in window) {
+      document.addEventListener("command", (event) => {
+        if (event.command === "--copy") copyTargetText(event.source, event.target);
+      }, true);
+    } else {
+      document.addEventListener("click", (event) => {
+        if (event.defaultPrevented) return;
+        const button = event.target.closest('button[command="--copy"]');
+        if (!button) return;
+        const target = document.getElementById(button.getAttribute("commandfor"));
+        if (target) copyTargetText(button, target);
+      });
+    }
 
     const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -800,11 +1091,14 @@
         if (snap.match_winners.includes(row.seat)) tr.className = "winner-row";
         tr.innerHTML = `
           <td>#${idx + 1}</td>
-          <td>${row.name}</td>
+          <td>${escapeHtml(row.name)}</td>
           <td class="num">${row.score}</td>
         `;
         tbody.appendChild(tr);
       });
+
+      const isGuest = mp && mp.mode === "guest";
+      dialogNewMatchBtn.hidden = Boolean(isGuest);
 
       if (!matchDialog.open) {
         matchDialog.showModal();
@@ -814,7 +1108,7 @@
     matchDialog.addEventListener("close", () => {
       const action = matchDialog.returnValue;
       matchDialog.returnValue = "";
-      if (action === "new-match") {
+      if (action === "new-match" && !(mp && mp.mode === "guest")) {
         startNewHand(true);
       }
     });
@@ -828,7 +1122,11 @@
       populateBotSelect(snap.bots_available, snap.opponent_key);
 
       const isPassing = snap.phase === "pass";
-      if (!isPassing) selectedPass.clear();
+      const passSubmitted = Boolean(snap.viewer_pass_submitted);
+      if (!isPassing || passSubmitted) selectedPass.clear();
+      const isGuest = Boolean(mp && mp.mode === "guest");
+      botSelect.disabled = isGuest;
+      newMatchBtn.disabled = isGuest;
 
       document.getElementById("hand-pill").textContent =
         `Hand ${snap.hand_number} · ${snap.pass_label}`;
@@ -864,19 +1162,28 @@
           turnPill.textContent = "Hand finished!";
         }
       } else if (isPassing) {
-        turnPill.textContent = `${snap.pass_label} (to ${snap.passed_to_name}) — pick 3 cards`;
+        if (passSubmitted) {
+          const waiting = (snap.waiting_pass_seats || []).map((rel) => snap.names[rel]).join(", ");
+          turnPill.textContent = waiting
+            ? `Pass submitted! Waiting for ${waiting}...`
+            : "Pass submitted! Completing swap...";
+        } else {
+          turnPill.textContent = `${snap.pass_label} (to ${snap.passed_to_name}) — pick 3 cards`;
+        }
       } else if (winnerSeat !== null) {
         turnPill.textContent = `${snap.names[winnerSeat]} wins the trick!`;
       } else if (snap.current_player === 0) {
         turnPill.textContent = snap.just_swapped
           ? (snap.current_trick.length === 0 ? "Swap complete! Your turn — lead 2♣" : "Swap complete! Your turn — pick a highlighted card")
           : "Your turn — pick a highlighted card";
+      } else if (snap.current_player_is_human) {
+        turnPill.textContent = `Waiting for ${snap.names[snap.current_player]} to play...`;
       } else {
         turnPill.textContent = `${snap.names[snap.current_player]} is thinking...`;
       }
 
       // Passing banner
-      if (isPassing && !busy) {
+      if (isPassing && !passSubmitted && !busy) {
         passText.textContent =
           `Hand ${snap.hand_number}: ${snap.pass_label} to ${snap.passed_to_name}. Select 3 cards to pass.`;
         confirmPassBtn.textContent = `Pass 3 Cards (${selectedPass.size}/3)`;
@@ -900,7 +1207,7 @@
           .join("");
 
         seatEl.innerHTML = `
-          <div class="seat-name">${snap.names[p]}</div>
+          <div class="seat-name">${escapeHtml(snap.names[p])}</div>
           <div class="seat-match">Match: <strong>${snap.session_scores[p]}</strong> / ${snap.match_target}</div>
           <div class="seat-meta">
             Hand: ${snap.scores[p]} pts${p === 0 ? "" : ` &middot; ${snap.hand_sizes[p]} cards`}
@@ -933,8 +1240,9 @@
             : `🌙 ${snap.names[snap.moon_shooter]} SHOT THE MOON (+26 to opponents)! `;
         }
         endText.textContent =
-          `${moonMsg}Hand pts — You: ${snap.scores[0]}, West: ${snap.scores[1]}, ` +
-          `North: ${snap.scores[2]}, East: ${snap.scores[3]}`;
+          `${moonMsg}Hand pts — ${snap.names[0]}: ${snap.scores[0]}, ${snap.names[1]}: ${snap.scores[1]}, ` +
+          `${snap.names[2]}: ${snap.scores[2]}, ${snap.names[3]}: ${snap.scores[3]}`;
+        nextHandBtn.hidden = isGuest;
         nextHandBtn.textContent = snap.match_done ? "New 100-Pt Match" : "Deal Next Hand";
         endBanner.hidden = false;
 
@@ -958,8 +1266,8 @@
           const isPicked = selectedPass.has(card.id);
           btn.className = "hand-card"
             + (card.is_red ? " red" : "")
-            + (isPicked ? " pass-selected" : " legal");
-          btn.disabled = busy || (!isPicked && selectedPass.size >= 3);
+            + (isPicked ? " pass-selected" : (passSubmitted ? "" : " legal"));
+          btn.disabled = busy || passSubmitted || (!isPicked && selectedPass.size >= 3);
           btn.setAttribute("aria-pressed", isPicked ? "true" : "false");
           btn.setAttribute("aria-label", `${RANK_NAMES[card.rank]} of ${SUIT_NAMES[card.suit]}`);
           btn.innerHTML = cardMarkup(card);
@@ -983,7 +1291,7 @@
     }
 
     function onTogglePassCard(cardId) {
-      if (busy || !state || state.phase !== "pass") return;
+      if (busy || !state || state.phase !== "pass" || state.viewer_pass_submitted) return;
       if (selectedPass.has(cardId)) {
         selectedPass.delete(cardId);
       } else if (selectedPass.size < 3) {
@@ -994,10 +1302,16 @@
 
     async function onConfirmPass() {
       if (busy || selectedPass.size !== 3) return;
-      const token = ++runToken;
-      busy = true;
       const cards = Array.from(selectedPass);
       selectedPass.clear();
+      if (mp && mp.mode !== "solo") {
+        busy = true;
+        render(state);
+        await mp.submitPass(cards);
+        return;
+      }
+      const token = ++runToken;
+      busy = true;
       const next = await api("/api/pass", { cards });
       if (token !== runToken) return;
       render(next);
@@ -1043,6 +1357,12 @@
 
     async function onHumanPlay(cardId) {
       if (busy) return;
+      if (mp && mp.mode !== "solo") {
+        busy = true;
+        render(state);
+        await mp.playCard(cardId);
+        return;
+      }
       const token = ++runToken;
       busy = true;
       const next = await api("/api/play", { card: cardId });
@@ -1057,6 +1377,13 @@
     }
 
     async function startNewHand(resetMatch = false) {
+      if (mp && mp.mode === "guest") return;
+      if (mp && mp.mode === "host") {
+        selectedPass.clear();
+        if (resetMatch) shownMatchModalForHand = -1;
+        await mp.startOrDealHand(resetMatch);
+        return;
+      }
       const token = ++runToken;
       busy = true;
       selectedPass.clear();
@@ -1073,6 +1400,208 @@
       }
     }
 
+    /* ---- Peer-to-Peer WebRTC Multiplayer UI Wiring (static Wasm only) ---- */
+    let mpSnapToken = 0;
+
+    async function handleMultiplayerSnapshot(snap) {
+      const tok = ++mpSnapToken;
+      busy = false;
+      if (snap.hands_played === 0) shownMatchModalForHand = -1;
+      if (snap.trick_just_finished && snap.last_completed_trick) {
+        busy = true;
+        render(snap, snap.last_completed_trick, snap.last_trick_winner);
+        await sleep(1050);
+        if (tok !== mpSnapToken) return;
+        busy = false;
+        render(snap);
+      } else {
+        render(snap);
+      }
+    }
+
+    function setMpStatus(text, isError = false) {
+      mpStatus.textContent = text || "";
+      mpStatus.classList.toggle("error", Boolean(isError));
+    }
+
+    function renderMpLobby(lobby) {
+      const inRoom = Boolean(mp && mp.mode !== "solo");
+      mpSetupPanel.hidden = inRoom;
+      mpRoomPanel.hidden = !inRoom;
+      mpLeaveBtn.hidden = !inRoom;
+
+      if (!inRoom) {
+        mpBtn.textContent = "Play With Friends";
+        mpBtn.classList.remove("mp-active");
+        mpStartBtn.hidden = true;
+        return;
+      }
+
+      const seats = lobby?.seats || mp.seats;
+      const humanCount = seats.filter((s) => s.is_human).length;
+      mpBtn.textContent = `Room ${mp.roomCode} · ${humanCount}/4`;
+      mpBtn.classList.add("mp-active");
+      mpInviteUrl.value = mp.getInviteUrl();
+
+      const botLabel = botSelect.options[botSelect.selectedIndex]?.textContent || mp.botKey;
+      mpSeatsList.innerHTML = "";
+      seats.forEach((s, idx) => {
+        const li = document.createElement("li");
+        li.className = "mp-seat-row";
+        const left = document.createElement("span");
+        if (s.is_human) {
+          const role = idx === 0 ? "Host" : "Friend";
+          left.textContent = `Seat ${idx + 1}: ${s.name || role}`;
+        } else {
+          left.textContent = `Seat ${idx + 1}: AI (${botLabel})`;
+        }
+        li.appendChild(left);
+
+        const right = document.createElement("span");
+        right.style.display = "inline-flex";
+        right.style.alignItems = "center";
+        right.style.gap = "0.4rem";
+
+        const badge = document.createElement("span");
+        if (s.is_human) {
+          badge.className = s.connected ? "mp-badge human" : "mp-badge offline";
+          badge.textContent = idx === 0 ? "Host" : (s.connected ? "Connected" : "Offline");
+        } else {
+          badge.className = "mp-badge";
+          badge.textContent = "Bot";
+        }
+        right.appendChild(badge);
+
+        if (mp.mode === "host" && idx > 0 && s.is_human && !s.connected) {
+          const rep = document.createElement("button");
+          rep.type = "button";
+          rep.className = "ctrl-btn";
+          rep.style.minBlockSize = "26px";
+          rep.style.padding = "0.15rem 0.5rem";
+          rep.style.fontSize = "0.75rem";
+          rep.textContent = "Replace w/ Bot";
+          rep.addEventListener("click", () => mp.replaceSeatWithBot(idx));
+          right.appendChild(rep);
+        }
+        li.appendChild(right);
+        mpSeatsList.appendChild(li);
+      });
+
+      if (mp.mode === "host") {
+        mpStartBtn.hidden = false;
+        mpStartBtn.textContent = mp.started ? "Restart 100-Pt Match" : "Start 100-Pt Match";
+        mpLeaveBtn.textContent = "Close Room";
+      } else {
+        mpStartBtn.hidden = true;
+        mpLeaveBtn.textContent = "Leave Room";
+        if (!mp.started) {
+          setMpStatus(`Connected as Seat ${mp.mySeat + 1} — waiting for Host to start the match...`);
+        }
+      }
+    }
+
+    async function ensureMultiplayer() {
+      if (mp) return mp;
+      if (!mpInitPromise) {
+        mpInitPromise = import("./multiplayer.js").then(({ HeartsMultiplayer }) => {
+          mp = new HeartsMultiplayer({
+            api,
+            onSnapshot: (snap) => {
+              if (mpDialog.open && mp.mode === "guest") mpDialog.close();
+              handleMultiplayerSnapshot(snap);
+            },
+            onLobbyChange: (lobby) => renderMpLobby(lobby),
+            onStatus: (msg) => setMpStatus(msg, false),
+            onError: (err) => setMpStatus(err, true),
+          });
+          return mp;
+        });
+      }
+      return mpInitPromise;
+    }
+
+    if (IS_WASM_STATIC) {
+      mpBtn.hidden = false;
+      try {
+        mpNameInput.value = localStorage.getItem("hearts_ai_player_name") || "";
+      } catch {
+        // ignore
+      }
+      mpNameInput.addEventListener("input", () => {
+        try { localStorage.setItem("hearts_ai_player_name", mpNameInput.value); } catch {}
+      });
+
+      mpBtn.addEventListener("click", async () => {
+        await ensureMultiplayer();
+        renderMpLobby();
+        if (!mpDialog.open) mpDialog.showModal();
+      });
+
+      mpCreateBtn.addEventListener("click", async () => {
+        const inst = await ensureMultiplayer();
+        mpCreateBtn.disabled = true;
+        setMpStatus("Creating P2P room...", false);
+        try {
+          await inst.createRoom(mpNameInput.value, botSelect.value || "v2c_boss");
+          renderMpLobby();
+        } catch (err) {
+          setMpStatus(err instanceof Error ? err.message : String(err), true);
+        } finally {
+          mpCreateBtn.disabled = false;
+        }
+      });
+
+      mpJoinBtn.addEventListener("click", async () => {
+        const inst = await ensureMultiplayer();
+        mpJoinBtn.disabled = true;
+        setMpStatus("Connecting to Host...", false);
+        try {
+          await inst.joinRoom(mpCodeInput.value, mpNameInput.value);
+          renderMpLobby();
+          if (inst.started && mpDialog.open) mpDialog.close();
+        } catch (err) {
+          setMpStatus(err instanceof Error ? err.message : String(err), true);
+        } finally {
+          mpJoinBtn.disabled = false;
+        }
+      });
+
+      mpStartBtn.addEventListener("click", async () => {
+        if (!mp || mp.mode !== "host") return;
+        mpStartBtn.disabled = true;
+        try {
+          await mp.startOrDealHand(true);
+          if (mpDialog.open) mpDialog.close();
+        } finally {
+          mpStartBtn.disabled = false;
+        }
+      });
+
+      mpLeaveBtn.addEventListener("click", async () => {
+        if (mp) mp.leave();
+        const url = new URL(window.location.href);
+        if (url.searchParams.has("room")) {
+          url.searchParams.delete("room");
+          history.replaceState(null, "", url.toString());
+        }
+        setMpStatus("Returned to Solo mode.", false);
+        renderMpLobby();
+        await api("/api/set_seats", {
+          seats: [
+            { is_human: true, bot_key: botSelect.value || "v2c_boss" },
+            { is_human: false, bot_key: botSelect.value || "v2c_boss" },
+            { is_human: false, bot_key: botSelect.value || "v2c_boss" },
+            { is_human: false, bot_key: botSelect.value || "v2c_boss" },
+          ],
+        });
+        await startNewHand(true);
+      });
+
+      mpDialog.addEventListener("close", () => {
+        mpDialog.returnValue = "";
+      });
+    }
+
     confirmPassBtn.addEventListener("click", onConfirmPass);
     clearPassBtn.addEventListener("click", () => {
       selectedPass.clear();
@@ -1080,7 +1609,14 @@
     });
     nextHandBtn.addEventListener("click", () => startNewHand(Boolean(state && state.match_done)));
     newMatchBtn.addEventListener("click", () => startNewHand(true));
-    botSelect.addEventListener("change", () => startNewHand(true));
+    botSelect.addEventListener("change", () => {
+      if (mp && mp.mode === "host") {
+        mp.setBotDifficulty(botSelect.value);
+        return;
+      }
+      if (mp && mp.mode === "guest") return;
+      startNewHand(true);
+    });
     dialogDownloadLogBtn.addEventListener("click", downloadMatchLog);
     updateLogButtons();
 
@@ -1088,6 +1624,16 @@
       const token = ++runToken;
       const snap = await api("/api/state");
       render(snap);
+      if (IS_WASM_STATIC) {
+        const roomParam = new URLSearchParams(window.location.search).get("room");
+        if (roomParam) {
+          mpCodeInput.value = roomParam.toUpperCase();
+          await ensureMultiplayer();
+          renderMpLobby();
+          if (!mpDialog.open) mpDialog.showModal();
+          setMpStatus(`Invited to room ${mpCodeInput.value} — enter your name and click Join Room.`, false);
+        }
+      }
       if (snap.phase === "play") {
         await advanceBots(token);
       }

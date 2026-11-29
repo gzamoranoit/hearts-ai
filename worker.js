@@ -80,6 +80,16 @@ self.onmessage = async (event) => {
     let ptr = 0;
     if (path === '/api/state') {
       ptr = wasm._wasm_get_state();
+    } else if (path === '/api/state_for') {
+      const seat = (body?.seat ?? 0) | 0;
+      const trickFinished = body?.trick_just_finished ? 1 : 0;
+      ptr = wasm._wasm_get_state_for(seat, trickFinished);
+    } else if (path === '/api/set_seats') {
+      const seats = body?.seats || [];
+      const h = [0, 1, 2, 3].map((i) => (seats[i]?.is_human ? 1 : 0));
+      const b = [0, 1, 2, 3].map((i) => BOT_KEY_TO_ID[seats[i]?.bot_key] ?? 11);
+      wasm._wasm_set_seats(h[0], b[0], h[1], b[1], h[2], b[2], h[3], b[3]);
+      ptr = wasm._wasm_get_state_for(0, 0);
     } else if (path === '/api/new') {
       const botId = BOT_KEY_TO_ID[body?.opponent] ?? 11;
       const reset = body?.reset_match ? 1 : 0;
@@ -89,8 +99,16 @@ self.onmessage = async (event) => {
       const cards = body?.cards || [];
       if (cards.length !== 3) throw new Error('Must select exactly 3 cards to pass.');
       ptr = wasm._wasm_submit_pass(cards[0] | 0, cards[1] | 0, cards[2] | 0);
+    } else if (path === '/api/pass_for') {
+      const seat = (body?.seat ?? 0) | 0;
+      const cards = body?.cards || [];
+      if (cards.length !== 3) throw new Error('Must select exactly 3 cards to pass.');
+      ptr = wasm._wasm_submit_pass_for(seat, cards[0] | 0, cards[1] | 0, cards[2] | 0);
     } else if (path === '/api/play') {
       ptr = wasm._wasm_play_card((body?.card ?? -1) | 0);
+    } else if (path === '/api/play_for') {
+      const seat = (body?.seat ?? 0) | 0;
+      ptr = wasm._wasm_play_card_for(seat, (body?.card ?? -1) | 0);
     } else if (path === '/api/bot_step') {
       ptr = wasm._wasm_bot_step();
     } else {
