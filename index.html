@@ -603,12 +603,28 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 0.5rem;
+      flex-wrap: wrap;
+      gap: 0.45rem;
       padding: 0.5rem 0.7rem;
       border-radius: 8px;
       background: #0d1d15;
       border: 1px solid var(--border);
-      font-size: 0.88rem;
+      font-size: 0.86rem;
+    }
+
+    .mp-seat-select {
+      min-block-size: 30px;
+      padding: 0.2rem 0.45rem;
+      font-size: 0.8rem;
+      max-width: 220px;
+    }
+
+    .mp-move-btn {
+      min-block-size: 26px;
+      min-inline-size: 26px;
+      padding: 0.1rem 0.35rem;
+      font-size: 0.78rem;
+      line-height: 1;
     }
 
     .mp-badge {
@@ -784,8 +800,8 @@
 
   <dialog id="mp-dialog" aria-labelledby="mp-dialog-title">
     <div class="dialog-body">
-      <h1 id="mp-dialog-title">Play With Friends (P2P)</h1>
-      <p>Play live turn-based Hearts with 1–3 friends over WebRTC. Any open seats are automatically filled by your chosen AI bot.</p>
+      <h1 id="mp-dialog-title">Play With Friends</h1>
+      <p>Play live turn-based Hearts with 1–3 friends over secure WebSockets (works across VPNs, phones, and campus Wi-Fi). Swap any AI seat independently.</p>
 
       <div id="mp-setup-panel">
         <div class="mp-field">
@@ -1443,24 +1459,71 @@
       mpBtn.classList.add("mp-active");
       mpInviteUrl.value = mp.getInviteUrl();
 
-      const botLabel = botSelect.options[botSelect.selectedIndex]?.textContent || mp.botKey;
+      const botsAvail = state?.bots_available || [];
+      const botLabelFor = (key) => {
+        const hit = botsAvail.find((b) => b.key === key);
+        return hit ? hit.label : (key || mp.botKey);
+      };
+      const seatPosNames = ["South", "West", "North", "East"];
+
       mpSeatsList.innerHTML = "";
       seats.forEach((s, idx) => {
         const li = document.createElement("li");
         li.className = "mp-seat-row";
+
         const left = document.createElement("span");
         if (s.is_human) {
           const role = idx === 0 ? "Host" : "Friend";
-          left.textContent = `Seat ${idx + 1}: ${s.name || role}`;
+          left.textContent = `${seatPosNames[idx]}: ${s.name || role}`;
+        } else if (mp.mode === "host") {
+          left.textContent = `${seatPosNames[idx]}: AI`;
         } else {
-          left.textContent = `Seat ${idx + 1}: AI (${botLabel})`;
+          left.textContent = `${seatPosNames[idx]}: ${botLabelFor(s.bot_key)}`;
         }
         li.appendChild(left);
 
         const right = document.createElement("span");
         right.style.display = "inline-flex";
         right.style.alignItems = "center";
-        right.style.gap = "0.4rem";
+        right.style.gap = "0.35rem";
+
+        if (mp.mode === "host" && !s.is_human && idx > 0) {
+          const sel = document.createElement("select");
+          sel.className = "mp-seat-select";
+          sel.setAttribute("aria-label", `AI bot for ${seatPosNames[idx]} seat`);
+          for (const b of botsAvail) {
+            const opt = document.createElement("option");
+            opt.value = b.key;
+            opt.textContent = b.label;
+            sel.appendChild(opt);
+          }
+          sel.value = s.bot_key || mp.botKey;
+          sel.addEventListener("change", () => mp.setSeatBot(idx, sel.value));
+          right.appendChild(sel);
+        }
+
+        if (mp.mode === "host" && !mp.started && idx > 0) {
+          if (idx > 1) {
+            const up = document.createElement("button");
+            up.type = "button";
+            up.className = "ctrl-btn mp-move-btn";
+            up.textContent = "↑";
+            up.setAttribute("aria-label", `Swap ${seatPosNames[idx]} with ${seatPosNames[idx - 1]}`);
+            up.title = `Swap with ${seatPosNames[idx - 1]}`;
+            up.addEventListener("click", () => mp.swapSeats(idx, idx - 1));
+            right.appendChild(up);
+          }
+          if (idx < 3) {
+            const dn = document.createElement("button");
+            dn.type = "button";
+            dn.className = "ctrl-btn mp-move-btn";
+            dn.textContent = "↓";
+            dn.setAttribute("aria-label", `Swap ${seatPosNames[idx]} with ${seatPosNames[idx + 1]}`);
+            dn.title = `Swap with ${seatPosNames[idx + 1]}`;
+            dn.addEventListener("click", () => mp.swapSeats(idx, idx + 1));
+            right.appendChild(dn);
+          }
+        }
 
         const badge = document.createElement("span");
         if (s.is_human) {
@@ -1556,7 +1619,8 @@
         mpJoinBtn.disabled = true;
         setMpStatus("Connecting to Host...", false);
         try {
-          await inst.joinRoom(mpCodeInput.value, mpNameInput.value);
+          const bParam = parseInt(new URLSearchParams(window.location.search).get("b") || "0", 10);
+          await inst.joinRoom(mpCodeInput.value, mpNameInput.value, Number.isFinite(bParam) ? bParam : 0);
           renderMpLobby();
           if (inst.started && mpDialog.open) mpDialog.close();
         } catch (err) {

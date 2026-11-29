@@ -1,34 +1,34 @@
-/* Peer-to-Peer WebRTC Multiplayer (Host-Authoritative via PeerJS)
+/* Live Turn-Based Multiplayer over Secure WebSockets (MQTT-over-WSS Relay)
  *
- * - Loaded lazily ONLY when the user clicks "Play With Friends" or opens ?room=XXXXXX.
- * - Host runs the Wasm engine + AI bots locally and sends every guest ONLY their
- *   own rotated, privacy-filtered seat snapshot (no opponent cards ever cross the wire).
- * - Supports 1–4 human players with bots automatically filling any remaining seats.
+ * - Replaces STUN-only WebRTC so connections work reliably across VPNs,
+ *   mobile 4G/5G carrier NATs, university Wi-Fi, Safari, Opera, Chrome, and Firefox.
+ * - Host-authoritative: Host runs the Wasm engine + AI bots locally and publishes
+ *   each guest's rotated, privacy-filtered snapshot to that guest's private 128-bit topic.
+ * - Supports 1–4 humans + independently swappable AI bots per seat + seat reordering.
  */
 
-const PEER_PREFIX = "hearts-ai-room-";
+const TOPIC_ROOT = "hearts-ai-gz/v1";
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-const ICE_SERVERS = [
-  { urls: "stun:stun.l.google.com:19302" },
-  { urls: "stun:stun1.l.google.com:19302" },
-  { urls: "stun:stun.cloudflare.com:3478" },
+const BROKERS = [
+  "wss://broker.emqx.io:8084/mqtt",
+  "wss://test.mosquitto.org:8081/mqtt",
 ];
 
-let peerJsPromise = null;
+let mqttPromise = null;
 
-async function loadPeerClass() {
-  if (!peerJsPromise) {
-    peerJsPromise = (async () => {
+async function loadMqtt() {
+  if (!mqttPromise) {
+    mqttPromise = (async () => {
       try {
-        const mod = await import("https://esm.sh/peerjs@1.5.5");
-        return mod.Peer || mod.default?.Peer || mod.default;
+        const mod = await import("https://cdn.jsdelivr.net/npm/mqtt@5.10.3/dist/mqtt.esm.js");
+        return mod.default || mod;
       } catch {
-        const mod = await import("https://cdn.jsdelivr.net/npm/peerjs@1.5.5/+esm");
-        return mod.Peer || mod.default?.Peer || mod.default;
+        const mod = await import("https://unpkg.com/mqtt@5.10.3/dist/mqtt.esm.js");
+        return mod.default || mod;
       }
     })();
   }
-  return peerJsPromise;
+  return mqttPromise;
 }
 
 export function generateRoomCode(len = 6) {
@@ -59,17 +59,55 @@ export function sanitizeName(raw, fallback) {
   return cleaned || fallback;
 }
 
+function connectBroker(mqtt, url, clientId, will) {
+  return new Promise((resolve, reject) => {
+    let settled = false;
+    const client = mqtt.connect(url, {
+      clientId: `hai_${clientId.replace(/[^a-zA-Z0-9]/g, "").slice(0, 14)}_${Math.random().toString(36).slice(2, 6)}`,
+      clean: true,
+      connectTimeout: 8000,
+      reconnectPeriod: 3000,
+      keepalive: 20,
+      will,
+    });
+
+    const timer = setTimeout(() => {
+      if (!settled) {
+        settled = true;
+        try { client.end(true); } catch { /* ignore */ }
+        reject(new Error(`Timed out connecting to relay ${url}`));
+      }
+    }, 9000);
+
+    client.on("connect", () => {
+      if (!settled) {
+        settled = true;
+        clearTimeout(timer);
+        resolve(client);
+      }
+    });
+
+    client.on("error", (err) => {
+      if (!settled) {
+        settled = true;
+        clearTimeout(timer);
+        try { client.end(true); } catch { /* ignore */ }
+        reject(err instanceof Error ? err : new Error(String(err || "Relay error")));
+      }
+    });
+  });
+}
+
 export class HeartsMultiplayer {
   constructor(callbacks) {
     this.cb = callbacks; // { api, onSnapshot, onLobbyChange, onStatus, onError }
     this.mode = "solo"; // "solo" | "host" | "guest"
-    this.peer = null;
+    this.client = null;
+    this.brokerIdx = 0;
     this.roomCode = "";
     this.mySeat = 0;
     this.started = false;
     this.clientId = getOrCreateClientId();
-    this.guestConn = null;
-    this.hostConns = new Map(); // seat -> DataConnection
     this.hostQueue = Promise.resolve();
     this.botLoopToken = 0;
     this.botKey = "v2c_boss";
@@ -83,9 +121,28 @@ export class HeartsMultiplayer {
     }));
   }
 
+  _topicHost() {
+    return `${TOPIC_ROOT}/${this.roomCode}/to-host`;
+  }
+
+  _topicBroadcast() {
+    return `${TOPIC_ROOT}/${this.roomCode}/broadcast`;
+  }
+
+  _topicGuest(cid) {
+    return `${TOPIC_ROOT}/${this.roomCode}/to/${cid}`;
+  }
+
+  _pub(topic, obj) {
+    if (!this.client || !this.client.connected) return;
+    this.client.publish(topic, JSON.stringify(obj), { qos: 1 });
+  }
+
   getInviteUrl() {
     const url = new URL(window.location.href);
     url.searchParams.set("room", this.roomCode);
+    if (this.brokerIdx > 0) url.searchParams.set("b", String(this.brokerIdx));
+    else url.searchParams.delete("b");
     return url.toString();
   }
 
@@ -148,13 +205,13 @@ export class HeartsMultiplayer {
     this.cb.onSnapshot(hostSnap);
 
     for (let seat = 1; seat < 4; seat++) {
-      const conn = this.hostConns.get(seat);
-      if (conn && conn.open && this.seats[seat].is_human) {
+      const s = this.seats[seat];
+      if (s.is_human && s.connected && s.clientId) {
         const guestSnap = this._overlayNames(
           await this.cb.api("/api/state_for", { seat, trick_just_finished: trickJustFinished }),
           seat
         );
-        conn.send({ type: "state", snap: guestSnap });
+        this._pub(this._topicGuest(s.clientId), { type: "state", seat, snap: guestSnap });
       }
     }
     return hostSnap;
@@ -168,9 +225,7 @@ export class HeartsMultiplayer {
       started: this.started,
       seats: this._seatSummary(),
     };
-    for (const conn of this.hostConns.values()) {
-      if (conn.open) conn.send(payload);
-    }
+    this._pub(this._topicBroadcast(), payload);
     this.cb.onLobbyChange?.(payload);
   }
 
@@ -197,13 +252,13 @@ export class HeartsMultiplayer {
 
   async createRoom(hostName, botKey = "v2c_boss") {
     this.leave();
-    this.cb.onStatus?.("Connecting to WebRTC signaling server...");
-    const Peer = await loadPeerClass();
+    this.cb.onStatus?.("Connecting to secure WebSocket relay...");
+    const mqtt = await loadMqtt();
+    this.roomCode = generateRoomCode(6);
     this.mode = "host";
     this.mySeat = 0;
     this.started = false;
     this.botKey = botKey;
-    this.roomCode = generateRoomCode(6);
     const cleanHost = sanitizeName(hostName, "Host");
 
     this.seats = [0, 1, 2, 3].map((i) => ({
@@ -215,147 +270,142 @@ export class HeartsMultiplayer {
       bot_key: botKey,
     }));
 
-    return new Promise((resolve, reject) => {
-      const peer = new Peer(PEER_PREFIX + this.roomCode, {
-        config: { iceServers: ICE_SERVERS },
-      });
-      this.peer = peer;
-      let settled = false;
+    const will = {
+      topic: this._topicBroadcast(),
+      payload: JSON.stringify({ type: "host_closed" }),
+      qos: 1,
+      retain: false,
+    };
 
-      const timer = setTimeout(() => {
-        if (!settled) {
-          settled = true;
-          reject(new Error("Timed out reaching PeerJS signaling server."));
-        }
-      }, 15000);
+    let client = null;
+    let lastErr = null;
+    for (let idx = 0; idx < BROKERS.length; idx++) {
+      try {
+        client = await connectBroker(mqtt, BROKERS[idx], this.clientId, will);
+        this.brokerIdx = idx;
+        break;
+      } catch (err) {
+        lastErr = err;
+      }
+    }
+    if (!client) {
+      this.mode = "solo";
+      throw lastErr || new Error("Could not reach any WebSocket relay server.");
+    }
 
-      peer.on("open", () => {
-        clearTimeout(timer);
-        if (!settled) {
-          settled = true;
-          this.cb.onStatus?.(`Room ${this.roomCode} ready — share the invite link!`);
-          this._broadcastLobby();
-          resolve(this.roomCode);
-        }
-      });
-
-      peer.on("connection", (conn) => {
-        this._attachHostConnection(conn);
-      });
-
-      peer.on("error", (err) => {
-        clearTimeout(timer);
-        const msg = err?.type === "unavailable-id"
-          ? "Room code collision — please try creating a room again."
-          : (err?.message || "WebRTC connection error");
-        this.cb.onError?.(msg);
-        if (!settled) {
-          settled = true;
-          reject(new Error(msg));
-        }
+    this.client = client;
+    await new Promise((resolve, reject) => {
+      client.subscribe(this._topicHost(), { qos: 1 }, (err) => {
+        if (err) reject(err);
+        else resolve();
       });
     });
+
+    client.on("message", (_topic, payloadBuf) => {
+      let msg;
+      try {
+        msg = JSON.parse(payloadBuf.toString());
+      } catch {
+        return;
+      }
+      if (!msg || typeof msg !== "object") return;
+      this._handleHostMessage(msg);
+    });
+
+    await this._syncSeatsToWasm();
+    this.cb.onStatus?.(`Room ${this.roomCode} ready — share the invite link!`);
+    this._broadcastLobby();
+    return this.roomCode;
   }
 
-  _attachHostConnection(conn) {
-    let assignedSeat = -1;
+  _handleHostMessage(msg) {
+    const cid = String(msg.clientId || "");
+    if (!cid) return;
 
-    conn.on("data", (msg) => {
-      if (!msg || typeof msg !== "object") return;
-      if (msg.type === "hello") {
-        this._enqueueHost(async () => {
-          const guestName = sanitizeName(msg.name, "Friend");
-          const cid = String(msg.clientId || "");
-
-          // 1. Reclaim existing seat if same clientId reconnected
-          let seat = this.seats.findIndex((s) => s.seat > 0 && s.is_human && s.clientId === cid);
-          // 2. Otherwise claim first bot seat
-          if (seat === -1) {
-            seat = this.seats.findIndex((s) => s.seat > 0 && !s.is_human);
-          }
-          // 3. Otherwise claim any disconnected human seat
-          if (seat === -1) {
-            seat = this.seats.findIndex((s) => s.seat > 0 && s.is_human && !s.connected);
-          }
-          if (seat === -1) {
-            conn.send({ type: "error", message: "Room is full (all 4 seats are human players)." });
-            setTimeout(() => conn.close(), 200);
-            return;
-          }
-
-          const oldConn = this.hostConns.get(seat);
-          if (oldConn && oldConn !== conn && oldConn.open) {
-            try { oldConn.close(); } catch { /* ignore */ }
-          }
-
-          assignedSeat = seat;
-          this.hostConns.set(seat, conn);
-          this.seats[seat] = {
-            seat,
-            is_human: true,
-            name: guestName,
-            clientId: cid,
-            connected: true,
-            bot_key: this.botKey,
-          };
-
-          await this._syncSeatsToWasm();
-          conn.send({
-            type: "welcome",
-            seat,
-            roomCode: this.roomCode,
-            started: this.started,
-            seats: this._seatSummary(),
+    if (msg.type === "hello") {
+      this._enqueueHost(async () => {
+        const guestName = sanitizeName(msg.name, "Friend");
+        let seat = this.seats.findIndex((s) => s.seat > 0 && s.is_human && s.clientId === cid);
+        if (seat === -1) {
+          seat = this.seats.findIndex((s) => s.seat > 0 && !s.is_human);
+        }
+        if (seat === -1) {
+          seat = this.seats.findIndex((s) => s.seat > 0 && s.is_human && !s.connected);
+        }
+        if (seat === -1) {
+          this._pub(this._topicGuest(cid), {
+            type: "error",
+            message: "Room is full (all 4 seats are human players).",
           });
+          return;
+        }
+
+        const prevBotKey = this.seats[seat]?.bot_key || this.botKey;
+        this.seats[seat] = {
+          seat,
+          is_human: true,
+          name: guestName,
+          clientId: cid,
+          connected: true,
+          bot_key: prevBotKey,
+        };
+
+        await this._syncSeatsToWasm();
+        this._pub(this._topicGuest(cid), {
+          type: "welcome",
+          seat,
+          roomCode: this.roomCode,
+          started: this.started,
+          seats: this._seatSummary(),
+        });
+        this._broadcastLobby();
+        if (this.started) {
+          await this._broadcastState(false);
+        }
+      });
+    } else if (msg.type === "bye") {
+      this._enqueueHost(async () => {
+        const seat = this.seats.findIndex((s) => s.seat > 0 && s.is_human && s.clientId === cid);
+        if (seat > 0) {
+          this.seats[seat].connected = false;
           this._broadcastLobby();
           if (this.started) {
             await this._broadcastState(false);
           }
-        });
-      } else if (msg.type === "pass" && assignedSeat > 0) {
-        this._enqueueHost(async () => {
-          if (!this.started || !Array.isArray(msg.cards) || msg.cards.length !== 3) return;
-          await this.cb.api("/api/pass_for", { seat: assignedSeat, cards: msg.cards });
-          const snap = await this._broadcastState(false);
-          if (snap.phase === "play") {
-            const tok = ++this.botLoopToken;
-            await this._runBotLoop(tok);
-          }
-        });
-      } else if (msg.type === "play" && assignedSeat > 0) {
-        this._enqueueHost(async () => {
-          if (!this.started || typeof msg.card !== "number") return;
-          const res = await this.cb.api("/api/play_for", { seat: assignedSeat, card: msg.card });
-          const snap = await this._broadcastState(Boolean(res.trick_just_finished));
-          if (snap.trick_just_finished) {
-            await new Promise((r) => setTimeout(r, 1080));
-            if (snap.done) return;
-          }
+        }
+      });
+    } else if (msg.type === "pass") {
+      this._enqueueHost(async () => {
+        const seat = this.seats.findIndex((s) => s.seat > 0 && s.is_human && s.clientId === cid);
+        if (seat <= 0 || !this.started || !Array.isArray(msg.cards) || msg.cards.length !== 3) return;
+        await this.cb.api("/api/pass_for", { seat, cards: msg.cards });
+        const snap = await this._broadcastState(false);
+        if (snap.phase === "play") {
           const tok = ++this.botLoopToken;
           await this._runBotLoop(tok);
-        });
-      }
-    });
-
-    const onDrop = () => {
-      if (assignedSeat > 0 && this.hostConns.get(assignedSeat) === conn) {
-        this.hostConns.delete(assignedSeat);
-        if (this.seats[assignedSeat]) {
-          this.seats[assignedSeat].connected = false;
         }
-        this._broadcastLobby();
-        if (this.started) {
-          this._enqueueHost(() => this._broadcastState(false));
+      });
+    } else if (msg.type === "play") {
+      this._enqueueHost(async () => {
+        const seat = this.seats.findIndex((s) => s.seat > 0 && s.is_human && s.clientId === cid);
+        if (seat <= 0 || !this.started || typeof msg.card !== "number") return;
+        const res = await this.cb.api("/api/play_for", { seat, card: msg.card });
+        const snap = await this._broadcastState(Boolean(res.trick_just_finished));
+        if (snap.trick_just_finished) {
+          await new Promise((r) => setTimeout(r, 1080));
+          if (snap.done) return;
         }
-      }
-    };
-    conn.on("close", onDrop);
-    conn.on("error", onDrop);
+        const tok = ++this.botLoopToken;
+        await this._runBotLoop(tok);
+      });
+    }
   }
 
   async setBotDifficulty(botKey) {
     this.botKey = botKey;
-    for (const s of this.seats) s.bot_key = botKey;
+    for (const s of this.seats) {
+      if (!s.is_human) s.bot_key = botKey;
+    }
     if (this.mode === "host") {
       await this._enqueueHost(async () => {
         await this._syncSeatsToWasm();
@@ -367,22 +417,61 @@ export class HeartsMultiplayer {
     }
   }
 
+  async setSeatBot(seat, botKey) {
+    if (this.mode !== "host" || seat <= 0 || seat >= 4) return;
+    await this._enqueueHost(async () => {
+      if (this.seats[seat].is_human) return;
+      this.seats[seat].bot_key = botKey;
+      await this._syncSeatsToWasm();
+      this._broadcastLobby();
+      if (this.started) {
+        await this._broadcastState(false);
+      }
+    });
+  }
+
+  async swapSeats(seatA, seatB) {
+    if (this.mode !== "host" || this.started) return;
+    if (seatA <= 0 || seatA >= 4 || seatB <= 0 || seatB >= 4 || seatA === seatB) return;
+    await this._enqueueHost(async () => {
+      const a = { ...this.seats[seatA], seat: seatB };
+      const b = { ...this.seats[seatB], seat: seatA };
+      this.seats[seatA] = b;
+      this.seats[seatB] = a;
+      await this._syncSeatsToWasm();
+      for (let s = 1; s < 4; s++) {
+        const cfg = this.seats[s];
+        if (cfg.is_human && cfg.connected && cfg.clientId) {
+          this._pub(this._topicGuest(cfg.clientId), {
+            type: "seat_updated",
+            seat: s,
+            seats: this._seatSummary(),
+          });
+        }
+      }
+      this._broadcastLobby();
+    });
+  }
+
   async replaceSeatWithBot(seat) {
     if (this.mode !== "host" || seat <= 0 || seat >= 4) return;
     await this._enqueueHost(async () => {
-      const conn = this.hostConns.get(seat);
-      if (conn) {
-        this.hostConns.delete(seat);
-        try { conn.close(); } catch { /* ignore */ }
-      }
+      const oldCid = this.seats[seat]?.clientId;
+      const botKey = this.seats[seat]?.bot_key || this.botKey;
       this.seats[seat] = {
         seat,
         is_human: false,
         name: null,
         clientId: null,
         connected: false,
-        bot_key: this.botKey,
+        bot_key: botKey,
       };
+      if (oldCid) {
+        this._pub(this._topicGuest(oldCid), {
+          type: "error",
+          message: "Host replaced your seat with an AI bot.",
+        });
+      }
       await this._syncSeatsToWasm();
       this._broadcastLobby();
       if (this.started) {
@@ -401,7 +490,7 @@ export class HeartsMultiplayer {
       this.started = true;
       this.botLoopToken++;
       await this._syncSeatsToWasm();
-      await this.cb.api("/api/new", { opponent: this.botKey, reset_match: resetMatch });
+      await this.cb.api("/api/new", { keep_seat_bots: true, reset_match: resetMatch });
       this._broadcastLobby();
       const snap = await this._broadcastState(false);
       if (snap.phase === "play") {
@@ -421,8 +510,8 @@ export class HeartsMultiplayer {
           await this._runBotLoop(tok);
         }
       });
-    } else if (this.mode === "guest" && this.guestConn?.open) {
-      this.guestConn.send({ type: "pass", cards });
+    } else if (this.mode === "guest") {
+      this._pub(this._topicHost(), { type: "pass", clientId: this.clientId, cards });
     }
   }
 
@@ -438,123 +527,147 @@ export class HeartsMultiplayer {
         const tok = ++this.botLoopToken;
         await this._runBotLoop(tok);
       });
-    } else if (this.mode === "guest" && this.guestConn?.open) {
-      this.guestConn.send({ type: "play", card });
+    } else if (this.mode === "guest") {
+      this._pub(this._topicHost(), { type: "play", clientId: this.clientId, card });
     }
   }
 
-  async joinRoom(rawCode, guestName) {
+  async joinRoom(rawCode, guestName, brokerIdx = 0) {
     this.leave();
     const code = String(rawCode || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
     if (!code) throw new Error("Please enter a valid room code.");
 
     this.cb.onStatus?.(`Connecting to room ${code}...`);
-    const Peer = await loadPeerClass();
+    const mqtt = await loadMqtt();
     this.mode = "guest";
     this.roomCode = code;
+    this.brokerIdx = (brokerIdx >= 0 && brokerIdx < BROKERS.length) ? brokerIdx : 0;
     this.started = false;
     const cleanName = sanitizeName(guestName, "Friend");
 
+    const will = {
+      topic: this._topicHost(),
+      payload: JSON.stringify({ type: "bye", clientId: this.clientId }),
+      qos: 1,
+      retain: false,
+    };
+
+    const client = await connectBroker(mqtt, BROKERS[this.brokerIdx], this.clientId, will);
+    this.client = client;
+
+    await new Promise((resolve, reject) => {
+      client.subscribe([this._topicGuest(this.clientId), this._topicBroadcast()], { qos: 1 }, (err) => {
+        if (err) reject(err);
+        else resolve();
+      });
+    });
+
     return new Promise((resolve, reject) => {
-      const peer = new Peer(undefined, { config: { iceServers: ICE_SERVERS } });
-      this.peer = peer;
       let settled = false;
+      let retryCount = 0;
 
-      const timer = setTimeout(() => {
-        if (!settled) {
-          settled = true;
-          reject(
-            new Error(
-              "Connection timed out. Check the room code — or if one of you is on a strict VPN/campus Wi-Fi, WebRTC P2P may be blocked by NAT."
-            )
-          );
-        }
-      }, 15000);
-
-      peer.on("open", () => {
-        const conn = peer.connect(PEER_PREFIX + code, { reliable: true });
-        this.guestConn = conn;
-
-        conn.on("open", () => {
-          conn.send({ type: "hello", name: cleanName, clientId: this.clientId });
+      const sendHello = () => {
+        this._pub(this._topicHost(), {
+          type: "hello",
+          clientId: this.clientId,
+          name: cleanName,
         });
+      };
 
-        conn.on("data", (msg) => {
-          if (!msg || typeof msg !== "object") return;
-          if (msg.type === "welcome") {
-            clearTimeout(timer);
-            this.mySeat = msg.seat;
-            this.started = Boolean(msg.started);
-            this.seats = msg.seats || this.seats;
-            this.cb.onStatus?.(`Connected to room ${code} (Seat ${msg.seat + 1})`);
-            this.cb.onLobbyChange?.({
-              roomCode: code,
-              started: this.started,
-              seats: this.seats,
-              mySeat: msg.seat,
-            });
-            if (!settled) {
-              settled = true;
-              resolve(msg);
-            }
-          } else if (msg.type === "lobby") {
-            this.started = Boolean(msg.started);
-            this.seats = msg.seats || this.seats;
-            this.cb.onLobbyChange?.({
-              roomCode: code,
-              started: this.started,
-              seats: this.seats,
-              mySeat: this.mySeat,
-            });
-          } else if (msg.type === "state" && msg.snap) {
-            this.started = true;
-            this.cb.onSnapshot(msg.snap);
-          } else if (msg.type === "error") {
-            clearTimeout(timer);
-            const em = msg.message || "Room rejected connection.";
-            this.cb.onError?.(em);
-            if (!settled) {
-              settled = true;
-              reject(new Error(em));
-            }
+      const retryTimer = setInterval(() => {
+        if (settled || this.mode !== "guest") {
+          clearInterval(retryTimer);
+          return;
+        }
+        retryCount++;
+        if (retryCount >= 5) {
+          clearInterval(retryTimer);
+          settled = true;
+          reject(new Error(`Room ${code} did not respond. Ask the Host to check that their room is open.`));
+          return;
+        }
+        sendHello();
+      }, 2500);
+
+      client.on("message", (_topic, payloadBuf) => {
+        let msg;
+        try {
+          msg = JSON.parse(payloadBuf.toString());
+        } catch {
+          return;
+        }
+        if (!msg || typeof msg !== "object") return;
+
+        if (msg.type === "welcome") {
+          clearInterval(retryTimer);
+          this.mySeat = msg.seat;
+          this.started = Boolean(msg.started);
+          this.seats = msg.seats || this.seats;
+          this.cb.onStatus?.(`Connected to room ${code} (Seat ${msg.seat + 1})`);
+          this.cb.onLobbyChange?.({
+            roomCode: code,
+            started: this.started,
+            seats: this.seats,
+            mySeat: msg.seat,
+          });
+          if (!settled) {
+            settled = true;
+            resolve(msg);
           }
-        });
-
-        conn.on("close", () => {
-          this.cb.onError?.("Disconnected from Host (Host tab may have closed).");
-        });
-        conn.on("error", (err) => {
-          this.cb.onError?.(err?.message || "WebRTC connection lost.");
-        });
-      });
-
-      peer.on("error", (err) => {
-        clearTimeout(timer);
-        const msg = err?.type === "peer-unavailable"
-          ? `Room ${code} was not found. Ask the Host to keep their tab open.`
-          : (err?.message || "Could not connect to PeerJS signaling server.");
-        this.cb.onError?.(msg);
-        if (!settled) {
-          settled = true;
-          reject(new Error(msg));
+        } else if (msg.type === "seat_updated") {
+          this.mySeat = msg.seat;
+          this.seats = msg.seats || this.seats;
+          this.cb.onStatus?.(`Moved to Seat ${msg.seat + 1}`);
+          this.cb.onLobbyChange?.({
+            roomCode: code,
+            started: this.started,
+            seats: this.seats,
+            mySeat: msg.seat,
+          });
+        } else if (msg.type === "lobby") {
+          this.started = Boolean(msg.started);
+          this.seats = msg.seats || this.seats;
+          this.cb.onLobbyChange?.({
+            roomCode: code,
+            started: this.started,
+            seats: this.seats,
+            mySeat: this.mySeat,
+          });
+        } else if (msg.type === "state" && msg.snap) {
+          this.started = true;
+          if (typeof msg.seat === "number") this.mySeat = msg.seat;
+          this.cb.onSnapshot(msg.snap);
+        } else if (msg.type === "host_closed") {
+          this.cb.onError?.("Host closed the room.");
+        } else if (msg.type === "error") {
+          clearInterval(retryTimer);
+          const em = msg.message || "Room rejected connection.";
+          this.cb.onError?.(em);
+          if (!settled) {
+            settled = true;
+            reject(new Error(em));
+          }
         }
       });
+
+      sendHello();
     });
   }
 
   leave() {
     this.botLoopToken++;
-    for (const conn of this.hostConns.values()) {
-      try { conn.close(); } catch { /* ignore */ }
-    }
-    this.hostConns.clear();
-    if (this.guestConn) {
-      try { this.guestConn.close(); } catch { /* ignore */ }
-      this.guestConn = null;
-    }
-    if (this.peer) {
-      try { this.peer.destroy(); } catch { /* ignore */ }
-      this.peer = null;
+    if (this.client) {
+      try {
+        if (this.mode === "host") {
+          this._pub(this._topicBroadcast(), { type: "host_closed" });
+        } else if (this.mode === "guest") {
+          this._pub(this._topicHost(), { type: "bye", clientId: this.clientId });
+        }
+        this.client.end(false);
+      } catch {
+        // ignore
+      }
+      this.client = null;
     }
     this.mode = "solo";
     this.roomCode = "";

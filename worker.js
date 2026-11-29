@@ -91,7 +91,7 @@ self.onmessage = async (event) => {
       wasm._wasm_set_seats(h[0], b[0], h[1], b[1], h[2], b[2], h[3], b[3]);
       ptr = wasm._wasm_get_state_for(0, 0);
     } else if (path === '/api/new') {
-      const botId = BOT_KEY_TO_ID[body?.opponent] ?? 11;
+      const botId = body?.keep_seat_bots ? -1 : (BOT_KEY_TO_ID[body?.opponent] ?? 11);
       const reset = body?.reset_match ? 1 : 0;
       const [lo, hi] = randomSeedPair();
       ptr = wasm._wasm_new_hand(botId, reset, lo, hi);
