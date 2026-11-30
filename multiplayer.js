@@ -13,6 +13,35 @@ const BROKERS = [
   "wss://broker.emqx.io:8084/mqtt",
   "wss://test.mosquitto.org:8081/mqtt",
 ];
+const BOT_NAME_POOL = [
+  "Linda", "Jeff", "Milo", "Cleo", "Oscar", "Nora", "Felix", "Ruby",
+  "Bruno", "Clara", "Hugo", "Vera", "Sam", "Maya", "Leo", "Iris",
+  "Walter", "Grace", "Theo", "Zoe",
+];
+const SHORT_BOT_LABELS = {
+  random: "L0 Random",
+  dumb: "L1a Dumb",
+  smart_v2: "L1b Smart V2",
+  mc: "L2 Flat MC",
+  mc_dumb: "L2+ Flat MC",
+  ismcts_2k: "L3 IS-MCTS",
+  l3_gm_boss: "L3-GM Boss",
+  nnue_4k: "L4 NNUE",
+  v2c_solo: "L5 v2c Solo",
+  v2c_fast: "L6 v2c Fast",
+  v2c_eq8k: "L6+ v2c Strong",
+  v2c_boss: "L6 Boss v2c",
+};
+
+function pickUniqueBotName(usedLowerSet) {
+  const avail = BOT_NAME_POOL.filter((n) => !usedLowerSet.has(n.toLowerCase()));
+  const pool = avail.length > 0 ? avail : BOT_NAME_POOL;
+  const bytes = new Uint32Array(1);
+  crypto.getRandomValues(bytes);
+  const chosen = pool[bytes[0] % pool.length];
+  usedLowerSet.add(chosen.toLowerCase());
+  return chosen;
+}
 
 let mqttPromise = null;
 
@@ -151,13 +180,19 @@ export class HeartsMultiplayer {
       seat: s.seat,
       is_human: s.is_human,
       name: s.name,
+      bot_name: s.bot_name || null,
       connected: s.connected,
       bot_key: s.bot_key,
     }));
   }
 
+  _shortDisplayName(cfg) {
+    if (!cfg) return "Player";
+    if (cfg.is_human) return cfg.name || "Friend";
+    return cfg.bot_name || "Bot";
+  }
+
   _overlayNames(snap, viewerSeat) {
-    const relSeatNames = ["You", "West", "North", "East"];
     const names = [...snap.names];
     for (let rel = 0; rel < 4; rel++) {
       const absSeat = (viewerSeat + rel) & 3;
@@ -167,16 +202,27 @@ export class HeartsMultiplayer {
         names[0] = cfg.name ? `${cfg.name} (You)` : "You";
       } else if (cfg.is_human) {
         const tag = cfg.connected ? "" : " · offline";
-        names[rel] = `${relSeatNames[rel]} (${cfg.name || "Friend"}${tag})`;
+        names[rel] = `${cfg.name || "Friend"}${tag}`;
+      } else {
+        const bName = cfg.bot_name || `Bot ${absSeat + 1}`;
+        const bTag = SHORT_BOT_LABELS[cfg.bot_key] || cfg.bot_key || "AI";
+        names[rel] = `${bName} (${bTag})`;
       }
     }
     snap.names = names;
     if (snap.passed_to !== null && snap.passed_to !== undefined) {
       const targetAbs = (viewerSeat + snap.passed_to) & 3;
       const targetCfg = this.seats[targetAbs];
-      if (targetCfg && targetCfg.is_human && targetCfg.name) {
-        snap.passed_to_name = `${relSeatNames[snap.passed_to]} (${targetCfg.name})`;
+      if (targetCfg) {
+        snap.passed_to_name = this._shortDisplayName(targetCfg);
       }
+    }
+    if (snap.completed_hand_log) {
+      snap.completed_hand_log.seat_names = this.seats.map((s) =>
+        s.is_human
+          ? (s.name || `Seat ${s.seat + 1}`)
+          : `${s.bot_name || "Bot"} (${SHORT_BOT_LABELS[s.bot_key] || s.bot_key})`
+      );
     }
     return snap;
   }
@@ -260,11 +306,13 @@ export class HeartsMultiplayer {
     this.started = false;
     this.botKey = botKey;
     const cleanHost = sanitizeName(hostName, "Host");
+    const usedNames = new Set([cleanHost.toLowerCase()]);
 
     this.seats = [0, 1, 2, 3].map((i) => ({
       seat: i,
       is_human: i === 0,
       name: i === 0 ? cleanHost : null,
+      bot_name: pickUniqueBotName(usedNames),
       clientId: i === 0 ? "HOST" : null,
       connected: i === 0,
       bot_key: botKey,
@@ -341,14 +389,25 @@ export class HeartsMultiplayer {
         }
 
         const prevBotKey = this.seats[seat]?.bot_key || this.botKey;
+        const prevBotName = this.seats[seat]?.bot_name || null;
         this.seats[seat] = {
           seat,
           is_human: true,
           name: guestName,
+          bot_name: prevBotName,
           clientId: cid,
           connected: true,
           bot_key: prevBotKey,
         };
+        // Avoid colliding with any existing bot's name if a friend shares it
+        const used = new Set(
+          this.seats.flatMap((s) => [s.name, s.is_human ? null : s.bot_name]).filter(Boolean).map((n) => n.toLowerCase())
+        );
+        for (const s of this.seats) {
+          if (!s.is_human && s.bot_name && s.bot_name.toLowerCase() === guestName.toLowerCase()) {
+            s.bot_name = pickUniqueBotName(used);
+          }
+        }
 
         await this._syncSeatsToWasm();
         this._pub(this._topicGuest(cid), {
@@ -458,10 +517,17 @@ export class HeartsMultiplayer {
     await this._enqueueHost(async () => {
       const oldCid = this.seats[seat]?.clientId;
       const botKey = this.seats[seat]?.bot_key || this.botKey;
+      const used = new Set(
+        this.seats.flatMap((s) => [s.name, s.bot_name]).filter(Boolean).map((n) => n.toLowerCase())
+      );
+      const botName = this.seats[seat]?.bot_name && !used.has(this.seats[seat].bot_name.toLowerCase())
+        ? this.seats[seat].bot_name
+        : pickUniqueBotName(used);
       this.seats[seat] = {
         seat,
         is_human: false,
         name: null,
+        bot_name: botName,
         clientId: null,
         connected: false,
         bot_key: botKey,

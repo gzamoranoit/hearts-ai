@@ -1464,7 +1464,6 @@
         const hit = botsAvail.find((b) => b.key === key);
         return hit ? hit.label : (key || mp.botKey);
       };
-      const seatPosNames = ["South", "West", "North", "East"];
 
       mpSeatsList.innerHTML = "";
       seats.forEach((s, idx) => {
@@ -1472,13 +1471,14 @@
         li.className = "mp-seat-row";
 
         const left = document.createElement("span");
+        const seatNum = `Seat ${idx + 1}`;
         if (s.is_human) {
           const role = idx === 0 ? "Host" : "Friend";
-          left.textContent = `${seatPosNames[idx]}: ${s.name || role}`;
+          left.textContent = `${seatNum}: ${s.name || role}`;
         } else if (mp.mode === "host") {
-          left.textContent = `${seatPosNames[idx]}: AI`;
+          left.textContent = `${seatNum}: ${s.bot_name || "Bot"}`;
         } else {
-          left.textContent = `${seatPosNames[idx]}: ${botLabelFor(s.bot_key)}`;
+          left.textContent = `${seatNum}: ${s.bot_name || "Bot"} (${botLabelFor(s.bot_key)})`;
         }
         li.appendChild(left);
 
@@ -1490,7 +1490,7 @@
         if (mp.mode === "host" && !s.is_human && idx > 0) {
           const sel = document.createElement("select");
           sel.className = "mp-seat-select";
-          sel.setAttribute("aria-label", `AI bot for ${seatPosNames[idx]} seat`);
+          sel.setAttribute("aria-label", `AI bot for ${seatNum}`);
           for (const b of botsAvail) {
             const opt = document.createElement("option");
             opt.value = b.key;
@@ -1508,8 +1508,8 @@
             up.type = "button";
             up.className = "ctrl-btn mp-move-btn";
             up.textContent = "↑";
-            up.setAttribute("aria-label", `Swap ${seatPosNames[idx]} with ${seatPosNames[idx - 1]}`);
-            up.title = `Swap with ${seatPosNames[idx - 1]}`;
+            up.setAttribute("aria-label", `Swap ${seatNum} with Seat ${idx}`);
+            up.title = `Swap with Seat ${idx}`;
             up.addEventListener("click", () => mp.swapSeats(idx, idx - 1));
             right.appendChild(up);
           }
@@ -1518,8 +1518,8 @@
             dn.type = "button";
             dn.className = "ctrl-btn mp-move-btn";
             dn.textContent = "↓";
-            dn.setAttribute("aria-label", `Swap ${seatPosNames[idx]} with ${seatPosNames[idx + 1]}`);
-            dn.title = `Swap with ${seatPosNames[idx + 1]}`;
+            dn.setAttribute("aria-label", `Swap ${seatNum} with Seat ${idx + 2}`);
+            dn.title = `Swap with Seat ${idx + 2}`;
             dn.addEventListener("click", () => mp.swapSeats(idx, idx + 1));
             right.appendChild(dn);
           }
