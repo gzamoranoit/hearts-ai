@@ -31,6 +31,10 @@ const SHORT_BOT_LABELS = {
   v2c_fast: "L6 v2c Fast",
   v2c_eq8k: "L6+ v2c Strong",
   v2c_boss: "L6 Boss v2c",
+  v3_solo: "L5 v3 Solo",
+  v3_fast: "L6 v3 Fast",
+  v3_eq8k: "L6+ v3 Strong",
+  v3_boss: "L6 Boss v3",
 };
 
 function pickUniqueBotName(usedLowerSet) {
@@ -139,14 +143,14 @@ export class HeartsMultiplayer {
     this.clientId = getOrCreateClientId();
     this.hostQueue = Promise.resolve();
     this.botLoopToken = 0;
-    this.botKey = "v2c_boss";
+    this.botKey = "v3_boss";
     this.seats = [0, 1, 2, 3].map((i) => ({
       seat: i,
       is_human: i === 0,
       name: i === 0 ? "You" : null,
       clientId: i === 0 ? "HOST" : null,
       connected: i === 0,
-      bot_key: "v2c_boss",
+      bot_key: "v3_boss",
     }));
   }
 
@@ -296,7 +300,7 @@ export class HeartsMultiplayer {
     }
   }
 
-  async createRoom(hostName, botKey = "v2c_boss") {
+  async createRoom(hostName, botKey = "v3_boss") {
     this.leave();
     this.cb.onStatus?.("Connecting to secure WebSocket relay...");
     const mqtt = await loadMqtt();

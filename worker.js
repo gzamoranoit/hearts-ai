@@ -13,6 +13,10 @@ const BOT_KEY_TO_ID = {
   v2c_fast: 9,
   v2c_eq8k: 10,
   v2c_boss: 11,
+  v3_solo: 12,
+  v3_fast: 13,
+  v3_eq8k: 14,
+  v3_boss: 15,
 };
 
 let wasm = null;
@@ -24,12 +28,12 @@ function randomSeedPair() {
   return [arr[0] >>> 0, arr[1] >>> 0];
 }
 
-function allocAndCopyF32(f32Array) {
-  const bytes = f32Array.byteLength;
+function allocAndCopyBytes(u8View) {
+  const bytes = u8View.byteLength;
   const ptr = wasm._malloc(bytes);
   // Read wasm.HEAPU8 fresh after _malloc in case ALLOW_MEMORY_GROWTH detached the buffer
   const dst = new Uint8Array(wasm.HEAPU8.buffer, ptr, bytes);
-  dst.set(new Uint8Array(f32Array.buffer, f32Array.byteOffset, bytes));
+  dst.set(u8View);
   return ptr;
 }
 
@@ -45,26 +49,37 @@ async function ensureReady() {
     }
     wasm = mod;
     const buf = await resp.arrayBuffer();
-    const header = new Uint32Array(buf, 0, 4);
-    const [nNnue, nV, nP, nPass] = header;
-    let byteOff = 16;
+    const header = new Uint32Array(buf, 0, 8);
+    const [nNnue, nV2v, nV2p, nV2pass, nV3vBytes, nV3pBytes, nV3pass] = header;
+    let byteOff = 32;
 
-    const readSlice = (count) => {
+    const readF32Slice = (count) => {
       if (count === 0) return 0;
-      const view = new Float32Array(buf, byteOff, count);
-      byteOff += count * 4;
-      return allocAndCopyF32(view);
+      const byteLen = count * 4;
+      const view = new Uint8Array(buf, byteOff, byteLen);
+      byteOff += byteLen;
+      return allocAndCopyBytes(view);
     };
 
-    const ptrNnue = readSlice(nNnue);
-    const ptrV = readSlice(nV);
-    const ptrP = readSlice(nP);
-    const ptrPass = readSlice(nPass);
-    wasm._wasm_init_weights(ptrNnue, ptrV, ptrP, ptrPass);
+    const readU8Slice = (byteLen) => {
+      if (byteLen === 0) return 0;
+      const view = new Uint8Array(buf, byteOff, byteLen);
+      byteOff += byteLen;
+      return allocAndCopyBytes(view);
+    };
+
+    const ptrNnue = readF32Slice(nNnue);
+    const ptrV2v = readF32Slice(nV2v);
+    const ptrV2p = readF32Slice(nV2p);
+    const ptrV2pass = readF32Slice(nV2pass);
+    const ptrV3v = readU8Slice(nV3vBytes);
+    const ptrV3p = readU8Slice(nV3pBytes);
+    const ptrV3pass = readF32Slice(nV3pass);
+    wasm._wasm_init_weights(ptrNnue, ptrV2v, ptrV2p, ptrV2pass, ptrV3v, ptrV3p, ptrV3pass);
 
     const [lo, hi] = randomSeedPair();
-    // Default to L6 Boss v2c (id=11)
-    wasm._wasm_new_hand(11, 1, lo, hi);
+    // Default to L6 Boss v3 (id=15)
+    wasm._wasm_new_hand(15, 1, lo, hi);
   })();
   return readyPromise;
 }
@@ -87,11 +102,11 @@ self.onmessage = async (event) => {
     } else if (path === '/api/set_seats') {
       const seats = body?.seats || [];
       const h = [0, 1, 2, 3].map((i) => (seats[i]?.is_human ? 1 : 0));
-      const b = [0, 1, 2, 3].map((i) => BOT_KEY_TO_ID[seats[i]?.bot_key] ?? 11);
+      const b = [0, 1, 2, 3].map((i) => BOT_KEY_TO_ID[seats[i]?.bot_key] ?? 15);
       wasm._wasm_set_seats(h[0], b[0], h[1], b[1], h[2], b[2], h[3], b[3]);
       ptr = wasm._wasm_get_state_for(0, 0);
     } else if (path === '/api/new') {
-      const botId = body?.keep_seat_bots ? -1 : (BOT_KEY_TO_ID[body?.opponent] ?? 11);
+      const botId = body?.keep_seat_bots ? -1 : (BOT_KEY_TO_ID[body?.opponent] ?? 15);
       const reset = body?.reset_match ? 1 : 0;
       const [lo, hi] = randomSeedPair();
       ptr = wasm._wasm_new_hand(botId, reset, lo, hi);

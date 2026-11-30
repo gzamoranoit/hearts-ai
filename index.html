@@ -740,7 +740,7 @@
       <span class="pill" id="hand-pill">Hand 1 · Pass Left</span>
       <span class="pill" id="trick-pill">Passing Phase</span>
       <span class="pill" id="hearts-pill">Hearts Unbroken</span>
-      <span class="pill active" id="turn-pill" aria-live="polite">Loading WebAssembly AI (~1.2 MB)...</span>
+      <span class="pill active" id="turn-pill" aria-live="polite">Loading WebAssembly SIMD AI (~2.4 MB)...</span>
       <span class="pill passed-info" id="passed-pill" hidden></span>
     </div>
 
@@ -1405,7 +1405,7 @@
       selectedPass.clear();
       if (resetMatch) shownMatchModalForHand = -1;
       const next = await api("/api/new", {
-        opponent: botSelect.value || "v2c_boss",
+        opponent: botSelect.value || "v3_boss",
         reset_match: resetMatch,
       });
       if (token !== runToken) return;
@@ -1605,7 +1605,7 @@
         mpCreateBtn.disabled = true;
         setMpStatus("Creating P2P room...", false);
         try {
-          await inst.createRoom(mpNameInput.value, botSelect.value || "v2c_boss");
+          await inst.createRoom(mpNameInput.value, botSelect.value || "v3_boss");
           renderMpLobby();
         } catch (err) {
           setMpStatus(err instanceof Error ? err.message : String(err), true);
@@ -1652,10 +1652,10 @@
         renderMpLobby();
         await api("/api/set_seats", {
           seats: [
-            { is_human: true, bot_key: botSelect.value || "v2c_boss" },
-            { is_human: false, bot_key: botSelect.value || "v2c_boss" },
-            { is_human: false, bot_key: botSelect.value || "v2c_boss" },
-            { is_human: false, bot_key: botSelect.value || "v2c_boss" },
+            { is_human: true, bot_key: botSelect.value || "v3_boss" },
+            { is_human: false, bot_key: botSelect.value || "v3_boss" },
+            { is_human: false, bot_key: botSelect.value || "v3_boss" },
+            { is_human: false, bot_key: botSelect.value || "v3_boss" },
           ],
         });
         await startNewHand(true);
