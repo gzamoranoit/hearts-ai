@@ -1695,8 +1695,12 @@
         const teamBadge = state.team_mode
           ? `<span class="team-tag ${p % 2 === myTeam ? 't0' : 't1'}">${p % 2 === myTeam ? 'Us' : 'Them'}</span>`
           : '';
+        const hasNil = (currentRules.clauses || []).some(
+          (cl) => cl && cl.type === CLAUSE_CONTRACT_MIN && Number(cl.bag_or_nil) > 0
+        );
+        const bidVal = state.bids[p] >= 0 ? (state.bids[p] === 0 && hasNil ? 'NIL' : String(state.bids[p])) : '?';
         const bidStr = state.has_contract
-          ? `<span class="bid-badge">Bid ${state.bids[p] >= 0 ? state.bids[p] : '?'}</span>`
+          ? `<span class="bid-badge">Bid ${bidVal}</span>`
           : '';
         const ptsStr = state.card_scores[p] !== 0
           ? `<span>Pts <strong>${state.card_scores[p] > 0 ? '+' : ''}${state.card_scores[p]}</strong></span>`
@@ -1785,11 +1789,15 @@
           const grid = document.createElement('div');
           grid.className = 'bid-grid';
           const legalSet = new Set(state.legal_actions);
+          const nilClause = (currentRules.clauses || []).find(
+            (cl) => cl && cl.type === CLAUSE_CONTRACT_MIN && Number(cl.bag_or_nil) > 0
+          );
+          const zeroLabel = nilClause ? `0 (NIL ±${Math.round(Number(nilClause.bag_or_nil))})` : '0';
           for (let b = 0; b <= state.hand_size; b++) {
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'bid-btn';
-            btn.textContent = b === 0 ? '0 (NIL)' : String(b);
+            btn.textContent = b === 0 ? zeroLabel : String(b);
             btn.disabled = !legalSet.has(b);
             btn.addEventListener('click', () => handleHumanBid(b));
             grid.appendChild(btn);
