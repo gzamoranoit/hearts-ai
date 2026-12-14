@@ -3,162 +3,12 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Universal Trick-Taking Arena — UTT v6 R16</title>
+  <title>Universal · Trick-Taking Arena</title>
+  <link rel="preload" href="./fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="./theme.css" />
+  <script src="./sfx.js"></script>
   <style>
-    :root {
-      --bg: #08120d;
-      --bg-elev: #0e1d15;
-      --felt-hi: #1f7446;
-      --felt-mid: #145331;
-      --felt-lo: #0b301c;
-      --panel: #112219;
-      --panel-2: #172e22;
-      --border: #274836;
-      --border-hi: #3c6e53;
-      --text: #f4f8f5;
-      --muted: #9eb9a9;
-      --gold: #facc15;
-      --gold-soft: rgba(250, 204, 21, 0.22);
-      --cyan: #38bdf8;
-      --emerald: #34d399;
-      --red: #c81e1e;
-      --rose: #fb7185;
-      --ink: #111827;
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background:
-        radial-gradient(circle at 20% 0%, rgba(31, 116, 70, 0.16), transparent 42%),
-        radial-gradient(circle at 85% 10%, rgba(56, 189, 248, 0.08), transparent 36%),
-        var(--bg);
-      color: var(--text);
-      display: flex;
-      flex-direction: column;
-    }
-
-    /* ---- Top Navigation & Controls ---- */
-    header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.65rem 1rem;
-      padding: 0.7rem 1.2rem;
-      background: rgba(14, 29, 21, 0.94);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 40;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      flex-wrap: wrap;
-    }
-
-    .brand h1 {
-      margin: 0;
-      font-size: 1.06rem;
-      font-weight: 800;
-      letter-spacing: -0.01em;
-      background: linear-gradient(135deg, #ffffff 0%, #bbf7d0 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .mode-nav {
-      display: inline-flex;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      overflow: hidden;
-      background: #0a160f;
-      padding: 2px;
-      gap: 2px;
-    }
-
-    .mode-nav a {
-      padding: 0.3rem 0.72rem;
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: var(--muted);
-      text-decoration: none;
-      border-radius: 7px;
-      transition: background 120ms, color 120ms;
-    }
-    .mode-nav a:hover { color: var(--text); background: #152b1f; }
-    .mode-nav a.active {
-      background: linear-gradient(180deg, #217347, #175433);
-      color: #fff;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
-    }
-
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.45rem;
-    }
-
-    select, button.ctrl-btn, input[type="text"], input[type="number"] {
-      min-block-size: 35px;
-      padding: 0.32rem 0.68rem;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: #152b20;
-      color: var(--text);
-      font-size: 0.83rem;
-      font-family: inherit;
-    }
-    select:hover:not(:disabled), input:hover:not(:disabled) { border-color: var(--border-hi); }
-
-    button.ctrl-btn {
-      cursor: pointer;
-      font-weight: 600;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.38rem;
-      transition: background 120ms, border-color 120ms, transform 80ms, box-shadow 120ms;
-    }
-    button.ctrl-btn:hover:not(:disabled) { background: #1e3d2d; border-color: var(--border-hi); }
-    button.ctrl-btn:active:not(:disabled) { transform: translateY(1px); }
-    button.ctrl-btn:disabled { opacity: 0.42; cursor: not-allowed; }
-    button.ctrl-btn.primary {
-      background: linear-gradient(180deg, #227c4d, #185c38);
-      border-color: #34d399;
-      color: #fff;
-    }
-    button.ctrl-btn.primary:hover:not(:disabled) { background: linear-gradient(180deg, #28905a, #1d6d43); }
-    button.ctrl-btn.accent {
-      background: linear-gradient(180deg, #1d4660, #153448);
-      border-color: rgba(56, 189, 248, 0.7);
-      color: #e0f2fe;
-    }
-    button.ctrl-btn.accent:hover:not(:disabled) { background: linear-gradient(180deg, #245777, #1a4058); }
-    button.ctrl-btn.wild {
-      background: linear-gradient(180deg, #573e12, #3e2c0c);
-      border-color: rgba(250, 204, 21, 0.75);
-      color: #fef08a;
-    }
-    button.ctrl-btn.wild:hover:not(:disabled) { background: linear-gradient(180deg, #6b4d17, #4e3810); }
-    button.ctrl-btn.mp-live {
-      background: linear-gradient(180deg, #165e48, #0f4333);
-      border-color: var(--emerald);
-      color: #ecfdf5;
-    }
-    button.ctrl-btn.danger {
-      background: #47171d;
-      border-color: rgba(251, 113, 133, 0.65);
-      color: #fecdd3;
-    }
-    button.ctrl-btn.danger:hover:not(:disabled) { background: #5e1f27; }
+    /* ---- Universal: page layout (shared look lives in theme.css) ---- */
 
     .live-dot {
       width: 8px;
@@ -169,59 +19,46 @@
       display: inline-block;
     }
 
-    .toggle-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.38rem;
-      padding: 0.28rem 0.62rem;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: #13261c;
-      font-size: 0.79rem;
-      color: var(--muted);
-      cursor: pointer;
-      user-select: none;
-    }
-    .toggle-pill input { accent-color: var(--emerald); margin: 0; }
-
-    /* ---- Loader Banner ---- */
+    /* ---- Loader ---- */
     #loader-bar {
       display: flex;
       align-items: center;
       gap: 0.9rem;
-      padding: 0.5rem 1.2rem;
-      background: #0d1e15;
+      padding: 0.5rem clamp(0.75rem, 2vw, 1.4rem);
+      background: var(--bg-elev);
       border-bottom: 1px solid var(--border);
-      font-size: 0.83rem;
+      font-size: 0.82rem;
       color: var(--muted);
     }
     #loader-bar.hidden { display: none; }
     .progress-track {
       flex: 1;
       max-width: 340px;
-      height: 7px;
-      background: #172e22;
+      height: 6px;
+      background: var(--panel-3);
       border-radius: 999px;
       overflow: hidden;
+      box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.5);
     }
     .progress-fill {
       height: 100%;
       width: 4%;
-      background: linear-gradient(90deg, var(--emerald), var(--cyan));
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--gold-lo), var(--gold-hi));
       transition: width 160ms ease-out;
     }
 
-    /* ---- Rules Strip ---- */
+    /* ---- Rules strip ---- */
     .rules-strip {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 0.5rem;
-      padding: 0.45rem 1.2rem;
-      background: rgba(14, 29, 21, 0.72);
-      border-bottom: 1px solid rgba(39, 72, 54, 0.75);
-      font-size: 0.78rem;
+      gap: 0.5rem 1rem;
+      max-width: 1480px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 0.85rem clamp(0.75rem, 1.6vw, 1.1rem) 0;
     }
     .rules-pills {
       display: flex;
@@ -229,29 +66,42 @@
       gap: 0.35rem;
       align-items: center;
     }
-    .pill {
-      padding: 0.18rem 0.55rem;
-      border-radius: 999px;
-      background: #162d21;
-      border: 1px solid #2b4f3b;
-      color: #d7ebe0;
-      font-weight: 500;
-      white-space: nowrap;
-    }
+    .rules-pills .pill { color: #d9ddd2; font-size: 0.76rem; }
     .pill.title-pill {
-      background: linear-gradient(135deg, #1d5738, #163d28);
-      border-color: var(--emerald);
-      color: #fff;
-      font-weight: 700;
+      padding: 0;
+      margin-right: 0.5rem;
+      border: 0;
+      background: none;
+      color: var(--text);
+      font-family: var(--font-display);
+      font-size: clamp(1.25rem, 2.4vw, 1.6rem);
+      font-weight: 520;
+      letter-spacing: -0.015em;
+      font-variation-settings: "opsz" 96;
+    }
+    .game-tools {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .game-tools select { max-width: min(260px, 100%); }
+    #perf-badge {
+      color: var(--faint);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      text-transform: none;
+      font-variant-numeric: tabular-nums;
     }
 
-    /* ---- Main Arena Grid ---- */
+    /* ---- Main grid ---- */
     main {
       flex: 1;
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 295px;
-      gap: 0.9rem;
-      padding: 0.85rem 1.05rem 1.1rem;
+      grid-template-columns: minmax(0, 1fr) 300px;
+      gap: 1.1rem;
+      padding: 0.7rem clamp(0.5rem, 1.6vw, 1.1rem) 1.2rem;
       max-width: 1480px;
       width: 100%;
       margin: 0 auto;
@@ -260,141 +110,141 @@
       main { grid-template-columns: 1fr; }
     }
 
-    /* ---- Luxury Casino Felt Table ---- */
+    /* ---- Table ---- */
     .table-wrap {
-      background:
-        repeating-linear-gradient(45deg, rgba(255,255,255,0.012) 0px, rgba(255,255,255,0.012) 2px, transparent 2px, transparent 6px),
-        radial-gradient(ellipse at 50% 44%, var(--felt-hi) 0%, var(--felt-mid) 56%, var(--felt-lo) 100%);
-      border: 3px solid #29593e;
-      border-radius: 24px;
-      box-shadow:
-        inset 0 0 0 1px rgba(250, 204, 21, 0.16),
-        inset 0 0 65px rgba(0, 0, 0, 0.48),
-        0 16px 38px rgba(0, 0, 0, 0.45);
-      padding: 0.95rem 1rem 0.85rem;
+      padding: clamp(0.75rem, 1.6vw, 1.05rem);
       display: grid;
       grid-template-rows: auto 1fr auto auto;
       gap: 0.55rem;
-      min-height: 615px;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .table-wrap::before {
-      content: "";
-      position: absolute;
-      inset: 11px;
-      border-radius: 16px;
-      border: 1px solid rgba(250, 204, 21, 0.12);
-      pointer-events: none;
+      min-height: min(560px, calc(100dvh - 190px));
+      min-width: 0;
     }
 
     .seat-top { display: flex; justify-content: center; z-index: 2; }
 
     .table-middle {
       display: grid;
-      grid-template-columns: minmax(115px, 170px) minmax(0, 1fr) minmax(115px, 170px);
+      grid-template-columns: minmax(115px, 175px) minmax(0, 1fr) minmax(115px, 175px);
       align-items: center;
       gap: 0.45rem;
       z-index: 2;
     }
     @media (max-width: 680px) {
-      .table-middle { grid-template-columns: 92px minmax(0, 1fr) 92px; }
+      .table-middle {
+        grid-template-columns: 1fr 1fr;
+        grid-template-areas: "left right" "trick trick";
+        gap: 0.4rem;
+      }
+      #seat-left { grid-area: left; }
+      #seat-right { grid-area: right; }
+      .trick-zone { grid-area: trick; }
+      .table-wrap { min-height: 0; }
+      .game-tools {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        width: 100%;
+        padding-bottom: 2px;
+        scrollbar-width: none;
+      }
+      .game-tools > * { flex-shrink: 0; }
+      .trick-center-info { padding: 0.3rem 0.55rem; gap: 0.4rem; }
     }
 
-    /* ---- Seat Plates ---- */
+    /* ---- Seat plates ---- */
     .seat-box {
-      background: rgba(9, 20, 14, 0.78);
-      backdrop-filter: blur(6px);
-      border: 1px solid rgba(158, 185, 169, 0.22);
-      border-radius: 14px;
-      padding: 0.48rem 0.68rem;
+      padding: 0.5rem 0.7rem;
       text-align: center;
       min-width: 120px;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
-      transition: border-color 160ms, box-shadow 160ms, transform 160ms;
+    }
+    @media (max-width: 680px) {
+      .seat-box { min-width: 0; padding: 0.4rem 0.45rem; }
+      .seat-name { font-size: 0.8rem; max-width: 100%; }
+      .avatar { width: 22px; height: 22px; font-size: 0.58rem; }
     }
     .seat-box.hidden { visibility: hidden; pointer-events: none; }
-    .seat-box.partner { border-color: rgba(56, 189, 248, 0.55); }
-    .seat-box.turn {
-      border-color: var(--gold);
-      box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.32), 0 0 22px rgba(250, 204, 21, 0.18);
-    }
+    .seat-box.partner:not(.turn) { border-color: rgb(103 199 224 / 0.5); }
 
     .seat-head {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 0.4rem;
+      gap: 0.45rem;
+      min-width: 0;
     }
     .avatar {
-      width: 24px;
-      height: 24px;
+      width: 26px;
+      height: 26px;
       border-radius: 50%;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 0.68rem;
-      font-weight: 800;
+      font-size: 0.64rem;
+      font-weight: 750;
+      letter-spacing: 0.02em;
       flex-shrink: 0;
+      box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25), 0 2px 6px rgb(0 0 0 / 0.35);
     }
     .avatar.human {
-      background: linear-gradient(135deg, #0ea5e9, #2563eb);
-      color: #fff;
+      background: linear-gradient(160deg, #8fdcf0, #3b97b3);
+      color: #062430;
     }
     .avatar.bot {
-      background: linear-gradient(135deg, #34d399, #059669);
-      color: #052e16;
+      background: linear-gradient(160deg, var(--gold-hi), #b48a43);
+      color: #2a1c06;
     }
     .seat-name {
-      font-weight: 700;
-      font-size: 0.85rem;
+      font-weight: 650;
+      font-size: 0.86rem;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
       max-width: 135px;
     }
     .team-tag {
-      font-size: 0.65rem;
-      padding: 0.06rem 0.36rem;
-      border-radius: 6px;
+      font-size: 0.62rem;
+      padding: 0.06rem 0.4rem;
+      border-radius: 999px;
       font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
     }
-    .team-tag.t0 { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.45); }
-    .team-tag.t1 { background: rgba(251, 113, 133, 0.2); color: #fda4af; border: 1px solid rgba(251, 113, 133, 0.45); }
+    .team-tag.t0 { background: rgb(103 199 224 / 0.14); color: #b4e6f3; border: 1px solid rgb(103 199 224 / 0.45); }
+    .team-tag.t1 { background: rgb(239 138 154 / 0.14); color: #f8c3cb; border: 1px solid rgb(239 138 154 / 0.45); }
 
     .seat-meta {
-      margin-top: 0.28rem;
-      font-size: 0.75rem;
-      color: var(--muted);
+      margin-top: 0.3rem;
+      font-size: 0.73rem;
+      color: var(--faint);
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 0.25rem 0.45rem;
+      gap: 0.2rem 0.55rem;
+      font-variant-numeric: tabular-nums;
     }
-    .seat-meta strong { color: var(--text); }
-    .bid-badge { color: var(--gold); font-weight: 700; }
+    .seat-meta strong { color: var(--text); font-weight: 650; }
+    .bid-badge { color: var(--gold-hi); font-weight: 700; }
     .status-chip {
-      font-size: 0.68rem;
-      padding: 0.06rem 0.4rem;
+      font-size: 0.66rem;
+      padding: 0.05rem 0.42rem;
       border-radius: 999px;
-      background: rgba(52, 211, 153, 0.16);
-      color: #6ee7b7;
-      border: 1px solid rgba(52, 211, 153, 0.35);
+      background: rgb(95 211 160 / 0.12);
+      color: #a9ecce;
+      border: 1px solid rgb(95 211 160 / 0.35);
     }
     .status-chip.wait {
-      background: rgba(250, 204, 21, 0.14);
-      color: #fde047;
-      border-color: rgba(250, 204, 21, 0.32);
+      background: rgb(217 180 106 / 0.12);
+      color: var(--gold-hi);
+      border-color: rgb(217 180 106 / 0.35);
     }
     .status-chip.off {
-      background: rgba(251, 113, 133, 0.16);
-      color: #fda4af;
-      border-color: rgba(251, 113, 133, 0.35);
+      background: rgb(239 138 154 / 0.12);
+      color: #f8c3cb;
+      border-color: rgb(239 138 154 / 0.35);
     }
 
-    /* ---- Center Trick Zone ---- */
+    /* ---- Trick zone ---- */
     .trick-zone {
+      --card-w: 62px;
       position: relative;
       min-height: 230px;
       display: grid;
@@ -407,9 +257,12 @@
       place-items: center;
       gap: 0.35rem;
     }
+    @media (max-width: 680px) {
+      .trick-zone { --card-w: 50px; min-height: 0; gap: 0.25rem; }
+    }
     .trick-slot {
-      min-width: 66px;
-      min-height: 94px;
+      min-width: var(--card-w);
+      min-height: calc(var(--card-w) * 1.4);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -423,42 +276,28 @@
       grid-area: center;
       display: flex;
       align-items: center;
-      gap: 0.55rem;
-      padding: 0.35rem 0.78rem;
-      border-radius: 12px;
-      background: rgba(8, 18, 13, 0.62);
-      border: 1px solid rgba(250, 204, 21, 0.22);
-      font-size: 0.77rem;
+      gap: 0.6rem;
+      padding: 0.4rem 0.85rem;
+      border-radius: var(--r-md);
+      background: rgb(6 13 10 / 0.6);
+      border: 1px solid rgb(217 180 106 / 0.25);
+      font-size: 0.74rem;
       color: var(--muted);
       text-align: center;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+      font-variant-numeric: tabular-nums;
+      box-shadow: 0 6px 16px rgb(0 0 0 / 0.3);
     }
     .trump-big {
-      font-size: 1.02rem;
-      font-weight: 800;
-      color: #fff;
-      line-height: 1.15;
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.2;
+      white-space: nowrap;
     }
-    .trump-big.red { color: #fca5a5; }
-    .mini-ind-card {
-      width: 34px;
-      height: 48px;
-      border-radius: 6px;
-      background: linear-gradient(180deg, #fff, #f5f0e6);
-      color: var(--ink);
-      border: 1.5px solid var(--gold);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.78rem;
-      font-weight: 800;
-      line-height: 1.05;
-      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
-    }
-    .mini-ind-card.red { color: var(--red); }
+    .trump-big.red { color: #f4a3ab; }
 
-    /* ---- Action Banner ---- */
+    /* ---- Action banner ---- */
     .action-banner {
       z-index: 2;
       display: flex;
@@ -466,37 +305,39 @@
       align-items: center;
       justify-content: center;
       gap: 0.55rem;
-      padding: 0.52rem 0.9rem;
-      background: rgba(8, 18, 13, 0.8);
-      backdrop-filter: blur(6px);
-      border: 1px solid rgba(158, 185, 169, 0.24);
-      border-radius: 13px;
-      min-height: 48px;
-      font-size: 0.87rem;
+      padding: 0.5rem 0.9rem;
+      min-height: 50px;
+      font-size: 0.88rem;
     }
     .bid-grid {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.32rem;
+      gap: 0.3rem;
       justify-content: center;
     }
     .bid-btn {
       min-width: 38px;
-      min-height: 35px;
-      padding: 0 0.55rem;
-      border-radius: 8px;
-      border: 1px solid var(--gold);
-      background: linear-gradient(180deg, #3c2f10, #271e0a);
-      color: #fef08a;
+      min-height: 36px;
+      padding: 0 0.6rem;
+      border-radius: var(--r-sm);
+      border: 1px solid rgb(217 180 106 / 0.6);
+      background: linear-gradient(180deg, rgb(217 180 106 / 0.16), rgb(217 180 106 / 0.05)), var(--panel-2);
+      color: var(--gold-hi);
+      font: inherit;
       font-weight: 700;
-      font-size: 0.83rem;
+      font-size: 0.84rem;
+      font-variant-numeric: tabular-nums;
       cursor: pointer;
-      transition: transform 80ms, background 120ms;
+      transition: transform 120ms var(--ease-out), background-color 150ms ease-out, border-color 150ms ease-out;
     }
-    .bid-btn:hover:not(:disabled) { background: linear-gradient(180deg, #574417, #3a2d0f); transform: translateY(-1px); }
-    .bid-btn:disabled { opacity: 0.24; cursor: not-allowed; border-color: #444; color: #888; }
+    .bid-btn:hover:not(:disabled) {
+      border-color: var(--gold-hi);
+      background-color: #2a2414;
+      transform: translateY(-1px);
+    }
+    .bid-btn:disabled { opacity: 0.25; cursor: not-allowed; border-color: var(--border); color: var(--faint); }
 
-    /* ---- Tactile Playing Cards + Smart Responsive Fan ---- */
+    /* ---- Hand fan ---- */
     .hand-zone {
       z-index: 3;
       min-width: 0;
@@ -505,209 +346,109 @@
     }
 
     .hand-row {
+      --cw: clamp(42px, 7.2cqi, 70px);
       display: flex;
       justify-content: center;
       align-items: flex-end;
-      padding: 0.75rem 0.45rem 0.2rem;
-      min-height: 112px;
+      padding: 1.2rem 0.4rem 0.2rem;
+      min-height: calc(var(--cw) * 1.4 + 26px);
       width: 100%;
       min-width: 0;
-      overflow-x: visible;
     }
 
-    @keyframes cardDrop {
-      from { opacity: 0; transform: scale(0.84) translateY(-10px); }
-      to   { opacity: 1; transform: scale(1) translateY(0); }
-    }
-
-    .card {
-      width: clamp(54px, 5.2vw, 66px);
-      height: clamp(78px, 7.5vw, 96px);
-      border-radius: 10px;
-      background: linear-gradient(165deg, #ffffff 0%, #f9f6ee 65%, #efe9dc 100%);
-      color: var(--ink);
-      border: 1.5px solid #cbd5e1;
-      box-shadow:
-        inset 0 0 0 2px rgba(255, 255, 255, 0.75),
-        0 4px 10px rgba(0, 0, 0, 0.36);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 0.26rem 0.34rem;
-      font-weight: 800;
-      position: relative;
-      user-select: none;
-      flex-shrink: 0;
-      transition: transform 130ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 130ms, border-color 130ms;
-    }
-
-    .hand-row .card {
-      width: clamp(50px, 7.1cqi, 66px);
-      height: clamp(74px, 10.2cqi, 96px);
-    }
+    .hand-row .card { --card-w: var(--cw); }
 
     .hand-row .card + .card {
-      margin-left: clamp(-26px, calc((100cqi - 880px) / 12), 5px);
+      margin-left: clamp(calc(var(--cw) * -0.62), calc((100cqi - 0.8rem - var(--cw) * 13) / 12), 6px);
     }
 
-    .card.red { color: var(--red); }
-    .card-corner {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      width: fit-content;
-      line-height: 0.96;
-      font-size: clamp(0.76rem, 1.1vw, 0.9rem);
-    }
-    .card-corner.bot {
-      align-self: flex-end;
-      transform: rotate(180deg);
-      opacity: 0.85;
-    }
-    .card-mid {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: clamp(1.35rem, 2.2vw, 1.75rem);
-      pointer-events: none;
-      opacity: 0.92;
-    }
+    .hand-row .card.legal:not(:hover):not(.selected) { transform: translateY(-5px); }
+
+    .card.played { --card-w: inherit; }
+
     .card-val-tag {
       position: absolute;
-      top: 3px;
-      right: 3px;
-      font-size: 0.62rem;
+      top: 4cqi;
+      right: 5cqi;
+      font-size: max(0.56rem, 15cqi);
       padding: 1px 4px;
-      border-radius: 5px;
-      font-weight: 800;
-      line-height: 1.1;
+      border-radius: 999px;
+      font-weight: 750;
+      line-height: 1.15;
       z-index: 2;
+      font-variant-numeric: tabular-nums;
     }
-    .card-val-tag.pos { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
-    .card-val-tag.neg { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
-    .card-val-tag.target { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
-
-    button.card { cursor: pointer; font-family: inherit; }
-    button.card.legal:hover {
-      transform: translateY(-16px) scale(1.04);
-      border-color: var(--gold);
-      box-shadow: 0 14px 24px rgba(0, 0, 0, 0.5), 0 0 0 2px rgba(250, 204, 21, 0.45);
-      z-index: 15;
-    }
-    button.card.selected {
-      transform: translateY(-20px) scale(1.04);
-      border-color: var(--cyan);
-      box-shadow: 0 0 0 2.5px var(--cyan), 0 14px 24px rgba(0, 0, 0, 0.52);
-      z-index: 14;
-    }
-    button.card:disabled {
-      opacity: 0.44;
-      cursor: not-allowed;
-      filter: saturate(65%);
-    }
-    button.card:focus-visible {
-      outline: 3px solid var(--cyan);
-      outline-offset: 2px;
-      z-index: 20;
-    }
-    .card.received {
-      box-shadow: 0 0 0 2px var(--emerald), 0 5px 12px rgba(0, 0, 0, 0.42);
-    }
-    .card.played {
-      width: 64px;
-      height: 92px;
-      animation: cardDrop 160ms ease-out;
-    }
-    .card.winner-card {
-      border-color: var(--gold);
-      box-shadow: 0 0 0 2px var(--gold), 0 0 20px rgba(250, 204, 21, 0.55);
-    }
+    .card-val-tag.pos { background: #dcf5e8; color: #135a3a; border: 1px solid #9fdcbf; }
+    .card-val-tag.neg { background: #fbe1e4; color: #8c1d2a; border: 1px solid #f1a9b3; }
+    .card-val-tag.target { background: #f6ecd3; color: #7a5716; border: 1px solid #e3c98c; }
 
     /* ---- Sidebar ---- */
-    .sidebar { display: flex; flex-direction: column; gap: 0.75rem; }
-    .panel-card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 15px;
-      padding: 0.8rem 0.92rem;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
-    }
+    .sidebar { display: flex; flex-direction: column; gap: 0.8rem; min-width: 0; }
     .panel-card h2 {
-      margin: 0 0 0.55rem;
-      font-size: 0.8rem;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--muted);
       display: flex;
       align-items: center;
       justify-content: space-between;
     }
 
-    table.score-tbl { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    table.score-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      font-variant-numeric: tabular-nums;
+    }
     table.score-tbl th, table.score-tbl td {
-      padding: 0.34rem 0.32rem;
-      border-bottom: 1px solid rgba(39, 72, 54, 0.6);
+      padding: 0.4rem 0.35rem;
+      border-bottom: 1px solid var(--hairline);
       text-align: right;
     }
+    table.score-tbl tr:last-child td { border-bottom: 0; }
     table.score-tbl th:first-child, table.score-tbl td:first-child { text-align: left; }
-    table.score-tbl th { color: var(--muted); font-weight: 600; font-size: 0.74rem; }
+    table.score-tbl th { color: var(--faint); font-weight: 600; font-size: 0.72rem; }
     .num-pos { color: var(--emerald); font-weight: 700; }
     .num-neg { color: var(--rose); font-weight: 700; }
 
-    .rules-list { margin: 0; padding-left: 1.05rem; font-size: 0.8rem; color: #d7e8dd; line-height: 1.45; }
+    .rules-list { margin: 0; padding-left: 1.05rem; font-size: 0.8rem; color: #d6dacf; line-height: 1.5; }
     .rules-list li + li { margin-top: 0.22rem; }
+    .rules-list li::marker { color: var(--gold); }
 
     .log-box {
-      max-height: 195px;
+      max-height: 200px;
       overflow-y: auto;
       font-size: 0.77rem;
       color: var(--muted);
       display: flex;
       flex-direction: column;
-      gap: 0.25rem;
+      gap: 0.28rem;
+      scrollbar-width: thin;
+      scrollbar-color: var(--panel-3) transparent;
     }
     .log-entry strong { color: var(--text); }
     .solver-tag {
-      font-size: 0.66rem;
-      padding: 0.05rem 0.32rem;
-      border-radius: 4px;
-      background: rgba(250, 204, 21, 0.16);
-      color: var(--gold);
-      border: 1px solid rgba(250, 204, 21, 0.4);
+      font-size: 0.64rem;
+      padding: 0.04rem 0.34rem;
+      border-radius: 999px;
+      background: rgb(217 180 106 / 0.12);
+      color: var(--gold-hi);
+      border: 1px solid rgb(217 180 106 / 0.4);
     }
 
-    /* ---- Native Modal Dialogs (Modern Web Guidance) ---- */
+    /* ---- Dialogs ---- */
     dialog {
-      background: var(--panel);
-      color: var(--text);
-      border: 1px solid var(--border-hi);
-      border-radius: 18px;
-      padding: 0;
       width: min(760px, 94vw);
       max-height: 88vh;
-      box-shadow: 0 24px 65px rgba(0, 0, 0, 0.7);
     }
     dialog.compact { width: min(560px, 94vw); }
-    dialog[open] { display: flex; flex-direction: column; }
-    dialog:modal { overscroll-behavior: contain; }
-    dialog::backdrop {
-      background: rgba(4, 10, 7, 0.76);
-      backdrop-filter: blur(4px);
-      overflow: hidden;
-      overscroll-behavior: contain;
-    }
     .dlg-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0.9rem 1.2rem;
-      border-bottom: 1px solid var(--border);
+      gap: 1rem;
+      padding: 1rem 1.25rem 0.9rem;
+      border-bottom: 1px solid var(--hairline);
     }
-    .dlg-header h1 { margin: 0; font-size: 1.06rem; }
+    .dlg-header h1 { font-size: 1.25rem; }
     .dlg-body {
-      padding: 1rem 1.2rem;
+      padding: 1.05rem 1.25rem;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -718,53 +459,60 @@
       flex-wrap: wrap;
       justify-content: flex-end;
       gap: 0.5rem;
-      padding: 0.8rem 1.2rem;
-      border-top: 1px solid var(--border);
-      background: #0c1912;
+      padding: 0.8rem 1.25rem;
+      border-top: 1px solid var(--hairline);
+      background: rgb(0 0 0 / 0.18);
     }
 
-    /* ---- Multiplayer Lobby UI ---- */
+    /* ---- Multiplayer lobby ---- */
     .mp-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 0.4rem;
-      background: #0b1710;
-      padding: 4px;
-      border-radius: 10px;
+      gap: 3px;
+      background: var(--field);
+      padding: 3px;
+      border-radius: 999px;
       border: 1px solid var(--border);
     }
     .mp-tab {
       padding: 0.45rem;
       border: none;
-      border-radius: 7px;
+      border-radius: 999px;
       background: transparent;
       color: var(--muted);
-      font-weight: 700;
+      font: inherit;
+      font-size: 0.84rem;
+      font-weight: 650;
       cursor: pointer;
+      transition: background-color 150ms ease-out, color 150ms ease-out;
     }
-    .mp-tab.active { background: #1d4a32; color: #fff; }
+    .mp-tab:hover { color: var(--text); }
+    .mp-tab.active {
+      color: #1a1206;
+      background: linear-gradient(180deg, var(--gold-hi), var(--gold));
+    }
     .room-code-card {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 0.75rem;
       flex-wrap: wrap;
-      padding: 0.75rem 0.95rem;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #122e1f, #0d2117);
-      border: 1px solid var(--emerald);
+      padding: 0.85rem 1rem;
+      border-radius: var(--r-md);
+      background: linear-gradient(160deg, rgb(217 180 106 / 0.1), transparent 70%), var(--field);
+      border: 1px solid rgb(217 180 106 / 0.45);
     }
     .room-code-big {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 1.55rem;
-      font-weight: 800;
-      letter-spacing: 0.14em;
-      color: var(--gold);
+      font-family: var(--font-mono);
+      font-size: 1.6rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: var(--gold-hi);
     }
     .lobby-seats {
       display: flex;
       flex-direction: column;
-      gap: 0.45rem;
+      gap: 0.4rem;
     }
     .lobby-seat-row {
       display: flex;
@@ -773,10 +521,10 @@
       gap: 0.5rem;
       flex-wrap: wrap;
       padding: 0.55rem 0.75rem;
-      border-radius: 11px;
-      background: #0e1e15;
+      border-radius: var(--r-md);
+      background: var(--field);
       border: 1px solid var(--border);
-      font-size: 0.84rem;
+      font-size: 0.85rem;
     }
     .lobby-seat-left {
       display: flex;
@@ -796,118 +544,455 @@
     .lobby-seat-actions button {
       min-block-size: 30px;
       font-size: 0.75rem;
-      padding: 0.15rem 0.5rem;
+      padding: 0.15rem 0.55rem;
     }
 
-    /* ---- Builder Form ---- */
+    /* ---- Custom Game Builder ---- */
+    dialog.builder {
+      width: min(1100px, 96vw);
+      max-height: min(900px, 92vh);
+      overflow: hidden;
+    }
+    .builder-head .eyebrow { margin: 0 0 0.15rem; }
+    .builder-head h1 { font-size: 1.45rem; }
+
+    .builder-layout {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 310px;
+    }
+    .builder-form {
+      min-height: 0;
+      overflow-y: auto;
+      padding: 1rem 1.25rem 1.4rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+      scrollbar-width: thin;
+      scrollbar-color: var(--panel-3) transparent;
+    }
+
+    .b-sec {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+      padding: 1rem 1.05rem 1.1rem;
+      border-radius: var(--r-lg);
+      background: linear-gradient(180deg, rgb(255 255 255 / 0.025), transparent 60%), var(--panel-2);
+      border: 1px solid var(--hairline);
+    }
+    .b-sec-head {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .b-step {
+      flex-shrink: 0;
+      inline-size: 30px;
+      block-size: 30px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-display);
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #1d1406;
+      background: linear-gradient(180deg, var(--gold-hi), var(--gold));
+      box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4), 0 2px 8px rgb(217 180 106 / 0.2);
+    }
+    .b-sec-head h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.08rem;
+      font-weight: 560;
+      letter-spacing: -0.005em;
+      color: var(--text);
+    }
+    .b-sec-head p { margin: 0.1rem 0 0; font-size: 0.78rem; color: var(--muted); }
+
+    .b-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.8rem 1rem;
+      align-items: start;
+    }
+
     .form-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 0.65rem;
+      gap: 0.7rem;
     }
     .field {
       display: flex;
       flex-direction: column;
-      gap: 0.24rem;
-      font-size: 0.79rem;
+      gap: 0.35rem;
+      font-size: 0.74rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
       color: var(--muted);
     }
-    .field-check {
+    .field .hint { margin-top: -0.3rem; font-weight: 400; color: var(--faint); letter-spacing: 0; }
+    .field-wide input { font-size: 0.95rem; min-block-size: 40px; }
+
+    /* Segmented control (built from a <select class="seg-source">) */
+    .seg-source { display: none; }
+    .seg {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+      padding: 3px;
+      border-radius: 10px;
+      background: var(--field);
+      border: 1px solid var(--border);
+      box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.45);
+    }
+    .seg button {
+      flex: 1 1 0;
+      min-width: max-content;
+      min-block-size: 32px;
+      padding: 0.25rem 0.7rem;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background-color 150ms ease-out, color 150ms ease-out, box-shadow 150ms ease-out;
+    }
+    .seg button.suit { font-size: 1.05rem; min-inline-size: 40px; }
+    .seg button.suit.red { color: #e58b92; }
+    .seg button:hover:not(:disabled) { color: var(--text); background: rgb(255 255 255 / 0.04); }
+    .seg button[aria-checked="true"] {
+      color: #1d1406;
+      background: linear-gradient(180deg, var(--gold-hi), var(--gold));
+      box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4), 0 1px 4px rgb(0 0 0 / 0.35);
+    }
+    .seg button.suit.red[aria-checked="true"] { color: #8d1820; }
+    .seg button:disabled { opacity: 0.32; cursor: not-allowed; }
+
+    /* Stepper */
+    .stepper {
+      display: grid;
+      grid-template-columns: 38px minmax(0, 1fr) 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--field);
+      overflow: hidden;
+      max-width: 220px;
+    }
+    .stepper input {
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+      text-align: center;
+      font-size: 1rem;
+      font-weight: 650;
+      font-variant-numeric: tabular-nums;
+      min-block-size: 38px;
+      -moz-appearance: textfield;
+      appearance: textfield;
+    }
+    .stepper input::-webkit-inner-spin-button,
+    .stepper input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    .stepper button {
+      border: 0;
+      background: var(--panel-3);
+      color: var(--gold-hi);
+      font: inherit;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 150ms ease-out;
+    }
+    .stepper button:hover { background: #22372d; }
+    .stepper button:active { background: #2a4236; }
+
+    /* Toggle tiles with a switch */
+    .toggle-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 0.5rem;
+    }
+    .toggle-tile {
       display: flex;
       align-items: center;
-      gap: 0.45rem;
-      font-size: 0.82rem;
+      gap: 0.7rem;
+      padding: 0.6rem 0.75rem;
+      border-radius: var(--r-md);
+      background: var(--field);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: border-color 150ms ease-out, background-color 150ms ease-out, opacity 150ms ease-out;
+    }
+    .toggle-tile:hover { border-color: var(--border-hi); }
+    .toggle-tile:has(input:checked) {
+      border-color: rgb(217 180 106 / 0.55);
+      background: linear-gradient(180deg, rgb(217 180 106 / 0.08), transparent), var(--field);
+    }
+    .toggle-tile:has(input:disabled) { opacity: 0.4; cursor: not-allowed; }
+    .toggle-tile strong { display: block; font-size: 0.84rem; font-weight: 650; color: var(--text); }
+    .toggle-tile small { display: block; margin-top: 0.1rem; font-size: 0.72rem; color: var(--faint); line-height: 1.35; }
+    .toggle-tile input[type="checkbox"] {
+      appearance: none;
+      -webkit-appearance: none;
+      flex-shrink: 0;
+      position: relative;
+      inline-size: 36px;
+      block-size: 21px;
+      margin: 0;
+      border-radius: 999px;
+      background: #26342d;
+      border: 1px solid rgb(255 255 255 / 0.08);
+      box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.5);
+      cursor: inherit;
+      transition: background-color 180ms ease-out;
+    }
+    .toggle-tile input[type="checkbox"]::before {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      inline-size: 15px;
+      block-size: 15px;
+      border-radius: 50%;
+      background: #c9cfc6;
+      box-shadow: 0 1px 3px rgb(0 0 0 / 0.5);
+      transition: transform 200ms var(--ease-out), background-color 180ms ease-out;
+    }
+    .toggle-tile input[type="checkbox"]:checked { background: linear-gradient(180deg, var(--gold), #b8914a); }
+    .toggle-tile input[type="checkbox"]:checked::before { transform: translateX(15px); background: #fffaf0; }
+
+    /* Card-point painter */
+    .b-row:has(.brush-row) { grid-template-columns: 200px minmax(0, 1fr); }
+    @media (max-width: 640px) { .b-row:has(.brush-row) { grid-template-columns: 1fr; } }
+    .brush-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+    .brush-chips { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+    .brush-chip {
+      min-inline-size: 40px;
+      min-block-size: 32px;
+      padding: 0 0.5rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--field);
       color: var(--text);
-      padding-top: 0.35rem;
+      font: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      transition: transform 120ms var(--ease-out), border-color 150ms ease-out, background-color 150ms ease-out;
     }
-    .section-title {
-      margin: 0.15rem 0 0;
-      font-size: 0.78rem;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--emerald);
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 0.25rem;
+    .brush-chip.neg { color: #f4a9b3; }
+    .brush-chip.pos { color: #9fe3c3; }
+    .brush-chip:hover { transform: translateY(-1px); border-color: var(--border-hi); }
+    .brush-chip[aria-pressed="true"] {
+      border-color: var(--gold);
+      background: rgb(217 180 106 / 0.14);
+      box-shadow: 0 0 0 1px var(--gold);
     }
+    #f-paint-val { inline-size: 70px; text-align: center; font-weight: 650; font-variant-numeric: tabular-nums; }
+
+    .painter-tools { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .painter-tools .ctrl-btn { min-block-size: 32px; font-size: 0.78rem; }
+
+    .painter-grid {
+      display: grid;
+      grid-template-columns: 40px repeat(13, minmax(0, 1fr));
+      gap: 4px;
+      padding: 0.7rem;
+      border-radius: var(--r-md);
+      background:
+        radial-gradient(120% 120% at 50% 40%, var(--felt-hi), var(--felt-lo));
+      box-shadow: inset 0 0 30px rgb(0 0 0 / 0.45);
+      border: 1px solid rgb(217 180 106 / 0.3);
+    }
+    .paint-suit {
+      border: 0;
+      border-radius: 8px;
+      background: rgb(6 13 10 / 0.55);
+      color: #e8e4da;
+      font-size: 1.15rem;
+      cursor: pointer;
+      transition: background-color 150ms ease-out, transform 120ms var(--ease-out);
+    }
+    .paint-suit.red { color: #f19aa2; }
+    .paint-suit:hover { background: rgb(6 13 10 / 0.8); transform: scale(1.05); }
+    .paint-cell {
+      position: relative;
+      aspect-ratio: 5 / 7;
+      padding: 0;
+      border-radius: 5px;
+      border: 1px solid var(--card-edge);
+      background: linear-gradient(160deg, #fff, var(--card-bg));
+      color: var(--ink);
+      font: inherit;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      line-height: 1;
+      box-shadow: 0 2px 4px rgb(0 0 0 / 0.35);
+      transition: transform 140ms var(--ease-out), box-shadow 140ms ease-out;
+    }
+    .paint-cell .pc-rank { font-size: 0.74rem; font-weight: 700; }
+    .paint-cell .pc-suit { font-size: 0.7rem; }
+    .paint-cell .pc-val {
+      position: absolute;
+      bottom: -6px;
+      left: 50%;
+      translate: -50% 0;
+      min-inline-size: 20px;
+      padding: 1px 4px;
+      border-radius: 999px;
+      font-size: 0.6rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+      box-shadow: 0 1px 3px rgb(0 0 0 / 0.4);
+    }
+    .paint-cell.v-pos .pc-val { background: #1f8a5b; color: #eafff5; }
+    .paint-cell.v-neg .pc-val { background: #b8323f; color: #fff0f2; }
+    .paint-cell:hover { transform: translateY(-2px); box-shadow: 0 6px 10px rgb(0 0 0 / 0.4); z-index: 1; }
+    .paint-cell.red { color: var(--red); }
+    .paint-cell.v-pos { box-shadow: 0 0 0 2px #3fbf86, 0 2px 4px rgb(0 0 0 / 0.35); }
+    .paint-cell.v-neg { box-shadow: 0 0 0 2px #e0566a, 0 2px 4px rgb(0 0 0 / 0.35); }
+    .paint-cell:not(.v-pos):not(.v-neg) { opacity: 0.78; }
+    @media (prefers-reduced-motion: no-preference) {
+      .paint-cell.just-painted { animation: paint-pop 260ms var(--ease-out); }
+      @keyframes paint-pop { 40% { transform: scale(1.14); } }
+    }
+
+    /* Clauses */
+    .clause-list { display: flex; flex-direction: column; gap: 0.5rem; }
     .clause-row {
       display: grid;
-      grid-template-columns: 165px 1fr;
-      gap: 0.6rem;
-      align-items: start;
-      padding: 0.58rem;
-      border-radius: 10px;
-      background: #0d1d15;
+      grid-template-columns: 210px 1fr;
+      gap: 0.7rem;
+      align-items: center;
+      padding: 0.65rem 0.75rem;
+      border-radius: var(--r-md);
+      background: var(--field);
       border: 1px solid var(--border);
+      transition: border-color 150ms ease-out, opacity 150ms ease-out;
+    }
+    .clause-row:not(.off) { border-color: rgb(217 180 106 / 0.45); }
+    .clause-row.off .clause-params { opacity: 0.55; }
+    .clause-head { display: flex; align-items: center; gap: 0.5rem; }
+    .clause-num {
+      flex-shrink: 0;
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    .clause-head select { flex: 1; min-width: 0; }
+    @media (max-width: 640px) {
+      .clause-row { grid-template-columns: 1fr; }
     }
     .clause-params {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.4rem;
+      gap: 0.45rem 0.7rem;
       align-items: center;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
+      color: var(--muted);
     }
-    .clause-params input[type="number"] { width: 70px; min-block-size: 29px; padding: 0.18rem 0.38rem; }
-    .clause-params select { min-block-size: 29px; padding: 0.18rem 0.38rem; }
+    .clause-params label { display: inline-flex; align-items: center; gap: 0.35rem; }
+    .clause-params input[type="number"] { width: 66px; min-block-size: 30px; padding: 0.18rem 0.4rem; text-align: center; }
+    .clause-params select { min-block-size: 30px; padding: 0.18rem 0.4rem; }
 
-    .painter-grid {
-      display: grid;
-      grid-template-columns: repeat(13, minmax(0, 1fr));
-      gap: 3px;
+    /* Live preview */
+    .builder-preview {
+      min-height: 0;
+      overflow-y: auto;
+      padding: 1rem 1.1rem 1.2rem 0;
     }
-    .paint-cell {
-      padding: 0.24rem 0.08rem;
-      border-radius: 5px;
-      border: 1px solid var(--border);
-      background: #13261b;
-      color: var(--text);
-      font-size: 0.67rem;
-      text-align: center;
-      cursor: pointer;
+    .rule-card {
+      position: sticky;
+      top: 0;
+      padding: 1.1rem 1.1rem 1rem;
+      border-radius: var(--r-lg);
+      background:
+        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='.3'/></svg>"),
+        radial-gradient(130% 100% at 50% 0%, var(--felt-hi), var(--felt-lo));
+      border: 1px solid rgb(217 180 106 / 0.45);
+      box-shadow: inset 0 0 50px rgb(0 0 0 / 0.45), 0 0 0 4px var(--rail), 0 0 0 5px rgb(217 180 106 / 0.25), var(--shadow-2);
+      margin: 5px;
+    }
+    .rule-card .eyebrow { margin-bottom: 0.3rem; }
+    .rule-card h2 {
+      margin: 0 0 0.7rem;
+      font-family: var(--font-display);
+      font-size: 1.45rem;
+      font-weight: 560;
       line-height: 1.15;
+      letter-spacing: -0.01em;
+      overflow-wrap: anywhere;
     }
-    .paint-cell.red { color: #fca5a5; }
-    .paint-cell.v-pos { background: #14432a; border-color: var(--emerald); }
-    .paint-cell.v-neg { background: #4c171c; border-color: var(--rose); }
+    .bp-pills { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-bottom: 0.9rem; }
+    .bp-pills .pill { background: rgb(6 13 10 / 0.5); color: #e4e1d6; font-size: 0.72rem; padding: 0.16rem 0.55rem; }
+    .bp-block { padding-top: 0.75rem; border-top: 1px solid rgb(242 238 228 / 0.1); margin-top: 0.75rem; }
+    .bp-block h3 {
+      margin: 0 0 0.4rem;
+      font-size: 0.64rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    .bp-block .rules-list { font-size: 0.78rem; }
+    .bp-total {
+      font-family: var(--font-display);
+      font-size: 1.7rem;
+      font-weight: 560;
+      font-variant-numeric: tabular-nums;
+    }
+    .bp-total small { font-family: var(--font-ui); font-size: 0.74rem; color: var(--muted); font-weight: 500; margin-left: 0.3rem; }
+    .bp-total.neg { color: #f4a9b3; }
+    .bp-total.pos { color: #9fe3c3; }
+    .bp-foot { margin: 0.9rem 0 0; font-size: 0.72rem; color: var(--muted); font-style: italic; }
 
-    .toast {
-      position: fixed;
-      bottom: 1rem;
-      right: 1rem;
-      background: #143624;
-      border: 1px solid var(--emerald);
-      color: #fff;
-      padding: 0.55rem 0.95rem;
-      border-radius: 10px;
-      font-size: 0.83rem;
-      box-shadow: 0 10px 26px rgba(0,0,0,0.48);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 180ms;
-      z-index: 999;
+    .dlg-footer-spacer { flex: 1; }
+
+    @media (max-width: 860px) {
+      dialog.builder { max-height: 94vh; }
+      .builder-layout { grid-template-columns: 1fr; overflow-y: auto; }
+      .builder-form { overflow: visible; order: 2; }
+      .builder-preview { overflow: visible; padding: 0.9rem 1rem 0; order: 1; }
+      .rule-card { position: static; }
+      .bp-block, .bp-foot { display: none; }
+      .rule-card h2 { margin-bottom: 0.5rem; }
+      .bp-pills { margin-bottom: 0; }
     }
-    .toast.show { opacity: 1; }
+    @media (max-width: 520px) {
+      .painter-grid { grid-template-columns: 26px repeat(13, minmax(0, 1fr)); gap: 2px; padding: 0.45rem; }
+      .paint-cell .pc-rank { font-size: 0.6rem; }
+      .paint-cell .pc-suit { font-size: 0.56rem; }
+      .paint-cell .pc-val { font-size: 0.5rem; min-inline-size: 0; padding: 0 2px; }
+      .builder-form { padding: 0.8rem 0.75rem 1.2rem; }
+      .b-sec { padding: 0.85rem 0.75rem 0.95rem; }
+    }
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand">
-      <nav class="mode-nav" aria-label="Arena Mode">
-        <a href="./index.html">Classic Hearts</a>
-        <a href="./universal.html" class="active" aria-current="page">Universal Arena</a>
-      </nav>
-      <h1>UTT v6 · R16</h1>
-    </div>
+  <header class="app-bar">
+    <h1 class="brand"><span class="brand-mark" aria-hidden="true">♠<span class="h">♥</span></span><span class="brand-name">Trick-Taking <em>Arena</em></span></h1>
+    <nav class="mode-switch" aria-label="Game mode">
+      <a href="./index.html">Classic Hearts</a>
+      <a href="./universal.html" aria-current="page">Universal</a>
+    </nav>
 
     <div class="controls">
-      <select id="preset-select" aria-label="Select established game"></select>
+      <button type="button" id="sfx-toggle" class="ctrl-btn icon-btn" aria-pressed="true" aria-label="Sound on"></button>
       <button type="button" id="btn-mp" class="ctrl-btn accent">Play With Friends</button>
-      <button type="button" id="btn-builder" class="ctrl-btn">Custom Builder</button>
-      <button type="button" id="btn-random" class="ctrl-btn wild">Random Wild</button>
-      <button type="button" id="btn-share" class="ctrl-btn">Share Rule</button>
-      <label class="toggle-pill" title="Use exact 4-trick belief-guided Max^n solver on the final 4 tricks">
-        <input type="checkbox" id="chk-endgame" checked />
-        <span>4-Trick Solver</span>
-      </label>
       <button type="button" id="btn-new-hand" class="ctrl-btn primary" disabled>New Hand</button>
     </div>
   </header>
@@ -919,17 +1004,26 @@
 
   <div class="rules-strip">
     <div class="rules-pills" id="rules-pills"></div>
-    <div id="perf-badge" style="color: var(--muted); font-size: 0.76rem;">R16 9.9M INT8 Wasm SIMD</div>
+    <div class="game-tools" role="toolbar" aria-label="Game setup">
+      <select id="preset-select" aria-label="Select established game"></select>
+      <button type="button" id="btn-builder" class="ctrl-btn">Custom Builder</button>
+      <button type="button" id="btn-random" class="ctrl-btn wild">Random Wild</button>
+      <button type="button" id="btn-share" class="ctrl-btn">Share Rule</button>
+      <label class="toggle-pill" title="Use exact 4-trick belief-guided Max^n solver on the final 4 tricks">
+        <input type="checkbox" id="chk-endgame" checked />
+        <span>4-Trick Solver</span>
+      </label>
+    </div>
   </div>
 
   <main>
-    <section class="table-wrap" aria-label="Card Table">
+    <section class="table-wrap felt-table" aria-label="Card Table">
       <div class="seat-top">
-        <div class="seat-box" id="seat-top"></div>
+        <div class="seat-box plate" id="seat-top"></div>
       </div>
 
       <div class="table-middle">
-        <div class="seat-box" id="seat-left"></div>
+        <div class="seat-box plate" id="seat-left"></div>
 
         <div class="trick-zone">
           <div class="trick-slot slot-top" id="trick-top"></div>
@@ -941,15 +1035,15 @@
           <div class="trick-slot slot-bottom" id="trick-bottom"></div>
         </div>
 
-        <div class="seat-box" id="seat-right"></div>
+        <div class="seat-box plate" id="seat-right"></div>
       </div>
 
-      <div class="action-banner" id="action-banner">
+      <div class="action-banner felt-banner" id="action-banner">
         Loading R16 neural network...
       </div>
 
       <div class="hand-zone">
-        <div class="seat-box" id="seat-bottom" style="max-width: 460px; margin: 0 auto 0.25rem;"></div>
+        <div class="seat-box plate" id="seat-bottom" style="max-width: 460px; margin: 0 auto 0.25rem;"></div>
         <div class="hand-row" id="human-hand" aria-label="Your Hand"></div>
       </div>
     </section>
@@ -970,7 +1064,7 @@
       </div>
 
       <div class="panel-card">
-        <h2>Play Log</h2>
+        <h2><span>Play Log</span><span id="perf-badge">R16 9.9M INT8 Wasm SIMD</span></h2>
         <div class="log-box" id="play-log"></div>
       </div>
     </aside>
@@ -1042,100 +1136,170 @@
   </dialog>
 
   <!-- Custom Game Builder Modal -->
-  <dialog id="builder-dialog" closedby="any" aria-labelledby="builder-title">
-    <div class="dlg-header">
-      <h1 id="builder-title">Custom Trick-Taking Game Builder</h1>
+  <dialog id="builder-dialog" class="builder" closedby="any" aria-labelledby="builder-title">
+    <div class="dlg-header builder-head">
+      <div>
+        <p class="eyebrow">Rules workshop</p>
+        <h1 id="builder-title">Custom Game Builder</h1>
+      </div>
       <button type="button" class="ctrl-btn" id="btn-builder-close">Close</button>
     </div>
-    <div class="dlg-body">
-      <p class="section-title">1. Table &amp; Flow</p>
-      <div class="form-grid">
-        <label class="field">Game Name
-          <input type="text" id="f-title" maxlength="48" value="My Custom Game" />
-        </label>
-        <label class="field">Players
-          <select id="f-np">
-            <option value="4">4 Players</option>
-            <option value="3">3 Players</option>
-            <option value="2">2 Players</option>
-          </select>
-        </label>
-        <label class="field">Hand Size (Tricks)
-          <input type="number" id="f-hs" min="4" max="13" value="10" />
-        </label>
-        <label class="field">Rank Order
-          <select id="f-power">
-            <option value="standard">Standard (A High)</option>
-            <option value="seven_high">Seven-High (7 &gt; A &gt; K...)</option>
-            <option value="reversed">Reversed (2 High)</option>
-          </select>
-        </label>
-        <label class="field-check"><input type="checkbox" id="f-team" /> 2v2 Partnership (4P)</label>
-        <label class="field-check"><input type="checkbox" id="f-moon" /> Shoot the Moon (Solo)</label>
-      </div>
 
-      <p class="section-title">2. Trump, Restrictions &amp; Passing</p>
-      <div class="form-grid">
-        <label class="field">Trump Suit
-          <select id="f-trump">
-            <option value="-1">No Trump</option>
-            <option value="-2">Random Indicator Card</option>
-            <option value="0">♣ Clubs</option>
-            <option value="1">♦ Diamonds</option>
-            <option value="2">♠ Spades</option>
-            <option value="3">♥ Hearts</option>
-          </select>
-        </label>
-        <label class="field">Broken Suit (cannot lead early)
-          <select id="f-broken">
-            <option value="-1">None</option>
-            <option value="0">♣ Clubs</option>
-            <option value="1">♦ Diamonds</option>
-            <option value="2">♠ Spades</option>
-            <option value="3">♥ Hearts</option>
-          </select>
-        </label>
-        <label class="field">Pass Count
-          <input type="number" id="f-pass-count" min="0" max="4" value="0" />
-        </label>
-        <label class="field">Pass Direction
-          <select id="f-pass-dir">
-            <option value="0">Hold (None)</option>
-            <option value="1">Left</option>
-            <option value="2">Across (4P)</option>
-            <option value="3">Right</option>
-          </select>
-        </label>
-        <label class="field-check"><input type="checkbox" id="f-must-trump" /> Must Trump if Void</label>
-        <label class="field-check"><input type="checkbox" id="f-must-over" /> Must Overtrump</label>
-        <label class="field-check"><input type="checkbox" id="f-first-safe" /> No Penalty on Trick 1</label>
-        <label class="field-check"><input type="checkbox" id="f-screw" /> Screw the Dealer (Exact Bid)</label>
-      </div>
+    <div class="builder-layout">
+      <div class="builder-form">
 
-      <p class="section-title">3. Base Scoring &amp; Card Point Painter</p>
-      <div class="form-grid">
-        <label class="field">Points Per Trick Won
-          <input type="number" id="f-trick-val" step="0.5" value="1" />
-        </label>
-        <label class="field">Paint Value (click cards below)
-          <input type="number" id="f-paint-val" step="1" value="-1" />
-        </label>
-        <div class="field" style="justify-content: flex-end;">
-          <div style="display:flex; gap:0.35rem; flex-wrap:wrap;">
-            <button type="button" class="ctrl-btn" id="btn-paint-hearts">Hearts −1 / Q♠ −13</button>
-            <button type="button" class="ctrl-btn" id="btn-paint-clear">Clear Cards</button>
+        <section class="b-sec" aria-labelledby="b-sec-1">
+          <header class="b-sec-head">
+            <span class="b-step">1</span>
+            <div><h2 id="b-sec-1">Table</h2><p>Who sits down, and how long a hand lasts.</p></div>
+          </header>
+          <label class="field field-wide">Game name
+            <input type="text" id="f-title" maxlength="48" value="My Custom Game" />
+          </label>
+          <div class="b-row">
+            <div class="field">Players
+              <select id="f-np" class="seg-source" aria-label="Players">
+                <option value="2">2 Players</option>
+                <option value="3">3 Players</option>
+                <option value="4">4 Players</option>
+              </select>
+            </div>
+            <div class="field">Tricks per hand
+              <div class="stepper">
+                <button type="button" data-step="-1" aria-label="Fewer tricks">−</button>
+                <input type="number" id="f-hs" min="4" max="13" value="10" aria-label="Tricks per hand" />
+                <button type="button" data-step="1" aria-label="More tricks">+</button>
+              </div>
+            </div>
           </div>
-        </div>
-      </div>
-      <div class="painter-grid" id="card-painter"></div>
+          <div class="field">Card ranking
+            <select id="f-power" class="seg-source" aria-label="Card ranking">
+              <option value="standard" data-short="Ace high">Standard (A High)</option>
+              <option value="seven_high" data-short="Seven high">Seven-High (7 &gt; A &gt; K...)</option>
+              <option value="reversed" data-short="Two high">Reversed (2 High)</option>
+            </select>
+          </div>
+          <div class="toggle-grid">
+            <label class="toggle-tile"><input type="checkbox" id="f-team" role="switch" /><span><strong>2v2 partnership</strong><small>4 players only · partners sit across</small></span></label>
+            <label class="toggle-tile"><input type="checkbox" id="f-moon" role="switch" /><span><strong>Shoot the moon</strong><small>Take every penalty to flip it on the others</small></span></label>
+          </div>
+        </section>
 
-      <p class="section-title">4. Composable Scoring Clauses (up to 4)</p>
-      <div id="clause-editor" style="display:flex; flex-direction:column; gap:0.5rem;"></div>
+        <section class="b-sec" aria-labelledby="b-sec-2">
+          <header class="b-sec-head">
+            <span class="b-step">2</span>
+            <div><h2 id="b-sec-2">Trump &amp; restrictions</h2><p>Which suit rules, and what players are forced to do.</p></div>
+          </header>
+          <div class="field">Trump suit
+            <select id="f-trump" class="seg-source" aria-label="Trump suit">
+              <option value="-1" data-short="None">No Trump</option>
+              <option value="-2" data-short="Random card">Random Indicator Card</option>
+              <option value="0" data-short="♣">♣ Clubs</option>
+              <option value="1" data-short="♦">♦ Diamonds</option>
+              <option value="2" data-short="♠">♠ Spades</option>
+              <option value="3" data-short="♥">♥ Hearts</option>
+            </select>
+          </div>
+          <div class="field">Locked suit <span class="hint">can't be led until it's been played</span>
+            <select id="f-broken" class="seg-source" aria-label="Locked suit">
+              <option value="-1" data-short="None">None</option>
+              <option value="0" data-short="♣">♣ Clubs</option>
+              <option value="1" data-short="♦">♦ Diamonds</option>
+              <option value="2" data-short="♠">♠ Spades</option>
+              <option value="3" data-short="♥">♥ Hearts</option>
+            </select>
+          </div>
+          <div class="toggle-grid">
+            <label class="toggle-tile"><input type="checkbox" id="f-must-trump" role="switch" /><span><strong>Must trump if void</strong><small>Out of the led suit? Play a trump</small></span></label>
+            <label class="toggle-tile"><input type="checkbox" id="f-must-over" role="switch" /><span><strong>Must overtrump</strong><small>Beat a trump already on the table</small></span></label>
+            <label class="toggle-tile"><input type="checkbox" id="f-first-safe" role="switch" /><span><strong>Safe first trick</strong><small>No penalty cards on trick 1</small></span></label>
+            <label class="toggle-tile"><input type="checkbox" id="f-screw" role="switch" /><span><strong>Screw the dealer</strong><small>Bids can't add up to the trick count</small></span></label>
+          </div>
+        </section>
+
+        <section class="b-sec" aria-labelledby="b-sec-3">
+          <header class="b-sec-head">
+            <span class="b-step">3</span>
+            <div><h2 id="b-sec-3">Passing</h2><p>Cards swapped before the first lead.</p></div>
+          </header>
+          <div class="b-row">
+            <div class="field">Cards to pass
+              <div class="stepper">
+                <button type="button" data-step="-1" aria-label="Pass fewer cards">−</button>
+                <input type="number" id="f-pass-count" min="0" max="4" value="0" aria-label="Cards to pass" />
+                <button type="button" data-step="1" aria-label="Pass more cards">+</button>
+              </div>
+            </div>
+            <div class="field">Direction
+              <select id="f-pass-dir" class="seg-source" aria-label="Pass direction">
+                <option value="0" data-short="Hold">Hold (None)</option>
+                <option value="1" data-short="Left">Left</option>
+                <option value="2" data-short="Across">Across (4P)</option>
+                <option value="3" data-short="Right">Right</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <section class="b-sec" aria-labelledby="b-sec-4">
+          <header class="b-sec-head">
+            <span class="b-step">4</span>
+            <div><h2 id="b-sec-4">Card points</h2><p>Pick a brush, then click cards — or a suit to paint the whole row.</p></div>
+          </header>
+          <div class="b-row">
+            <div class="field">Points per trick won
+              <div class="stepper">
+                <button type="button" data-step="-1" aria-label="Lower trick value">−</button>
+                <input type="number" id="f-trick-val" step="0.5" value="1" aria-label="Points per trick won" />
+                <button type="button" data-step="1" aria-label="Raise trick value">+</button>
+              </div>
+            </div>
+            <div class="field">Brush
+              <div class="brush-row">
+                <div class="brush-chips" id="brush-chips"></div>
+                <input type="number" id="f-paint-val" step="1" value="-1" aria-label="Custom brush value" title="Custom brush value" />
+              </div>
+            </div>
+          </div>
+          <div class="painter-tools">
+            <button type="button" class="ctrl-btn" id="btn-paint-hearts">Hearts preset · ♥ −1, Q♠ −13</button>
+            <button type="button" class="ctrl-btn" id="btn-paint-clear">Clear all</button>
+          </div>
+          <div class="painter-grid" id="card-painter"></div>
+        </section>
+
+        <section class="b-sec" aria-labelledby="b-sec-5">
+          <header class="b-sec-head">
+            <span class="b-step">5</span>
+            <div><h2 id="b-sec-5">Bonus clauses</h2><p>Up to four extra scoring rules, stacked on top.</p></div>
+          </header>
+          <div id="clause-editor" class="clause-list"></div>
+        </section>
+      </div>
+
+      <aside class="builder-preview" aria-label="Rule preview" aria-live="polite">
+        <div class="rule-card">
+          <p class="eyebrow">Preview</p>
+          <h2 id="bp-title">My Custom Game</h2>
+          <div class="bp-pills" id="bp-pills"></div>
+          <div class="bp-block">
+            <h3>Scoring</h3>
+            <ul class="rules-list" id="bp-notes"></ul>
+          </div>
+          <div class="bp-block">
+            <h3>Points in the deck</h3>
+            <div class="bp-total" id="bp-total">0</div>
+          </div>
+          <p class="bp-foot">R16 has never seen this game. It plays it zero-shot.</p>
+        </div>
+      </aside>
     </div>
+
     <div class="dlg-footer">
-      <button type="button" class="ctrl-btn wild" id="btn-builder-random">Roll Random Rules</button>
+      <button type="button" class="ctrl-btn wild" id="btn-builder-random">🎲 Roll random rules</button>
+      <span class="dlg-footer-spacer"></span>
       <button type="button" class="ctrl-btn" id="btn-builder-cancel">Cancel</button>
-      <button type="button" class="ctrl-btn primary" id="btn-builder-apply">Apply &amp; Deal Hand</button>
+      <button type="button" class="ctrl-btn primary" id="btn-builder-apply">Apply &amp; deal</button>
     </div>
   </dialog>
 
@@ -1165,6 +1329,7 @@
     import { UniversalMultiplayer } from './utt_multiplayer.js';
 
     const $ = (id) => document.getElementById(id);
+    const sfx = (name, opts) => window.ArenaSFX?.play(name, opts);
 
     /* Safari light-dismiss fallback for <dialog closedby="any"> */
     if (!('closedBy' in HTMLDialogElement.prototype)) {
@@ -1399,6 +1564,7 @@
       if (interactive) el.type = 'button';
       el.className = 'card'
         + (SUIT_IS_RED[su] ? ' red' : '')
+        + (RANKS[rk] && 'JQKA'.includes(RANKS[rk]) ? ' court' : '')
         + (interactive ? '' : ' played')
         + (legal ? ' legal' : '')
         + (selected ? ' selected' : '')
@@ -1425,9 +1591,9 @@
       }
 
       el.innerHTML = `
-        <div class="card-corner"><span>${RANKS[rk]}</span><span>${SUIT_SYMBOLS[su]}</span></div>
-        <div class="card-mid">${SUIT_SYMBOLS[su]}</div>
-        <div class="card-corner bot"><span>${RANKS[rk]}</span><span>${SUIT_SYMBOLS[su]}</span></div>
+        <div class="card-corner"><span class="card-rank">${RANKS[rk]}</span><span class="card-suit">${SUIT_SYMBOLS[su]}</span></div>
+        <div class="card-mid" aria-hidden="true">${SUIT_SYMBOLS[su]}</div>
+        <div class="card-corner bot" aria-hidden="true"><span class="card-rank">${RANKS[rk]}</span><span class="card-suit">${SUIT_SYMBOLS[su]}</span></div>
         ${badge}
       `;
       return el;
@@ -1454,6 +1620,48 @@
       }
     }
 
+    /* ---- Sound effects: diff each render against the last one ---- */
+    let sfxPrev = null;
+
+    function playRenderSounds(trick, vSeat) {
+      const plays = trick ? trick.plays : [];
+      const cur = {
+        fresh: !state.done && state.trick_index === 0 && state.current_trick.length === 0
+          && state.human_hand.length === state.hand_size,
+        handKey: `${handNumber}:${state.hand_size}`,
+        trickCards: new Set(plays.map((pl) => pl.card)),
+        winnerKey: trick && trick.winner >= 0 ? `${handNumber}:${state.trick_index}:${trick.winner}` : null,
+        bids: state.has_contract ? state.bids.filter((b) => b >= 0).length : 0,
+        myTurn: !state.done && (
+          (state.phase === 0 && state.current_player === vSeat) ||
+          (state.phase === 2 && state.bid_turn === vSeat) ||
+          (state.phase === 1 && !state.pass_submitted?.[vSeat])
+        ),
+        passed: Boolean(state.pass_submitted?.[vSeat]),
+        done: Boolean(state.done),
+      };
+      const prev = sfxPrev;
+      sfxPrev = cur;
+      if (!prev) return;
+
+      if (cur.fresh && (!prev.fresh || cur.handKey !== prev.handKey)) {
+        sfx('deal');
+        if (cur.myTurn) sfx('turn', { delay: 0.55 });
+        return;
+      }
+      if (cur.passed && !prev.passed) sfx('pass');
+      if (cur.bids > prev.bids) sfx('bid');
+      if ([...cur.trickCards].some((c) => !prev.trickCards.has(c))) sfx('card');
+      if (cur.winnerKey && cur.winnerKey !== prev.winnerKey) {
+        sfx(trick.winner === vSeat ? 'trickMine' : 'trick', { delay: 0.28 });
+      }
+      if (cur.done && !prev.done) {
+        sfx(state.moon_shooter >= 0 && state.moon_shooter === vSeat ? 'win' : 'handEnd', { delay: 0.9 });
+      } else if (cur.myTurn && !prev.myTurn) {
+        sfx('turn', { delay: 0.15 });
+      }
+    }
+
     function renderState() {
       if (!state) return;
       renderRulesStrip();
@@ -1465,7 +1673,7 @@
 
       for (const pos of ['top', 'left', 'right', 'bottom']) {
         const box = $(`seat-${pos}`);
-        box.className = 'seat-box hidden';
+        box.className = 'seat-box plate hidden';
         box.innerHTML = '';
         $(`trick-${pos}`).innerHTML = '';
       }
@@ -1480,7 +1688,7 @@
           (state.phase === 2 && state.bid_turn === p) ||
           (state.phase === 0 && state.current_player === p)
         );
-        box.className = 'seat-box' + (isTurn ? ' turn' : '') + (isPartner ? ' partner' : '');
+        box.className = 'seat-box plate' + (isTurn ? ' turn' : '') + (isPartner ? ' partner' : '');
 
         const dName = seatDisplayName(p);
         const sm = seatMeta[p];
@@ -1622,6 +1830,8 @@
         }
       }
 
+      playRenderSounds(trickToShow, vSeat);
+
       /* Human Hand */
       const handWrap = $('human-hand');
       handWrap.innerHTML = '';
@@ -1644,6 +1854,7 @@
         });
         if (canPassPick) {
           el.addEventListener('click', () => {
+            sfx('select');
             if (selectedPass.has(c)) selectedPass.delete(c);
             else if (selectedPass.size < state.pass_count) selectedPass.add(c);
             renderState();
@@ -1906,26 +2117,80 @@
 
     /* ---- Custom Game Builder ---- */
 
-    function renderCardPainter() {
+    const BRUSH_VALUES = [-13, -5, -2, -1, 1, 2, 5, 10];
+
+    function currentBrush() {
+      return Number($('f-paint-val').value || 0);
+    }
+
+    function renderBrushChips() {
+      const wrap = $('brush-chips');
+      if (!wrap.childElementCount) {
+        for (const v of BRUSH_VALUES) {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'brush-chip ' + (v < 0 ? 'neg' : 'pos');
+          b.dataset.val = String(v);
+          b.textContent = v > 0 ? `+${v}` : `−${-v}`;
+          b.addEventListener('click', () => {
+            $('f-paint-val').value = String(v);
+            renderBrushChips();
+            sfx('tick');
+          });
+          wrap.appendChild(b);
+        }
+      }
+      const cur = currentBrush();
+      for (const b of wrap.children) b.setAttribute('aria-pressed', Number(b.dataset.val) === cur ? 'true' : 'false');
+    }
+
+    function renderCardPainter(justPainted = []) {
       const grid = $('card-painter');
       grid.innerHTML = '';
+      const fresh = new Set(justPainted);
       for (let su = 0; su < 4; su++) {
+        const suitBtn = document.createElement('button');
+        suitBtn.type = 'button';
+        suitBtn.className = 'paint-suit' + (SUIT_IS_RED[su] ? ' red' : '');
+        suitBtn.textContent = SUIT_SYMBOLS[su];
+        suitBtn.title = 'Paint the whole suit with the current brush (click again to clear)';
+        suitBtn.setAttribute('aria-label', `Paint all ${['clubs', 'diamonds', 'spades', 'hearts'][su]}`);
+        suitBtn.addEventListener('click', () => {
+          const pv = currentBrush();
+          const row = painterCardVal.slice(su * 13, su * 13 + 13);
+          const all = row.every((v) => v === pv);
+          const changed = [];
+          for (let rk = 0; rk < 13; rk++) { painterCardVal[su * 13 + rk] = all ? 0 : pv; changed.push(su * 13 + rk); }
+          renderCardPainter(changed);
+          updateBuilderPreview();
+          sfx(all ? 'tick' : 'paint');
+        });
+        grid.appendChild(suitBtn);
+
         for (let rk = 0; rk < 13; rk++) {
           const c = su * 13 + rk;
           const v = painterCardVal[c];
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = 'paint-cell' + (SUIT_IS_RED[su] ? ' red' : '') + (v > 0 ? ' v-pos' : (v < 0 ? ' v-neg' : ''));
-          btn.innerHTML = `${RANKS[rk]}${SUIT_SYMBOLS[su]}<br>${v === 0 ? '·' : (v > 0 ? '+' + v : v)}`;
+          btn.className = 'paint-cell' + (SUIT_IS_RED[su] ? ' red' : '')
+            + (v > 0 ? ' v-pos' : (v < 0 ? ' v-neg' : ''))
+            + (fresh.has(c) && v !== 0 ? ' just-painted' : '');
+          btn.setAttribute('aria-label', `${RANKS[rk]}${SUIT_SYMBOLS[su]}: ${v === 0 ? 'no points' : (v > 0 ? '+' + v : v) + ' points'}`);
+          btn.innerHTML = `<span class="pc-rank">${RANKS[rk]}</span><span class="pc-suit">${SUIT_SYMBOLS[su]}</span>`
+            + (v !== 0 ? `<span class="pc-val">${v > 0 ? '+' + v : '−' + (-v)}</span>` : '');
           btn.addEventListener('click', () => {
-            const pv = Number($('f-paint-val').value || 0);
+            const pv = currentBrush();
             painterCardVal[c] = (painterCardVal[c] === pv) ? 0 : pv;
-            renderCardPainter();
+            renderCardPainter([c]);
+            updateBuilderPreview();
+            sfx(painterCardVal[c] === 0 ? 'tick' : 'paint');
           });
           grid.appendChild(btn);
         }
       }
     }
+
+    const MODE_SELECT = (isMult) => `<select class="cl-mult"><option value="0" ${!isMult ? 'selected' : ''}>+ Bonus</option><option value="1" ${isMult ? 'selected' : ''}>× Multiplier</option></select>`;
 
     function renderClauseEditor(clauses) {
       const wrap = $('clause-editor');
@@ -1935,64 +2200,205 @@
         const row = document.createElement('div');
         row.className = 'clause-row';
 
+        const head = document.createElement('div');
+        head.className = 'clause-head';
+        const num = document.createElement('span');
+        num.className = 'clause-num';
+        num.textContent = `#${k + 1}`;
+
         const sel = document.createElement('select');
         sel.className = 'cl-type';
+        sel.setAttribute('aria-label', `Clause ${k + 1} type`);
         sel.innerHTML = `
-          <option value="0">Clause ${k + 1}: None</option>
-          <option value="1">Set Bonus (Target Cards)</option>
-          <option value="2">Trick Parity (Even/Odd)</option>
-          <option value="3">Last Trick Bonus</option>
-          <option value="4">Exact Contract Bid</option>
-          <option value="5">Min Contract + NIL Bid</option>
+          <option value="0">None</option>
+          <option value="1">Set bonus (collect a rank)</option>
+          <option value="2">Trick parity (even / odd)</option>
+          <option value="3">Last-trick bonus</option>
+          <option value="4">Exact contract bid</option>
+          <option value="5">Minimum contract + NIL</option>
         `;
         sel.value = String(cl.type);
+        head.append(num, sel);
 
         const params = document.createElement('div');
         params.className = 'clause-params';
 
         function drawParams(typeVal) {
           const t = Number(typeVal);
+          row.classList.toggle('off', t === CLAUSE_NONE);
           if (t === CLAUSE_NONE) {
-            params.innerHTML = '<span style="color:var(--muted);">Disabled</span>';
+            params.innerHTML = '<span>Off — pick a type to add a scoring rule.</span>';
           } else if (t === CLAUSE_SET_BONUS) {
             params.innerHTML = `
-              Rank <select class="cl-rank">${RANKS.map((r, i) => `<option value="${i}" ${i === 8 ? 'selected' : ''}>All ${r}s</option>`).join('')}</select>
-              Need ≥ <input type="number" class="cl-thresh" min="1" max="4" value="${cl.threshold || 2}" />
-              Mode <select class="cl-mult"><option value="0" ${!cl.is_mult ? 'selected' : ''}>+Bonus</option><option value="1" ${cl.is_mult ? 'selected' : ''}>×Multiplier</option></select>
-              Val <input type="number" class="cl-val" step="0.5" value="${cl.value || 2}" />
+              <label>Rank <select class="cl-rank">${RANKS.map((r, i) => `<option value="${i}" ${i === 8 ? 'selected' : ''}>All ${r}s</option>`).join('')}</select></label>
+              <label>Need ≥ <input type="number" class="cl-thresh" min="1" max="4" value="${cl.threshold || 2}" /></label>
+              <label>${MODE_SELECT(cl.is_mult)}</label>
+              <label>Value <input type="number" class="cl-val" step="0.5" value="${cl.value || 2}" /></label>
             `;
           } else if (t === CLAUSE_TRICK_PARITY) {
             params.innerHTML = `
-              Parity <select class="cl-thresh"><option value="0" ${(cl.threshold & 1) === 0 ? 'selected' : ''}>Even Tricks</option><option value="1" ${(cl.threshold & 1) === 1 ? 'selected' : ''}>Odd Tricks</option></select>
-              Mode <select class="cl-mult"><option value="0" ${!cl.is_mult ? 'selected' : ''}>+Bonus</option><option value="1" ${cl.is_mult ? 'selected' : ''}>×Multiplier</option></select>
-              Val <input type="number" class="cl-val" step="0.5" value="${cl.value || 4}" />
+              <label>Win <select class="cl-thresh"><option value="0" ${(cl.threshold & 1) === 0 ? 'selected' : ''}>an even</option><option value="1" ${(cl.threshold & 1) === 1 ? 'selected' : ''}>an odd</option></select> number of tricks</label>
+              <label>${MODE_SELECT(cl.is_mult)}</label>
+              <label>Value <input type="number" class="cl-val" step="0.5" value="${cl.value || 4}" /></label>
             `;
           } else if (t === CLAUSE_LAST_TRICK) {
             params.innerHTML = `
-              Mode <select class="cl-mult"><option value="0" ${!cl.is_mult ? 'selected' : ''}>+Bonus</option><option value="1" ${cl.is_mult ? 'selected' : ''}>×Multiplier</option></select>
-              Val <input type="number" class="cl-val" step="0.5" value="${cl.value || 3}" />
+              <label>${MODE_SELECT(cl.is_mult)}</label>
+              <label>Value <input type="number" class="cl-val" step="0.5" value="${cl.value || 3}" /></label>
             `;
           } else if (t === CLAUSE_CONTRACT_EXACT) {
             params.innerHTML = `
-              Hit Base <input type="number" class="cl-val" value="${cl.value || 10}" />
-              +Per Bid <input type="number" class="cl-pt" value="${cl.per_trick || 2}" />
-              Miss Pen/off <input type="number" class="cl-pen" value="${cl.penalty_per_off || 2}" />
+              <label>Hit <input type="number" class="cl-val" value="${cl.value || 10}" /></label>
+              <label>+ per bid <input type="number" class="cl-pt" value="${cl.per_trick || 2}" /></label>
+              <label>Miss −/off <input type="number" class="cl-pen" value="${cl.penalty_per_off || 2}" /></label>
             `;
           } else if (t === CLAUSE_CONTRACT_MIN) {
             params.innerHTML = `
-              Per Bid <input type="number" class="cl-pt" value="${cl.per_trick || 10}" />
-              Set Pen/bid <input type="number" class="cl-pen" value="${cl.penalty_per_off || 10}" />
-              NIL ± <input type="number" class="cl-nil" value="${cl.bag_or_nil || 100}" />
-              Bag Pen <input type="number" class="cl-bag" value="${cl.bag_penalty || 1}" />
+              <label>Per bid <input type="number" class="cl-pt" value="${cl.per_trick || 10}" /></label>
+              <label>Set −/bid <input type="number" class="cl-pen" value="${cl.penalty_per_off || 10}" /></label>
+              <label>NIL ± <input type="number" class="cl-nil" value="${cl.bag_or_nil || 100}" /></label>
+              <label>Bag − <input type="number" class="cl-bag" value="${cl.bag_penalty || 1}" /></label>
             `;
           }
         }
         drawParams(cl.type);
         sel.addEventListener('change', () => drawParams(sel.value));
-        row.append(sel, params);
+        row.append(head, params);
         wrap.appendChild(row);
       }
     }
+
+    /* Turn each <select class="seg-source"> into a row of buttons that drive it */
+    function enhanceSegmented(select) {
+      const seg = document.createElement('div');
+      seg.className = 'seg';
+      seg.setAttribute('role', 'radiogroup');
+      seg.setAttribute('aria-label', select.getAttribute('aria-label') || '');
+      for (const opt of select.options) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.setAttribute('role', 'radio');
+        b.dataset.value = opt.value;
+        const short = opt.dataset.short || opt.textContent;
+        b.textContent = short;
+        b.title = opt.textContent;
+        if (/^[♣♦♠♥]$/.test(short)) {
+          b.classList.add('suit');
+          if (short === '♦' || short === '♥') b.classList.add('red');
+          b.setAttribute('aria-label', opt.textContent);
+        }
+        b.addEventListener('click', () => {
+          if (select.value === opt.value) return;
+          select.value = opt.value;
+          select.dispatchEvent(new Event('change', { bubbles: true }));
+          sfx('tick');
+        });
+        seg.appendChild(b);
+      }
+      select.after(seg);
+      select._seg = seg;
+    }
+
+    function syncSegmented() {
+      for (const select of document.querySelectorAll('#builder-dialog select.seg-source')) {
+        if (!select._seg) continue;
+        for (const b of select._seg.children) {
+          const opt = [...select.options].find((o) => o.value === b.dataset.value);
+          b.disabled = Boolean(opt?.disabled);
+          b.setAttribute('aria-checked', b.dataset.value === select.value ? 'true' : 'false');
+        }
+      }
+    }
+
+    /* Keep the form honest: grey out options the current setup can't use */
+    function applyBuilderConstraints() {
+      const np = Number($('f-np').value);
+      const maxH = Math.min(13, Math.floor(52 / np));
+      const hs = $('f-hs');
+      hs.max = String(maxH);
+      if (Number(hs.value) > maxH) hs.value = String(maxH);
+      if (Number(hs.value) < 4) hs.value = '4';
+
+      const team = $('f-team');
+      team.disabled = np !== 4;
+      if (team.disabled) team.checked = false;
+      const moon = $('f-moon');
+      moon.disabled = team.checked;
+      if (moon.disabled) moon.checked = false;
+      const over = $('f-must-over');
+      over.disabled = !$('f-must-trump').checked;
+      if (over.disabled) over.checked = false;
+
+      const across = [...$('f-pass-dir').options].find((o) => o.value === '2');
+      across.disabled = np !== 4;
+      if (across.disabled && $('f-pass-dir').value === '2') $('f-pass-dir').value = '1';
+
+      const pc = $('f-pass-count');
+      pc.max = String(Math.min(4, Number(hs.value) - 1));
+      if (Number(pc.value) > Number(pc.max)) pc.value = pc.max;
+      if (Number(pc.value) < 0) pc.value = '0';
+    }
+
+    function updateBuilderPreview() {
+      applyBuilderConstraints();
+      syncSegmented();
+      renderBrushChips();
+      let r;
+      try { r = readRuleFromBuilder(); } catch { return; }
+      const info = describeRules(r);
+      $('bp-title').textContent = r.title || 'Custom Game';
+      const pills = $('bp-pills');
+      pills.innerHTML = '';
+      for (const p of info.pills) {
+        const el = document.createElement('span');
+        el.className = 'pill';
+        el.textContent = p;
+        pills.appendChild(el);
+      }
+      const notes = $('bp-notes');
+      notes.innerHTML = '';
+      const lines = [...info.cardNotes, ...info.clauseNotes];
+      if (!lines.length) {
+        lines.push(r.trick_val > 0
+          ? `Win tricks (+${r.trick_val} each).`
+          : (r.trick_val < 0 ? `Avoid tricks (${r.trick_val} each).` : 'No points yet: paint some cards or add a clause.'));
+      }
+      for (const line of lines) {
+        const li = document.createElement('li');
+        li.textContent = line;
+        notes.appendChild(li);
+      }
+      const total = painterCardVal.reduce((a, b) => a + b, 0);
+      const painted = painterCardVal.filter((v) => v !== 0).length;
+      const tot = $('bp-total');
+      tot.className = 'bp-total' + (total < 0 ? ' neg' : (total > 0 ? ' pos' : ''));
+      tot.innerHTML = `${total > 0 ? '+' : (total < 0 ? '−' : '')}${Math.abs(total)}<small>across ${painted} card${painted === 1 ? '' : 's'}</small>`;
+    }
+
+    function initBuilderUI() {
+      for (const select of document.querySelectorAll('#builder-dialog select.seg-source')) enhanceSegmented(select);
+      const dlg = $('builder-dialog');
+      dlg.addEventListener('click', (e) => {
+        const step = e.target.closest('[data-step]');
+        if (!step) return;
+        const input = step.parentElement.querySelector('input[type="number"]');
+        const dir = Number(step.dataset.step);
+        const stepSize = Number(input.step) || 1;
+        const next = Number(input.value || 0) + dir * stepSize;
+        const min = input.min === '' ? -Infinity : Number(input.min);
+        const max = input.max === '' ? Infinity : Number(input.max);
+        input.value = String(Math.max(min, Math.min(max, next)));
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        sfx('tick');
+      });
+      dlg.addEventListener('input', updateBuilderPreview);
+      dlg.addEventListener('change', (e) => {
+        if (e.target.matches('.toggle-tile input')) sfx(e.target.checked ? 'toggleOn' : 'toggleOff');
+        updateBuilderPreview();
+      });
+      $('f-paint-val').addEventListener('input', renderBrushChips);
+    }
+    initBuilderUI();
 
     function populateBuilderFromRule(r) {
       $('f-title').value = r.title || 'Custom Game';
@@ -2014,6 +2420,7 @@
       painterCardVal = [...r.card_val];
       renderCardPainter();
       renderClauseEditor(r.clauses);
+      updateBuilderPreview();
     }
 
     function readRuleFromBuilder() {
@@ -2243,17 +2650,28 @@
     $('btn-builder').addEventListener('click', () => {
       populateBuilderFromRule(currentRules);
       builderDlg.showModal();
+      sfx('open');
     });
     $('btn-builder-close').addEventListener('click', () => builderDlg.close());
     $('btn-builder-cancel').addEventListener('click', () => builderDlg.close());
-    $('btn-builder-random').addEventListener('click', () => populateBuilderFromRule(generateRandomWildRule()));
+    $('btn-builder-random').addEventListener('click', () => {
+      populateBuilderFromRule(generateRandomWildRule());
+      sfx('shuffle');
+    });
     $('btn-paint-hearts').addEventListener('click', () => {
       painterCardVal.fill(0);
       for (let r = 0; r < 13; r++) painterCardVal[39 + r] = -1;
       painterCardVal[2 * 13 + 10] = -13;
-      renderCardPainter();
+      renderCardPainter([...Array(13).keys()].map((r) => 39 + r).concat([36]));
+      updateBuilderPreview();
+      sfx('paint');
     });
-    $('btn-paint-clear').addEventListener('click', () => { painterCardVal.fill(0); renderCardPainter(); });
+    $('btn-paint-clear').addEventListener('click', () => {
+      painterCardVal.fill(0);
+      renderCardPainter();
+      updateBuilderPreview();
+      sfx('tick');
+    });
     $('btn-builder-apply').addEventListener('click', () => {
       const r = readRuleFromBuilder();
       builderDlg.close();

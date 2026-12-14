@@ -1,0 +1,9 @@
+Sound effects in this folder come from Kenney's "Casino Audio" pack (www.kenney.nl),
+released under Creative Commons Zero (CC0 1.0):
+  http://creativecommons.org/publicdomain/zero/1.0/
+
+  card-place.mp3  <- card-place-1.ogg (trimmed)
+  card-deal.mp3   <- card-fan-1.ogg (trimmed)
+  shuffle.mp3     <- dice-shake-1.ogg (trimmed)
+
+Attribution is not required; credit to Kenney (www.kenney.nl) is given with thanks.
