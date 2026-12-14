@@ -1,0 +1,2291 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Universal Trick-Taking Arena — UTT v6 R16</title>
+  <style>
+    :root {
+      --bg: #08120d;
+      --bg-elev: #0e1d15;
+      --felt-hi: #1f7446;
+      --felt-mid: #145331;
+      --felt-lo: #0b301c;
+      --panel: #112219;
+      --panel-2: #172e22;
+      --border: #274836;
+      --border-hi: #3c6e53;
+      --text: #f4f8f5;
+      --muted: #9eb9a9;
+      --gold: #facc15;
+      --gold-soft: rgba(250, 204, 21, 0.22);
+      --cyan: #38bdf8;
+      --emerald: #34d399;
+      --red: #c81e1e;
+      --rose: #fb7185;
+      --ink: #111827;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background:
+        radial-gradient(circle at 20% 0%, rgba(31, 116, 70, 0.16), transparent 42%),
+        radial-gradient(circle at 85% 10%, rgba(56, 189, 248, 0.08), transparent 36%),
+        var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ---- Top Navigation & Controls ---- */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem 1rem;
+      padding: 0.7rem 1.2rem;
+      background: rgba(14, 29, 21, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.06rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      background: linear-gradient(135deg, #ffffff 0%, #bbf7d0 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .mode-nav {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #0a160f;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .mode-nav a {
+      padding: 0.3rem 0.72rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-decoration: none;
+      border-radius: 7px;
+      transition: background 120ms, color 120ms;
+    }
+    .mode-nav a:hover { color: var(--text); background: #152b1f; }
+    .mode-nav a.active {
+      background: linear-gradient(180deg, #217347, #175433);
+      color: #fff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    select, button.ctrl-btn, input[type="text"], input[type="number"] {
+      min-block-size: 35px;
+      padding: 0.32rem 0.68rem;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #152b20;
+      color: var(--text);
+      font-size: 0.83rem;
+      font-family: inherit;
+    }
+    select:hover:not(:disabled), input:hover:not(:disabled) { border-color: var(--border-hi); }
+
+    button.ctrl-btn {
+      cursor: pointer;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.38rem;
+      transition: background 120ms, border-color 120ms, transform 80ms, box-shadow 120ms;
+    }
+    button.ctrl-btn:hover:not(:disabled) { background: #1e3d2d; border-color: var(--border-hi); }
+    button.ctrl-btn:active:not(:disabled) { transform: translateY(1px); }
+    button.ctrl-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+    button.ctrl-btn.primary {
+      background: linear-gradient(180deg, #227c4d, #185c38);
+      border-color: #34d399;
+      color: #fff;
+    }
+    button.ctrl-btn.primary:hover:not(:disabled) { background: linear-gradient(180deg, #28905a, #1d6d43); }
+    button.ctrl-btn.accent {
+      background: linear-gradient(180deg, #1d4660, #153448);
+      border-color: rgba(56, 189, 248, 0.7);
+      color: #e0f2fe;
+    }
+    button.ctrl-btn.accent:hover:not(:disabled) { background: linear-gradient(180deg, #245777, #1a4058); }
+    button.ctrl-btn.wild {
+      background: linear-gradient(180deg, #573e12, #3e2c0c);
+      border-color: rgba(250, 204, 21, 0.75);
+      color: #fef08a;
+    }
+    button.ctrl-btn.wild:hover:not(:disabled) { background: linear-gradient(180deg, #6b4d17, #4e3810); }
+    button.ctrl-btn.mp-live {
+      background: linear-gradient(180deg, #165e48, #0f4333);
+      border-color: var(--emerald);
+      color: #ecfdf5;
+    }
+    button.ctrl-btn.danger {
+      background: #47171d;
+      border-color: rgba(251, 113, 133, 0.65);
+      color: #fecdd3;
+    }
+    button.ctrl-btn.danger:hover:not(:disabled) { background: #5e1f27; }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+      display: inline-block;
+    }
+
+    .toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.38rem;
+      padding: 0.28rem 0.62rem;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #13261c;
+      font-size: 0.79rem;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+    }
+    .toggle-pill input { accent-color: var(--emerald); margin: 0; }
+
+    /* ---- Loader Banner ---- */
+    #loader-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      padding: 0.5rem 1.2rem;
+      background: #0d1e15;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+    #loader-bar.hidden { display: none; }
+    .progress-track {
+      flex: 1;
+      max-width: 340px;
+      height: 7px;
+      background: #172e22;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 4%;
+      background: linear-gradient(90deg, var(--emerald), var(--cyan));
+      transition: width 160ms ease-out;
+    }
+
+    /* ---- Rules Strip ---- */
+    .rules-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.45rem 1.2rem;
+      background: rgba(14, 29, 21, 0.72);
+      border-bottom: 1px solid rgba(39, 72, 54, 0.75);
+      font-size: 0.78rem;
+    }
+    .rules-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      align-items: center;
+    }
+    .pill {
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+      background: #162d21;
+      border: 1px solid #2b4f3b;
+      color: #d7ebe0;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .pill.title-pill {
+      background: linear-gradient(135deg, #1d5738, #163d28);
+      border-color: var(--emerald);
+      color: #fff;
+      font-weight: 700;
+    }
+
+    /* ---- Main Arena Grid ---- */
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 295px;
+      gap: 0.9rem;
+      padding: 0.85rem 1.05rem 1.1rem;
+      max-width: 1480px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    @media (max-width: 1020px) {
+      main { grid-template-columns: 1fr; }
+    }
+
+    /* ---- Luxury Casino Felt Table ---- */
+    .table-wrap {
+      background:
+        repeating-linear-gradient(45deg, rgba(255,255,255,0.012) 0px, rgba(255,255,255,0.012) 2px, transparent 2px, transparent 6px),
+        radial-gradient(ellipse at 50% 44%, var(--felt-hi) 0%, var(--felt-mid) 56%, var(--felt-lo) 100%);
+      border: 3px solid #29593e;
+      border-radius: 24px;
+      box-shadow:
+        inset 0 0 0 1px rgba(250, 204, 21, 0.16),
+        inset 0 0 65px rgba(0, 0, 0, 0.48),
+        0 16px 38px rgba(0, 0, 0, 0.45);
+      padding: 0.95rem 1rem 0.85rem;
+      display: grid;
+      grid-template-rows: auto 1fr auto auto;
+      gap: 0.55rem;
+      min-height: 615px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .table-wrap::before {
+      content: "";
+      position: absolute;
+      inset: 11px;
+      border-radius: 16px;
+      border: 1px solid rgba(250, 204, 21, 0.12);
+      pointer-events: none;
+    }
+
+    .seat-top { display: flex; justify-content: center; z-index: 2; }
+
+    .table-middle {
+      display: grid;
+      grid-template-columns: minmax(115px, 170px) minmax(0, 1fr) minmax(115px, 170px);
+      align-items: center;
+      gap: 0.45rem;
+      z-index: 2;
+    }
+    @media (max-width: 680px) {
+      .table-middle { grid-template-columns: 92px minmax(0, 1fr) 92px; }
+    }
+
+    /* ---- Seat Plates ---- */
+    .seat-box {
+      background: rgba(9, 20, 14, 0.78);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(158, 185, 169, 0.22);
+      border-radius: 14px;
+      padding: 0.48rem 0.68rem;
+      text-align: center;
+      min-width: 120px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
+      transition: border-color 160ms, box-shadow 160ms, transform 160ms;
+    }
+    .seat-box.hidden { visibility: hidden; pointer-events: none; }
+    .seat-box.partner { border-color: rgba(56, 189, 248, 0.55); }
+    .seat-box.turn {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.32), 0 0 22px rgba(250, 204, 21, 0.18);
+    }
+
+    .seat-head {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+    }
+    .avatar {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.68rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .avatar.human {
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      color: #fff;
+    }
+    .avatar.bot {
+      background: linear-gradient(135deg, #34d399, #059669);
+      color: #052e16;
+    }
+    .seat-name {
+      font-weight: 700;
+      font-size: 0.85rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 135px;
+    }
+    .team-tag {
+      font-size: 0.65rem;
+      padding: 0.06rem 0.36rem;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+    .team-tag.t0 { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.45); }
+    .team-tag.t1 { background: rgba(251, 113, 133, 0.2); color: #fda4af; border: 1px solid rgba(251, 113, 133, 0.45); }
+
+    .seat-meta {
+      margin-top: 0.28rem;
+      font-size: 0.75rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.25rem 0.45rem;
+    }
+    .seat-meta strong { color: var(--text); }
+    .bid-badge { color: var(--gold); font-weight: 700; }
+    .status-chip {
+      font-size: 0.68rem;
+      padding: 0.06rem 0.4rem;
+      border-radius: 999px;
+      background: rgba(52, 211, 153, 0.16);
+      color: #6ee7b7;
+      border: 1px solid rgba(52, 211, 153, 0.35);
+    }
+    .status-chip.wait {
+      background: rgba(250, 204, 21, 0.14);
+      color: #fde047;
+      border-color: rgba(250, 204, 21, 0.32);
+    }
+    .status-chip.off {
+      background: rgba(251, 113, 133, 0.16);
+      color: #fda4af;
+      border-color: rgba(251, 113, 133, 0.35);
+    }
+
+    /* ---- Center Trick Zone ---- */
+    .trick-zone {
+      position: relative;
+      min-height: 230px;
+      display: grid;
+      grid-template-areas:
+        ". top ."
+        "left center right"
+        ". bottom .";
+      grid-template-columns: 1fr auto 1fr;
+      grid-template-rows: auto auto auto;
+      place-items: center;
+      gap: 0.35rem;
+    }
+    .trick-slot {
+      min-width: 66px;
+      min-height: 94px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .slot-top    { grid-area: top; }
+    .slot-left   { grid-area: left; justify-self: end; }
+    .slot-right  { grid-area: right; justify-self: start; }
+    .slot-bottom { grid-area: bottom; }
+
+    .trick-center-info {
+      grid-area: center;
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.35rem 0.78rem;
+      border-radius: 12px;
+      background: rgba(8, 18, 13, 0.62);
+      border: 1px solid rgba(250, 204, 21, 0.22);
+      font-size: 0.77rem;
+      color: var(--muted);
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+    .trump-big {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1.15;
+    }
+    .trump-big.red { color: #fca5a5; }
+    .mini-ind-card {
+      width: 34px;
+      height: 48px;
+      border-radius: 6px;
+      background: linear-gradient(180deg, #fff, #f5f0e6);
+      color: var(--ink);
+      border: 1.5px solid var(--gold);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+      line-height: 1.05;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+    }
+    .mini-ind-card.red { color: var(--red); }
+
+    /* ---- Action Banner ---- */
+    .action-banner {
+      z-index: 2;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.55rem;
+      padding: 0.52rem 0.9rem;
+      background: rgba(8, 18, 13, 0.8);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(158, 185, 169, 0.24);
+      border-radius: 13px;
+      min-height: 48px;
+      font-size: 0.87rem;
+    }
+    .bid-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.32rem;
+      justify-content: center;
+    }
+    .bid-btn {
+      min-width: 38px;
+      min-height: 35px;
+      padding: 0 0.55rem;
+      border-radius: 8px;
+      border: 1px solid var(--gold);
+      background: linear-gradient(180deg, #3c2f10, #271e0a);
+      color: #fef08a;
+      font-weight: 700;
+      font-size: 0.83rem;
+      cursor: pointer;
+      transition: transform 80ms, background 120ms;
+    }
+    .bid-btn:hover:not(:disabled) { background: linear-gradient(180deg, #574417, #3a2d0f); transform: translateY(-1px); }
+    .bid-btn:disabled { opacity: 0.24; cursor: not-allowed; border-color: #444; color: #888; }
+
+    /* ---- Tactile Playing Cards + Smart Responsive Fan ---- */
+    .hand-zone {
+      z-index: 3;
+      min-width: 0;
+      width: 100%;
+      container-type: inline-size;
+    }
+
+    .hand-row {
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      padding: 0.75rem 0.45rem 0.2rem;
+      min-height: 112px;
+      width: 100%;
+      min-width: 0;
+      overflow-x: visible;
+    }
+
+    @keyframes cardDrop {
+      from { opacity: 0; transform: scale(0.84) translateY(-10px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .card {
+      width: clamp(54px, 5.2vw, 66px);
+      height: clamp(78px, 7.5vw, 96px);
+      border-radius: 10px;
+      background: linear-gradient(165deg, #ffffff 0%, #f9f6ee 65%, #efe9dc 100%);
+      color: var(--ink);
+      border: 1.5px solid #cbd5e1;
+      box-shadow:
+        inset 0 0 0 2px rgba(255, 255, 255, 0.75),
+        0 4px 10px rgba(0, 0, 0, 0.36);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 0.26rem 0.34rem;
+      font-weight: 800;
+      position: relative;
+      user-select: none;
+      flex-shrink: 0;
+      transition: transform 130ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 130ms, border-color 130ms;
+    }
+
+    .hand-row .card {
+      width: clamp(50px, 7.1cqi, 66px);
+      height: clamp(74px, 10.2cqi, 96px);
+    }
+
+    .hand-row .card + .card {
+      margin-left: clamp(-26px, calc((100cqi - 880px) / 12), 5px);
+    }
+
+    .card.red { color: var(--red); }
+    .card-corner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: fit-content;
+      line-height: 0.96;
+      font-size: clamp(0.76rem, 1.1vw, 0.9rem);
+    }
+    .card-corner.bot {
+      align-self: flex-end;
+      transform: rotate(180deg);
+      opacity: 0.85;
+    }
+    .card-mid {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+      pointer-events: none;
+      opacity: 0.92;
+    }
+    .card-val-tag {
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      font-size: 0.62rem;
+      padding: 1px 4px;
+      border-radius: 5px;
+      font-weight: 800;
+      line-height: 1.1;
+      z-index: 2;
+    }
+    .card-val-tag.pos { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .card-val-tag.neg { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .card-val-tag.target { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
+
+    button.card { cursor: pointer; font-family: inherit; }
+    button.card.legal:hover {
+      transform: translateY(-16px) scale(1.04);
+      border-color: var(--gold);
+      box-shadow: 0 14px 24px rgba(0, 0, 0, 0.5), 0 0 0 2px rgba(250, 204, 21, 0.45);
+      z-index: 15;
+    }
+    button.card.selected {
+      transform: translateY(-20px) scale(1.04);
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 2.5px var(--cyan), 0 14px 24px rgba(0, 0, 0, 0.52);
+      z-index: 14;
+    }
+    button.card:disabled {
+      opacity: 0.44;
+      cursor: not-allowed;
+      filter: saturate(65%);
+    }
+    button.card:focus-visible {
+      outline: 3px solid var(--cyan);
+      outline-offset: 2px;
+      z-index: 20;
+    }
+    .card.received {
+      box-shadow: 0 0 0 2px var(--emerald), 0 5px 12px rgba(0, 0, 0, 0.42);
+    }
+    .card.played {
+      width: 64px;
+      height: 92px;
+      animation: cardDrop 160ms ease-out;
+    }
+    .card.winner-card {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 2px var(--gold), 0 0 20px rgba(250, 204, 21, 0.55);
+    }
+
+    /* ---- Sidebar ---- */
+    .sidebar { display: flex; flex-direction: column; gap: 0.75rem; }
+    .panel-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 0.8rem 0.92rem;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+    }
+    .panel-card h2 {
+      margin: 0 0 0.55rem;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    table.score-tbl { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    table.score-tbl th, table.score-tbl td {
+      padding: 0.34rem 0.32rem;
+      border-bottom: 1px solid rgba(39, 72, 54, 0.6);
+      text-align: right;
+    }
+    table.score-tbl th:first-child, table.score-tbl td:first-child { text-align: left; }
+    table.score-tbl th { color: var(--muted); font-weight: 600; font-size: 0.74rem; }
+    .num-pos { color: var(--emerald); font-weight: 700; }
+    .num-neg { color: var(--rose); font-weight: 700; }
+
+    .rules-list { margin: 0; padding-left: 1.05rem; font-size: 0.8rem; color: #d7e8dd; line-height: 1.45; }
+    .rules-list li + li { margin-top: 0.22rem; }
+
+    .log-box {
+      max-height: 195px;
+      overflow-y: auto;
+      font-size: 0.77rem;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+    .log-entry strong { color: var(--text); }
+    .solver-tag {
+      font-size: 0.66rem;
+      padding: 0.05rem 0.32rem;
+      border-radius: 4px;
+      background: rgba(250, 204, 21, 0.16);
+      color: var(--gold);
+      border: 1px solid rgba(250, 204, 21, 0.4);
+    }
+
+    /* ---- Native Modal Dialogs (Modern Web Guidance) ---- */
+    dialog {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border-hi);
+      border-radius: 18px;
+      padding: 0;
+      width: min(760px, 94vw);
+      max-height: 88vh;
+      box-shadow: 0 24px 65px rgba(0, 0, 0, 0.7);
+    }
+    dialog.compact { width: min(560px, 94vw); }
+    dialog[open] { display: flex; flex-direction: column; }
+    dialog:modal { overscroll-behavior: contain; }
+    dialog::backdrop {
+      background: rgba(4, 10, 7, 0.76);
+      backdrop-filter: blur(4px);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+    .dlg-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.9rem 1.2rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .dlg-header h1 { margin: 0; font-size: 1.06rem; }
+    .dlg-body {
+      padding: 1rem 1.2rem;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+    .dlg-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 0.5rem;
+      padding: 0.8rem 1.2rem;
+      border-top: 1px solid var(--border);
+      background: #0c1912;
+    }
+
+    /* ---- Multiplayer Lobby UI ---- */
+    .mp-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.4rem;
+      background: #0b1710;
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .mp-tab {
+      padding: 0.45rem;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mp-tab.active { background: #1d4a32; color: #fff; }
+    .room-code-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      padding: 0.75rem 0.95rem;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #122e1f, #0d2117);
+      border: 1px solid var(--emerald);
+    }
+    .room-code-big {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+    }
+    .lobby-seats {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+    .lobby-seat-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      padding: 0.55rem 0.75rem;
+      border-radius: 11px;
+      background: #0e1e15;
+      border: 1px solid var(--border);
+      font-size: 0.84rem;
+    }
+    .lobby-seat-left {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+    .lobby-seat-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .lobby-seat-actions select {
+      min-block-size: 30px;
+      font-size: 0.76rem;
+      padding: 0.15rem 0.45rem;
+    }
+    .lobby-seat-actions button {
+      min-block-size: 30px;
+      font-size: 0.75rem;
+      padding: 0.15rem 0.5rem;
+    }
+
+    /* ---- Builder Form ---- */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 0.65rem;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.24rem;
+      font-size: 0.79rem;
+      color: var(--muted);
+    }
+    .field-check {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.82rem;
+      color: var(--text);
+      padding-top: 0.35rem;
+    }
+    .section-title {
+      margin: 0.15rem 0 0;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--emerald);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.25rem;
+    }
+    .clause-row {
+      display: grid;
+      grid-template-columns: 165px 1fr;
+      gap: 0.6rem;
+      align-items: start;
+      padding: 0.58rem;
+      border-radius: 10px;
+      background: #0d1d15;
+      border: 1px solid var(--border);
+    }
+    .clause-params {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      align-items: center;
+      font-size: 0.78rem;
+    }
+    .clause-params input[type="number"] { width: 70px; min-block-size: 29px; padding: 0.18rem 0.38rem; }
+    .clause-params select { min-block-size: 29px; padding: 0.18rem 0.38rem; }
+
+    .painter-grid {
+      display: grid;
+      grid-template-columns: repeat(13, minmax(0, 1fr));
+      gap: 3px;
+    }
+    .paint-cell {
+      padding: 0.24rem 0.08rem;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: #13261b;
+      color: var(--text);
+      font-size: 0.67rem;
+      text-align: center;
+      cursor: pointer;
+      line-height: 1.15;
+    }
+    .paint-cell.red { color: #fca5a5; }
+    .paint-cell.v-pos { background: #14432a; border-color: var(--emerald); }
+    .paint-cell.v-neg { background: #4c171c; border-color: var(--rose); }
+
+    .toast {
+      position: fixed;
+      bottom: 1rem;
+      right: 1rem;
+      background: #143624;
+      border: 1px solid var(--emerald);
+      color: #fff;
+      padding: 0.55rem 0.95rem;
+      border-radius: 10px;
+      font-size: 0.83rem;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.48);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms;
+      z-index: 999;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <nav class="mode-nav" aria-label="Arena Mode">
+        <a href="./index.html">Classic Hearts</a>
+        <a href="./universal.html" class="active" aria-current="page">Universal Arena</a>
+      </nav>
+      <h1>UTT v6 · R16</h1>
+    </div>
+
+    <div class="controls">
+      <select id="preset-select" aria-label="Select established game"></select>
+      <button type="button" id="btn-mp" class="ctrl-btn accent">Play With Friends</button>
+      <button type="button" id="btn-builder" class="ctrl-btn">Custom Builder</button>
+      <button type="button" id="btn-random" class="ctrl-btn wild">Random Wild</button>
+      <button type="button" id="btn-share" class="ctrl-btn">Share Rule</button>
+      <label class="toggle-pill" title="Use exact 4-trick belief-guided Max^n solver on the final 4 tricks">
+        <input type="checkbox" id="chk-endgame" checked />
+        <span>4-Trick Solver</span>
+      </label>
+      <button type="button" id="btn-new-hand" class="ctrl-btn primary" disabled>New Hand</button>
+    </div>
+  </header>
+
+  <div id="loader-bar" role="status" aria-live="polite">
+    <span id="loader-text">Initializing UTT v6 R16 WebAssembly engine...</span>
+    <div class="progress-track"><div class="progress-fill" id="loader-fill"></div></div>
+  </div>
+
+  <div class="rules-strip">
+    <div class="rules-pills" id="rules-pills"></div>
+    <div id="perf-badge" style="color: var(--muted); font-size: 0.76rem;">R16 9.9M INT8 Wasm SIMD</div>
+  </div>
+
+  <main>
+    <section class="table-wrap" aria-label="Card Table">
+      <div class="seat-top">
+        <div class="seat-box" id="seat-top"></div>
+      </div>
+
+      <div class="table-middle">
+        <div class="seat-box" id="seat-left"></div>
+
+        <div class="trick-zone">
+          <div class="trick-slot slot-top" id="trick-top"></div>
+          <div class="trick-slot slot-left" id="trick-left"></div>
+          <div class="trick-center-info" id="trick-center">
+            <div>Trick 1</div>
+          </div>
+          <div class="trick-slot slot-right" id="trick-right"></div>
+          <div class="trick-slot slot-bottom" id="trick-bottom"></div>
+        </div>
+
+        <div class="seat-box" id="seat-right"></div>
+      </div>
+
+      <div class="action-banner" id="action-banner">
+        Loading R16 neural network...
+      </div>
+
+      <div class="hand-zone">
+        <div class="seat-box" id="seat-bottom" style="max-width: 460px; margin: 0 auto 0.25rem;"></div>
+        <div class="hand-row" id="human-hand" aria-label="Your Hand"></div>
+      </div>
+    </section>
+
+    <aside class="sidebar">
+      <div class="panel-card">
+        <h2><span>Session Standings</span><span id="room-pill-mini" style="font-size:0.7rem;color:var(--emerald);"></span></h2>
+        <table class="score-tbl" id="standings-tbl">
+          <thead><tr><th>Seat</th><th>Hand</th><th>Total</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <div class="panel-card">
+        <h2>Active Game Rules</h2>
+        <p id="rule-tagline" style="margin: 0 0 0.45rem; font-size: 0.8rem; color: var(--muted);"></p>
+        <ul class="rules-list" id="rules-details"></ul>
+      </div>
+
+      <div class="panel-card">
+        <h2>Play Log</h2>
+        <div class="log-box" id="play-log"></div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Play With Friends + Bots Modal -->
+  <dialog id="mp-dialog" class="compact" closedby="any" aria-labelledby="mp-title">
+    <div class="dlg-header">
+      <h1 id="mp-title">Play With Friends &amp; R16 Bots</h1>
+      <button type="button" class="ctrl-btn" id="btn-mp-close">Close</button>
+    </div>
+    <div class="dlg-body">
+      <div id="mp-setup-view">
+        <div class="mp-tabs" role="tablist">
+          <button type="button" class="mp-tab active" id="tab-host" role="tab" aria-selected="true">Host a Table</button>
+          <button type="button" class="mp-tab" id="tab-join" role="tab" aria-selected="false">Join a Room</button>
+        </div>
+        <div id="panel-host" style="display:flex; flex-direction:column; gap:0.7rem; margin-top:0.8rem;">
+          <p style="margin:0; font-size:0.83rem; color:var(--muted);">
+            Play any preset or custom game with <strong>1–4 friends + R16 bots</strong> filling any open seats.
+            Friends join instantly in their browser without downloading the AI model.
+          </p>
+          <label class="field">Your Display Name
+            <input type="text" id="mp-host-name" maxlength="22" placeholder="Gaspar" value="Host" autofocus />
+          </label>
+          <button type="button" class="ctrl-btn primary" id="btn-create-room" style="justify-content:center;">Create Room &amp; Get Invite Link</button>
+        </div>
+        <div id="panel-join" style="display:none; flex-direction:column; gap:0.7rem; margin-top:0.8rem;">
+          <p style="margin:0; font-size:0.83rem; color:var(--muted);">
+            Enter the 6-letter room code shared by the host. You'll take an open seat automatically.
+          </p>
+          <div class="form-grid">
+            <label class="field">Your Display Name
+              <input type="text" id="mp-guest-name" maxlength="22" placeholder="Friend" value="Friend" />
+            </label>
+            <label class="field">Room Code
+              <input type="text" id="mp-join-code" maxlength="8" placeholder="ABC234" style="text-transform:uppercase; font-family:ui-monospace,monospace; letter-spacing:0.12em;" />
+            </label>
+          </div>
+          <button type="button" class="ctrl-btn primary" id="btn-join-room" style="justify-content:center;">Join Table</button>
+        </div>
+        <p id="mp-setup-status" style="margin:0.65rem 0 0; font-size:0.8rem; color:var(--cyan); min-height:1.1em;"></p>
+      </div>
+
+      <div id="mp-lobby-view" style="display:none; flex-direction:column; gap:0.8rem;">
+        <div class="room-code-card">
+          <div>
+            <div style="font-size:0.72rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.06em;">Room Code</div>
+            <div class="room-code-big" id="mp-room-code">------</div>
+          </div>
+          <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+            <button type="button" class="ctrl-btn accent" id="btn-copy-invite">Copy Invite Link</button>
+            <button type="button" class="ctrl-btn danger" id="btn-leave-room">Leave Room</button>
+          </div>
+        </div>
+
+        <div style="font-size:0.8rem; color:var(--muted);" id="mp-lobby-hint">
+          Open seats are automatically played by R16 AI bots. In 2v2 games, Seats 1 &amp; 3 are partners.
+        </div>
+
+        <div class="lobby-seats" id="mp-lobby-seats"></div>
+        <p id="mp-lobby-status" style="margin:0; font-size:0.8rem; color:var(--emerald); min-height:1.1em;"></p>
+      </div>
+    </div>
+    <div class="dlg-footer" id="mp-footer">
+      <button type="button" class="ctrl-btn" id="btn-mp-done">Close</button>
+      <button type="button" class="ctrl-btn primary" id="btn-mp-start" style="display:none;">Deal Hand Now</button>
+    </div>
+  </dialog>
+
+  <!-- Custom Game Builder Modal -->
+  <dialog id="builder-dialog" closedby="any" aria-labelledby="builder-title">
+    <div class="dlg-header">
+      <h1 id="builder-title">Custom Trick-Taking Game Builder</h1>
+      <button type="button" class="ctrl-btn" id="btn-builder-close">Close</button>
+    </div>
+    <div class="dlg-body">
+      <p class="section-title">1. Table &amp; Flow</p>
+      <div class="form-grid">
+        <label class="field">Game Name
+          <input type="text" id="f-title" maxlength="48" value="My Custom Game" />
+        </label>
+        <label class="field">Players
+          <select id="f-np">
+            <option value="4">4 Players</option>
+            <option value="3">3 Players</option>
+            <option value="2">2 Players</option>
+          </select>
+        </label>
+        <label class="field">Hand Size (Tricks)
+          <input type="number" id="f-hs" min="4" max="13" value="10" />
+        </label>
+        <label class="field">Rank Order
+          <select id="f-power">
+            <option value="standard">Standard (A High)</option>
+            <option value="seven_high">Seven-High (7 &gt; A &gt; K...)</option>
+            <option value="reversed">Reversed (2 High)</option>
+          </select>
+        </label>
+        <label class="field-check"><input type="checkbox" id="f-team" /> 2v2 Partnership (4P)</label>
+        <label class="field-check"><input type="checkbox" id="f-moon" /> Shoot the Moon (Solo)</label>
+      </div>
+
+      <p class="section-title">2. Trump, Restrictions &amp; Passing</p>
+      <div class="form-grid">
+        <label class="field">Trump Suit
+          <select id="f-trump">
+            <option value="-1">No Trump</option>
+            <option value="-2">Random Indicator Card</option>
+            <option value="0">♣ Clubs</option>
+            <option value="1">♦ Diamonds</option>
+            <option value="2">♠ Spades</option>
+            <option value="3">♥ Hearts</option>
+          </select>
+        </label>
+        <label class="field">Broken Suit (cannot lead early)
+          <select id="f-broken">
+            <option value="-1">None</option>
+            <option value="0">♣ Clubs</option>
+            <option value="1">♦ Diamonds</option>
+            <option value="2">♠ Spades</option>
+            <option value="3">♥ Hearts</option>
+          </select>
+        </label>
+        <label class="field">Pass Count
+          <input type="number" id="f-pass-count" min="0" max="4" value="0" />
+        </label>
+        <label class="field">Pass Direction
+          <select id="f-pass-dir">
+            <option value="0">Hold (None)</option>
+            <option value="1">Left</option>
+            <option value="2">Across (4P)</option>
+            <option value="3">Right</option>
+          </select>
+        </label>
+        <label class="field-check"><input type="checkbox" id="f-must-trump" /> Must Trump if Void</label>
+        <label class="field-check"><input type="checkbox" id="f-must-over" /> Must Overtrump</label>
+        <label class="field-check"><input type="checkbox" id="f-first-safe" /> No Penalty on Trick 1</label>
+        <label class="field-check"><input type="checkbox" id="f-screw" /> Screw the Dealer (Exact Bid)</label>
+      </div>
+
+      <p class="section-title">3. Base Scoring &amp; Card Point Painter</p>
+      <div class="form-grid">
+        <label class="field">Points Per Trick Won
+          <input type="number" id="f-trick-val" step="0.5" value="1" />
+        </label>
+        <label class="field">Paint Value (click cards below)
+          <input type="number" id="f-paint-val" step="1" value="-1" />
+        </label>
+        <div class="field" style="justify-content: flex-end;">
+          <div style="display:flex; gap:0.35rem; flex-wrap:wrap;">
+            <button type="button" class="ctrl-btn" id="btn-paint-hearts">Hearts −1 / Q♠ −13</button>
+            <button type="button" class="ctrl-btn" id="btn-paint-clear">Clear Cards</button>
+          </div>
+        </div>
+      </div>
+      <div class="painter-grid" id="card-painter"></div>
+
+      <p class="section-title">4. Composable Scoring Clauses (up to 4)</p>
+      <div id="clause-editor" style="display:flex; flex-direction:column; gap:0.5rem;"></div>
+    </div>
+    <div class="dlg-footer">
+      <button type="button" class="ctrl-btn wild" id="btn-builder-random">Roll Random Rules</button>
+      <button type="button" class="ctrl-btn" id="btn-builder-cancel">Cancel</button>
+      <button type="button" class="ctrl-btn primary" id="btn-builder-apply">Apply &amp; Deal Hand</button>
+    </div>
+  </dialog>
+
+  <!-- End-of-Hand Score Breakdown Modal -->
+  <dialog id="summary-dialog" closedby="any" aria-labelledby="summary-title">
+    <div class="dlg-header">
+      <h1 id="summary-title">Hand Complete — Score Breakdown</h1>
+      <button type="button" class="ctrl-btn" id="btn-summary-close">Close</button>
+    </div>
+    <div class="dlg-body" id="summary-body"></div>
+    <div class="dlg-footer">
+      <button type="button" class="ctrl-btn" id="btn-summary-inspect">Inspect Table</button>
+      <button type="button" class="ctrl-btn primary" id="btn-summary-next" autofocus>Deal Next Hand</button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module">
+    import {
+      PRESET_GAMES, getPresetById, generateRandomWildRule, describeRules, describeClause,
+      encodeRuleToHash, decodeRuleFromHash, detectPowerMode, standardPower, reversedPower,
+      sevenHighPower, SUIT_SYMBOLS, SUIT_IS_RED, RANKS, cardLabel, cardSuit, cardRank,
+      CLAUSE_NONE, CLAUSE_SET_BONUS, CLAUSE_TRICK_PARITY, CLAUSE_LAST_TRICK,
+      CLAUSE_CONTRACT_EXACT, CLAUSE_CONTRACT_MIN, rankMaskParts, emptyClause, baseRule,
+    } from './utt_rules.js';
+    import { UniversalMultiplayer } from './utt_multiplayer.js';
+
+    const $ = (id) => document.getElementById(id);
+
+    /* Safari light-dismiss fallback for <dialog closedby="any"> */
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      const outside = (e, dlg) => {
+        const r = dlg.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      for (const dlg of document.querySelectorAll('dialog[closedby="any"]')) {
+        let downOut = false;
+        dlg.addEventListener('pointerdown', (e) => { downOut = outside(e, dlg); });
+        dlg.addEventListener('pointerup', (e) => { if (downOut && outside(e, dlg)) dlg.close(); });
+      }
+    }
+
+    /* ---- App State ---- */
+    let worker = null;
+    let workerReady = false;
+    let workerInitializing = false;
+    let reqId = 0;
+    const pending = new Map();
+
+    let currentRules = getPresetById('hearts');
+    let state = null;
+    let handNumber = 0;
+    let sessionTotals = [0, 0, 0, 0];
+    let seatNames = ['You', 'R16 West', 'R16 North', 'R16 East'];
+    let seatMeta = [];
+    let selectedPass = new Set();
+    let soloBotLoop = false;
+    let painterCardVal = new Array(52).fill(0);
+    let lastTrickHold = null;
+    let lastSummaryHand = -1;
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const inviteRoomCode = urlParams.get('room');
+    const inviteBroker = Number(urlParams.get('b') || 0);
+
+    function showToast(msg) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(showToast._tid);
+      showToast._tid = setTimeout(() => t.classList.remove('show'), 2400);
+    }
+
+    function sendWorker(payload) {
+      const id = ++reqId;
+      return new Promise((resolve, reject) => {
+        pending.set(id, { resolve, reject });
+        worker.postMessage({ ...payload, id });
+      });
+    }
+
+    function ensureWorkerInit() {
+      if (workerReady || workerInitializing) return;
+      workerInitializing = true;
+      $('loader-bar').classList.remove('hidden');
+      worker = new Worker('./utt_worker.js', { type: 'module' });
+      worker.onmessage = (ev) => {
+        const msg = ev.data;
+        if (msg.type === 'load_progress') {
+          $('loader-text').textContent = msg.label;
+          $('loader-fill').style.width = `${msg.pct}%`;
+          return;
+        }
+        if (msg.type === 'ready') {
+          workerReady = true;
+          $('loader-bar').classList.add('hidden');
+          syncHeaderControls();
+          if (mp.mode === 'solo') startSoloHand();
+          return;
+        }
+        if (msg.type === 'state' && pending.has(msg.id)) {
+          const { resolve } = pending.get(msg.id);
+          pending.delete(msg.id);
+          resolve(msg);
+          return;
+        }
+        if (msg.type === 'error') {
+          if (msg.id && pending.has(msg.id)) {
+            const { reject } = pending.get(msg.id);
+            pending.delete(msg.id);
+            reject(new Error(msg.error));
+          }
+          showToast(`Error: ${msg.error}`);
+        }
+      };
+      worker.postMessage({ type: 'init', weightsUrl: './utt_r16_weights.bin' });
+    }
+
+    /* ---- Multiplayer Controller ---- */
+    const mp = new UniversalMultiplayer({
+      sendWorker: (p) => sendWorker(p),
+      getRules: () => currentRules,
+      onRulesSync: (rules) => {
+        currentRules = rules;
+        renderRulesStrip();
+      },
+      onSnapshot: (snap, meta) => {
+        state = snap;
+        handNumber = meta.handNumber;
+        sessionTotals = [...meta.totals, 0, 0, 0, 0].slice(0, 4);
+        seatNames = meta.seatNames;
+        seatMeta = meta.seatMeta || [];
+        if (snap.trick_just_finished && snap.last_trick) {
+          lastTrickHold = snap.last_trick;
+        } else if (!snap.trick_just_finished) {
+          lastTrickHold = null;
+        }
+        if (meta.ms != null) {
+          $('perf-badge').textContent = `Last R16 move: ${meta.ms} ms${snap.used_solver ? ' (Max^n 4-trick)' : ' (N=0 SIMD)'}`;
+        }
+        if (meta.lastEvent) {
+          const formatted = meta.lastEvent.replace(/card:(\d+)/g, (_, c) => cardLabel(Number(c)));
+          addLog(formatted);
+        }
+        if (snap.phase !== 1) selectedPass.clear();
+        renderState();
+        if (snap.done && lastSummaryHand !== handNumber) {
+          lastSummaryHand = handNumber;
+          openSummaryDialog();
+        }
+      },
+      onLobbyChange: (lobby) => {
+        renderMpLobby(lobby);
+        syncHeaderControls();
+      },
+      onStatus: (msg) => {
+        $('mp-setup-status').textContent = msg;
+        $('mp-lobby-status').textContent = msg;
+      },
+      onError: (msg) => {
+        $('mp-setup-status').textContent = msg;
+        showToast(msg);
+      },
+    });
+
+    function viewerSeat() {
+      return state ? (state.viewer_seat ?? 0) : (mp.mode === 'guest' ? mp.mySeat : 0);
+    }
+
+    function seatDisplayName(absSeat) {
+      if (mp.mode !== 'solo' && seatNames[absSeat]) {
+        return absSeat === viewerSeat() ? `${seatNames[absSeat]} (You)` : seatNames[absSeat];
+      }
+      const np = currentRules.num_players;
+      if (absSeat === 0) return 'You';
+      if (np === 2) return 'R16 North';
+      if (np === 3) return absSeat === 1 ? 'R16 West' : 'R16 East';
+      return currentRules.team_mode && absSeat === 2 ? 'R16 Partner' : ['You', 'R16 West', 'R16 North', 'R16 East'][absSeat];
+    }
+
+    function seatToPosition(absSeat, np) {
+      const rel = (absSeat - viewerSeat() + np) % np;
+      if (rel === 0) return 'bottom';
+      if (np === 2) return 'top';
+      if (np === 3) return rel === 1 ? 'left' : 'right';
+      return ['bottom', 'left', 'top', 'right'][rel];
+    }
+
+    function initials(name) {
+      return String(name || 'P').replace(/[^A-Za-z0-9]/g, '').slice(0, 2).toUpperCase() || 'P';
+    }
+
+    function addLog(html) {
+      const box = $('play-log');
+      const div = document.createElement('div');
+      div.className = 'log-entry';
+      div.innerHTML = html;
+      box.prepend(div);
+      while (box.children.length > 65) box.lastChild.remove();
+    }
+
+    function syncHeaderControls() {
+      const isGuest = mp.mode === 'guest';
+      $('preset-select').disabled = isGuest;
+      $('btn-builder').disabled = isGuest;
+      $('btn-random').disabled = isGuest;
+      $('chk-endgame').disabled = isGuest;
+      $('btn-new-hand').disabled = isGuest || (!workerReady && mp.mode !== 'guest');
+
+      const mpBtn = $('btn-mp');
+      if (mp.mode === 'solo') {
+        mpBtn.className = 'ctrl-btn accent';
+        mpBtn.innerHTML = 'Play With Friends';
+        $('room-pill-mini').textContent = '';
+      } else {
+        mpBtn.className = 'ctrl-btn mp-live';
+        mpBtn.innerHTML = `<span class="live-dot"></span> Room ${mp.roomCode}`;
+        $('room-pill-mini').textContent = `${mp.mode === 'host' ? 'Host' : 'Guest'} · ${mp.roomCode}`;
+      }
+    }
+
+    /* ---- Render Functions ---- */
+
+    function renderRulesStrip() {
+      const info = describeRules(currentRules, state);
+      const wrap = $('rules-pills');
+      wrap.innerHTML = '';
+      const tp = document.createElement('span');
+      tp.className = 'pill title-pill';
+      tp.textContent = currentRules.title;
+      wrap.appendChild(tp);
+      for (const p of info.pills) {
+        const el = document.createElement('span');
+        el.className = 'pill';
+        el.textContent = p;
+        wrap.appendChild(el);
+      }
+
+      $('rule-tagline').textContent = currentRules.tagline || '';
+      const ul = $('rules-details');
+      ul.innerHTML = '';
+      for (const note of [...info.cardNotes, ...info.clauseNotes]) {
+        const li = document.createElement('li');
+        li.textContent = note;
+        ul.appendChild(li);
+      }
+      if (!ul.children.length) {
+        const li = document.createElement('li');
+        li.textContent = currentRules.trick_val > 0
+          ? `Win tricks (+${currentRules.trick_val} pt each).`
+          : (currentRules.trick_val < 0 ? `Avoid tricks (${currentRules.trick_val} pt each).` : 'Standard trick-taking play.');
+        ul.appendChild(li);
+      }
+    }
+
+    function makeCardElement(card, { interactive = false, legal = false, selected = false, received = false, winner = false } = {}) {
+      const su = cardSuit(card);
+      const rk = cardRank(card);
+      const el = document.createElement(interactive ? 'button' : 'div');
+      if (interactive) el.type = 'button';
+      el.className = 'card'
+        + (SUIT_IS_RED[su] ? ' red' : '')
+        + (interactive ? '' : ' played')
+        + (legal ? ' legal' : '')
+        + (selected ? ' selected' : '')
+        + (received ? ' received' : '')
+        + (winner ? ' winner-card' : '');
+      if (interactive) {
+        el.disabled = !legal;
+        el.setAttribute('aria-label', `${RANKS[rk]} of ${['Clubs','Diamonds','Spades','Hearts'][su]}`);
+      }
+
+      const val = currentRules.card_val[card] || 0;
+      let isSetTarget = false;
+      for (const cl of currentRules.clauses) {
+        if (cl.type === CLAUSE_SET_BONUS) {
+          const hit = card < 32 ? ((cl.mask_lo >>> card) & 1) : ((cl.mask_hi >>> (card - 32)) & 1);
+          if (hit) isSetTarget = true;
+        }
+      }
+      let badge = '';
+      if (val !== 0) {
+        badge = `<span class="card-val-tag ${val > 0 ? 'pos' : 'neg'}">${val > 0 ? '+' : ''}${val}</span>`;
+      } else if (isSetTarget) {
+        badge = `<span class="card-val-tag target">★</span>`;
+      }
+
+      el.innerHTML = `
+        <div class="card-corner"><span>${RANKS[rk]}</span><span>${SUIT_SYMBOLS[su]}</span></div>
+        <div class="card-mid">${SUIT_SYMBOLS[su]}</div>
+        <div class="card-corner bot"><span>${RANKS[rk]}</span><span>${SUIT_SYMBOLS[su]}</span></div>
+        ${badge}
+      `;
+      return el;
+    }
+
+    function renderStandings() {
+      const tbody = $('standings-tbl').querySelector('tbody');
+      tbody.innerHTML = '';
+      const np = currentRules.num_players;
+      for (let p = 0; p < np; p++) {
+        const handVal = state?.breakdown ? state.breakdown.total_raw[p] : null;
+        const tot = sessionTotals[p] || 0;
+        const tr = document.createElement('tr');
+        const myTeam = viewerSeat() % 2;
+        const teamTxt = currentRules.team_mode ? (p % 2 === myTeam ? ' (Us)' : ' (Them)') : '';
+        const hStr = handVal === null ? '—' : (handVal > 0 ? `+${handVal.toFixed(1)}` : handVal.toFixed(1));
+        const tStr = tot > 0 ? `+${tot.toFixed(1)}` : tot.toFixed(1);
+        tr.innerHTML = `
+          <td>${seatDisplayName(p)}${teamTxt}</td>
+          <td class="${handVal > 0 ? 'num-pos' : (handVal < 0 ? 'num-neg' : '')}">${hStr}</td>
+          <td class="${tot > 0 ? 'num-pos' : (tot < 0 ? 'num-neg' : '')}">${tStr}</td>
+        `;
+        tbody.appendChild(tr);
+      }
+    }
+
+    function renderState() {
+      if (!state) return;
+      renderRulesStrip();
+      renderStandings();
+
+      const np = state.num_players;
+      const vSeat = viewerSeat();
+      const myTeam = vSeat % 2;
+
+      for (const pos of ['top', 'left', 'right', 'bottom']) {
+        const box = $(`seat-${pos}`);
+        box.className = 'seat-box hidden';
+        box.innerHTML = '';
+        $(`trick-${pos}`).innerHTML = '';
+      }
+
+      for (let p = 0; p < np; p++) {
+        const pos = seatToPosition(p, np);
+        const box = $(`seat-${pos}`);
+        const isHumanSeat = state.is_human ? state.is_human[p] : (p === 0);
+        const isPartner = state.team_mode && p !== vSeat && (p % 2 === myTeam);
+        const isTurn = !state.done && (
+          (state.phase === 1 && isHumanSeat && !state.pass_submitted?.[p]) ||
+          (state.phase === 2 && state.bid_turn === p) ||
+          (state.phase === 0 && state.current_player === p)
+        );
+        box.className = 'seat-box' + (isTurn ? ' turn' : '') + (isPartner ? ' partner' : '');
+
+        const dName = seatDisplayName(p);
+        const sm = seatMeta[p];
+        const teamBadge = state.team_mode
+          ? `<span class="team-tag ${p % 2 === myTeam ? 't0' : 't1'}">${p % 2 === myTeam ? 'Us' : 'Them'}</span>`
+          : '';
+        const bidStr = state.has_contract
+          ? `<span class="bid-badge">Bid ${state.bids[p] >= 0 ? state.bids[p] : '?'}</span>`
+          : '';
+        const ptsStr = state.card_scores[p] !== 0
+          ? `<span>Pts <strong>${state.card_scores[p] > 0 ? '+' : ''}${state.card_scores[p]}</strong></span>`
+          : '';
+
+        let statusChip = '';
+        if (state.phase === 1 && isHumanSeat) {
+          statusChip = state.pass_submitted?.[p]
+            ? `<span class="status-chip">Passed</span>`
+            : `<span class="status-chip wait">Passing...</span>`;
+        } else if (sm && sm.is_human && !sm.connected) {
+          statusChip = `<span class="status-chip off">Offline</span>`;
+        }
+
+        box.innerHTML = `
+          <div class="seat-head">
+            <span class="avatar ${isHumanSeat ? 'human' : 'bot'}">${isHumanSeat ? initials(dName) : 'AI'}</span>
+            <span class="seat-name">${dName}</span>
+            ${teamBadge}
+          </div>
+          <div class="seat-meta">
+            <span>Cards <strong>${state.hand_sizes[p]}</strong></span>
+            <span>Tricks <strong>${state.tricks_won[p]}</strong></span>
+            ${bidStr}
+            ${ptsStr}
+            ${statusChip}
+          </div>
+        `;
+      }
+
+      /* Center Trick Display + Mini Face-Up Trump Indicator Card */
+      const trickToShow = (state.current_trick.length > 0)
+        ? { plays: state.current_trick, winner: -1 }
+        : lastTrickHold;
+      if (trickToShow) {
+        for (const pl of trickToShow.plays) {
+          const pos = seatToPosition(pl.seat, np);
+          $(`trick-${pos}`).appendChild(makeCardElement(pl.card, { winner: pl.seat === trickToShow.winner }));
+        }
+      }
+
+      const center = $('trick-center');
+      const trSuit = state.trump_suit;
+      let indHtml = '';
+      if (state.trump_indicator >= 0) {
+        const isu = cardSuit(state.trump_indicator);
+        const irk = cardRank(state.trump_indicator);
+        indHtml = `<div class="mini-ind-card ${SUIT_IS_RED[isu] ? 'red' : ''}" title="Trump Indicator Card"><span>${RANKS[irk]}</span><span>${SUIT_SYMBOLS[isu]}</span></div>`;
+      }
+      const trHtml = trSuit >= 0
+        ? `<div class="trump-big ${SUIT_IS_RED[trSuit] ? 'red' : ''}">Trump ${SUIT_SYMBOLS[trSuit]}</div>`
+        : `<div class="trump-big">No Trump</div>`;
+      const trkLine = state.done
+        ? `Hand #${handNumber} Complete`
+        : `Trick ${Math.min(state.trick_index + 1, state.hand_size)} / ${state.hand_size}`;
+      center.innerHTML = `${indHtml}<div>${trHtml}<div>${trkLine}</div></div>`;
+
+      /* Action Banner */
+      const banner = $('action-banner');
+      banner.innerHTML = '';
+      if (state.phase === 1) {
+        const mySubmitted = Boolean(state.pass_submitted?.[vSeat]);
+        if (mySubmitted) {
+          const waiting = [];
+          for (let p = 0; p < np; p++) {
+            if (state.is_human?.[p] && !state.pass_submitted?.[p]) waiting.push(seatDisplayName(p));
+          }
+          banner.textContent = `Pass locked in — waiting for ${waiting.join(', ')}...`;
+        } else {
+          const need = state.pass_count;
+          const dir = ['Hold', 'Left', 'Across', 'Right'][state.pass_direction];
+          const msg = document.createElement('span');
+          msg.textContent = `Pass ${need} card${need > 1 ? 's' : ''} (${dir}): ${selectedPass.size}/${need} selected`;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'ctrl-btn primary';
+          btn.textContent = `Confirm Pass (${selectedPass.size}/${need})`;
+          btn.disabled = selectedPass.size !== need;
+          btn.addEventListener('click', handleHumanPass);
+          banner.append(msg, btn);
+        }
+      } else if (state.phase === 2) {
+        if (state.bid_turn === vSeat) {
+          const lbl = document.createElement('span');
+          lbl.textContent = 'Your Bid:';
+          const grid = document.createElement('div');
+          grid.className = 'bid-grid';
+          const legalSet = new Set(state.legal_actions);
+          for (let b = 0; b <= state.hand_size; b++) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'bid-btn';
+            btn.textContent = b === 0 ? '0 (NIL)' : String(b);
+            btn.disabled = !legalSet.has(b);
+            btn.addEventListener('click', () => handleHumanBid(b));
+            grid.appendChild(btn);
+          }
+          banner.append(lbl, grid);
+        } else {
+          banner.textContent = `Waiting for ${seatDisplayName(state.bid_turn)} to bid...`;
+        }
+      } else if (state.phase === 0) {
+        if (state.current_player === vSeat) {
+          banner.textContent = 'Your turn — play a highlighted card.';
+        } else {
+          banner.textContent = `${seatDisplayName(state.current_player)} is thinking...`;
+        }
+      } else {
+        const msg = document.createElement('span');
+        msg.textContent = state.moon_shooter >= 0
+          ? `Moon shot by ${seatDisplayName(state.moon_shooter)}!`
+          : `Hand #${handNumber} complete.`;
+        const btnBd = document.createElement('button');
+        btnBd.type = 'button';
+        btnBd.className = 'ctrl-btn accent';
+        btnBd.textContent = 'Score Breakdown';
+        btnBd.addEventListener('click', openSummaryDialog);
+        banner.append(msg, btnBd);
+        if (mp.mode !== 'guest') {
+          const btnNext = document.createElement('button');
+          btnNext.type = 'button';
+          btnNext.className = 'ctrl-btn primary';
+          btnNext.textContent = 'Deal Next Hand';
+          btnNext.addEventListener('click', triggerNewHand);
+          banner.append(btnNext);
+        } else {
+          const waitSpan = document.createElement('span');
+          waitSpan.style.color = 'var(--muted)';
+          waitSpan.textContent = 'Waiting for host to deal next hand...';
+          banner.append(waitSpan);
+        }
+      }
+
+      /* Human Hand */
+      const handWrap = $('human-hand');
+      handWrap.innerHTML = '';
+      const legalSet = new Set(state.legal_actions);
+      const recvSet = new Set(state.received_cards || []);
+      const sortedHand = [...state.human_hand].sort((a, b) => {
+        const sa = cardSuit(a), sb = cardSuit(b);
+        if (sa !== sb) return sa - sb;
+        return currentRules.card_power[a] - currentRules.card_power[b];
+      });
+      const canPassPick = state.phase === 1 && !state.pass_submitted?.[vSeat];
+
+      for (const c of sortedHand) {
+        const canClick = canPassPick || (state.phase === 0 && state.current_player === vSeat && legalSet.has(c));
+        const el = makeCardElement(c, {
+          interactive: true,
+          legal: canClick,
+          selected: canPassPick && selectedPass.has(c),
+          received: state.trick_index === 0 && recvSet.has(c),
+        });
+        if (canPassPick) {
+          el.addEventListener('click', () => {
+            if (selectedPass.has(c)) selectedPass.delete(c);
+            else if (selectedPass.size < state.pass_count) selectedPass.add(c);
+            renderState();
+          });
+        } else if (canClick) {
+          el.addEventListener('click', () => handleHumanPlay(c));
+        }
+        handWrap.appendChild(el);
+      }
+    }
+
+    /* ---- Solo + Multiplayer Unified Action Handlers ---- */
+
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+    function triggerNewHand() {
+      if (mp.mode === 'host') mp.startNewHand();
+      else if (mp.mode === 'solo') startSoloHand();
+    }
+
+    async function startSoloHand() {
+      if (!workerReady || mp.mode !== 'solo') return;
+      soloBotLoop = false;
+      selectedPass.clear();
+      lastTrickHold = null;
+      handNumber++;
+      lastSummaryHand = -1;
+      const useEndgame = $('chk-endgame').checked;
+      await sendWorker({
+        type: 'set_seats',
+        isHuman: [true, false, false, false],
+        botSolver: [useEndgame, useEndgame, useEndgame, useEndgame],
+        viewerSeat: 0,
+      });
+      const starter = (handNumber - 1) % currentRules.num_players;
+      const res = await sendWorker({
+        type: 'new_hand',
+        rules: currentRules,
+        starter,
+        viewerSeat: 0,
+        useEndgame,
+      });
+      state = res.state;
+      $('play-log').innerHTML = '';
+      addLog(`<strong>Hand #${handNumber}</strong> dealt (${currentRules.title}).`);
+      renderState();
+      driveSoloBots();
+    }
+
+    async function handleHumanPass() {
+      if (!state || state.phase !== 1 || selectedPass.size !== state.pass_count) return;
+      const cards = [...selectedPass];
+      selectedPass.clear();
+      if (mp.mode !== 'solo') {
+        mp.submitPass(cards);
+        return;
+      }
+      const res = await sendWorker({ type: 'submit_pass', seat: 0, cards });
+      state = res.state;
+      addLog(`<strong>You</strong> passed ${cards.map(cardLabel).join(' ')}. Received ${(state.received_cards || []).map(cardLabel).join(' ')} (${res.ms} ms).`);
+      renderState();
+      driveSoloBots();
+    }
+
+    async function handleHumanBid(bid) {
+      if (!state || state.phase !== 2 || state.bid_turn !== viewerSeat()) return;
+      if (mp.mode !== 'solo') {
+        mp.submitBid(bid);
+        return;
+      }
+      const res = await sendWorker({ type: 'submit_bid', seat: 0, bid });
+      state = res.state;
+      addLog(`<strong>You</strong> bid <strong>${bid}</strong>.`);
+      renderState();
+      driveSoloBots();
+    }
+
+    async function handleHumanPlay(card) {
+      if (!state || state.phase !== 0 || state.current_player !== viewerSeat()) return;
+      if (mp.mode !== 'solo') {
+        mp.submitPlay(card);
+        return;
+      }
+      const res = await sendWorker({ type: 'submit_play', seat: 0, card });
+      state = res.state;
+      addLog(`<strong>You</strong> played ${cardLabel(card)}.`);
+      await handleSoloTrickPause();
+      renderState();
+      if (state.done) onSoloHandDone();
+      else driveSoloBots();
+    }
+
+    async function handleSoloTrickPause() {
+      if (state.trick_just_finished && state.last_trick) {
+        lastTrickHold = state.last_trick;
+        addLog(`Trick won by <strong>${seatDisplayName(state.last_trick.winner)}</strong>.`);
+        renderState();
+        await sleep(650);
+        lastTrickHold = null;
+      }
+    }
+
+    async function driveSoloBots() {
+      if (soloBotLoop || mp.mode !== 'solo') return;
+      soloBotLoop = true;
+      try {
+        while (mp.mode === 'solo' && state && !state.done) {
+          const isBotBid = state.phase === 2 && !state.current_player_is_human;
+          const isBotPlay = state.phase === 0 && !state.current_player_is_human;
+          if (!isBotBid && !isBotPlay) break;
+
+          await sleep(220);
+          if (mp.mode !== 'solo') break;
+          const res = await sendWorker({ type: 'step_bot' });
+          state = res.state;
+          const who = seatDisplayName(state.acted_seat);
+          const solv = state.used_solver ? ' <span class="solver-tag">Max^n</span>' : '';
+          $('perf-badge').textContent = `Last R16 move: ${res.ms} ms${state.used_solver ? ' (Max^n 4-trick)' : ' (N=0 SIMD)'}`;
+
+          if (state.acted_phase === 2) {
+            addLog(`<strong>${who}</strong> bid <strong>${state.action}</strong> (${res.ms} ms).`);
+          } else {
+            addLog(`<strong>${who}</strong> played ${cardLabel(state.action)} (${res.ms} ms)${solv}`);
+          }
+          await handleSoloTrickPause();
+          renderState();
+          if (state.done) {
+            onSoloHandDone();
+            break;
+          }
+        }
+      } finally {
+        soloBotLoop = false;
+      }
+    }
+
+    function onSoloHandDone() {
+      if (state?.breakdown) {
+        for (let p = 0; p < state.num_players; p++) sessionTotals[p] += state.breakdown.total_raw[p];
+      }
+      renderState();
+      openSummaryDialog();
+    }
+
+    function openSummaryDialog() {
+      if (!state?.breakdown) return;
+      const bd = state.breakdown;
+      const np = state.num_players;
+      const body = $('summary-body');
+      const activeClauses = currentRules.clauses
+        .map((cl, idx) => ({ cl, idx, desc: describeClause(cl) }))
+        .filter((x) => x.desc);
+
+      let rowsHtml = `<tr><th>Seat</th><th>Base</th>`;
+      for (const ac of activeClauses) rowsHtml += `<th>Clause ${ac.idx + 1}</th>`;
+      rowsHtml += `<th>Mult</th><th>Hand Raw</th><th>Session</th></tr>`;
+
+      let trs = '';
+      for (let p = 0; p < np; p++) {
+        const fmt = (v) => (v > 0 ? `+${v.toFixed(1)}` : v.toFixed(1));
+        trs += `<tr><td><strong>${seatDisplayName(p)}</strong></td><td>${fmt(bd.base[p])}</td>`;
+        for (const ac of activeClauses) {
+          const v = bd.clauses[ac.idx][p];
+          trs += `<td class="${v > 0 ? 'num-pos' : (v < 0 ? 'num-neg' : '')}">${fmt(v)}</td>`;
+        }
+        trs += `<td>${bd.mult[p].toFixed(1)}×</td>`;
+        trs += `<td class="${bd.total_raw[p] > 0 ? 'num-pos' : (bd.total_raw[p] < 0 ? 'num-neg' : '')}">${fmt(bd.total_raw[p])}</td>`;
+        trs += `<td>${fmt(sessionTotals[p] || 0)}</td></tr>`;
+      }
+
+      const legend = activeClauses.length
+        ? `<ul class="rules-list">${activeClauses.map((a) => `<li><strong>Clause ${a.idx + 1}:</strong> ${a.desc}</li>`).join('')}</ul>`
+        : '';
+      const moonLine = state.moon_shooter >= 0
+        ? `<p style="margin:0; color:var(--gold); font-weight:700;">Shoot the Moon triggered by ${seatDisplayName(state.moon_shooter)}!</p>`
+        : '';
+
+      body.innerHTML = `
+        ${moonLine}
+        <table class="score-tbl"><thead>${rowsHtml}</thead><tbody>${trs}</tbody></table>
+        ${legend}
+      `;
+      $('btn-summary-next').style.display = mp.mode === 'guest' ? 'none' : '';
+      const dlg = $('summary-dialog');
+      if (!dlg.open) dlg.showModal();
+    }
+
+    /* ---- Multiplayer Lobby Rendering ---- */
+
+    function renderMpLobby(lobby) {
+      const inRoom = mp.mode !== 'solo' && Boolean(lobby.roomCode);
+      $('mp-setup-view').style.display = inRoom ? 'none' : 'block';
+      $('mp-lobby-view').style.display = inRoom ? 'flex' : 'none';
+      $('btn-mp-start').style.display = (inRoom && mp.mode === 'host') ? '' : 'none';
+      if (!inRoom) return;
+
+      $('mp-room-code').textContent = lobby.roomCode;
+      $('btn-mp-start').textContent = lobby.started ? 'Deal Fresh Hand' : 'Start Game';
+
+      const wrap = $('mp-lobby-seats');
+      wrap.innerHTML = '';
+      const seats = lobby.seats || [];
+      const np = seats.length || currentRules.num_players;
+
+      for (const s of seats) {
+        const row = document.createElement('div');
+        row.className = 'lobby-seat-row';
+        const teamBadge = currentRules.team_mode
+          ? `<span class="team-tag ${s.seat % 2 === 0 ? 't0' : 't1'}">${s.seat % 2 === 0 ? 'Team 1' : 'Team 2'}</span>`
+          : '';
+        const roleLabel = s.seat === 0
+          ? `${s.name || 'Host'} (Host)`
+          : (s.is_human
+            ? `${s.name || 'Friend'} ${s.connected ? '' : '· offline'}`
+            : `${s.bot_name || 'Bot'} (R16 Bot)`);
+
+        const left = document.createElement('div');
+        left.className = 'lobby-seat-left';
+        left.innerHTML = `
+          <span class="avatar ${s.is_human ? 'human' : 'bot'}">${s.is_human ? initials(s.name || 'H') : 'AI'}</span>
+          <div>
+            <div><strong>Seat ${s.seat + 1}:</strong> ${roleLabel} ${teamBadge}</div>
+          </div>
+        `;
+
+        const acts = document.createElement('div');
+        acts.className = 'lobby-seat-actions';
+
+        if (mp.mode === 'host' && s.seat > 0) {
+          if (!s.is_human) {
+            const sel = document.createElement('select');
+            sel.innerHTML = `
+              <option value="1" ${s.use_solver ? 'selected' : ''}>R16 + Max^n(4)</option>
+              <option value="0" ${!s.use_solver ? 'selected' : ''}>R16 Instant (N=0)</option>
+            `;
+            sel.addEventListener('change', () => mp.toggleBotSolver(s.seat, sel.value === '1'));
+            acts.appendChild(sel);
+          } else {
+            const btnBot = document.createElement('button');
+            btnBot.type = 'button';
+            btnBot.className = 'ctrl-btn';
+            btnBot.textContent = s.connected ? 'Swap to Bot' : 'Bot Takeover';
+            btnBot.addEventListener('click', () => mp.takeOverWithBot(s.seat));
+            acts.appendChild(btnBot);
+          }
+          if (np >= 3) {
+            const targetSeat = s.seat === 2 ? 1 : (np === 4 ? 2 : (s.seat === 1 ? 2 : 1));
+            const btnSwap = document.createElement('button');
+            btnSwap.type = 'button';
+            btnSwap.className = 'ctrl-btn';
+            btnSwap.textContent = (currentRules.team_mode && s.seat !== 2) ? 'Make Partner' : `Swap S${targetSeat + 1}`;
+            btnSwap.addEventListener('click', () => mp.swapSeats(s.seat, targetSeat));
+            acts.appendChild(btnSwap);
+          }
+        }
+        row.append(left, acts);
+        wrap.appendChild(row);
+      }
+    }
+
+    /* ---- Custom Game Builder ---- */
+
+    function renderCardPainter() {
+      const grid = $('card-painter');
+      grid.innerHTML = '';
+      for (let su = 0; su < 4; su++) {
+        for (let rk = 0; rk < 13; rk++) {
+          const c = su * 13 + rk;
+          const v = painterCardVal[c];
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'paint-cell' + (SUIT_IS_RED[su] ? ' red' : '') + (v > 0 ? ' v-pos' : (v < 0 ? ' v-neg' : ''));
+          btn.innerHTML = `${RANKS[rk]}${SUIT_SYMBOLS[su]}<br>${v === 0 ? '·' : (v > 0 ? '+' + v : v)}`;
+          btn.addEventListener('click', () => {
+            const pv = Number($('f-paint-val').value || 0);
+            painterCardVal[c] = (painterCardVal[c] === pv) ? 0 : pv;
+            renderCardPainter();
+          });
+          grid.appendChild(btn);
+        }
+      }
+    }
+
+    function renderClauseEditor(clauses) {
+      const wrap = $('clause-editor');
+      wrap.innerHTML = '';
+      for (let k = 0; k < 4; k++) {
+        const cl = { ...emptyClause(), ...(clauses[k] || {}) };
+        const row = document.createElement('div');
+        row.className = 'clause-row';
+
+        const sel = document.createElement('select');
+        sel.className = 'cl-type';
+        sel.innerHTML = `
+          <option value="0">Clause ${k + 1}: None</option>
+          <option value="1">Set Bonus (Target Cards)</option>
+          <option value="2">Trick Parity (Even/Odd)</option>
+          <option value="3">Last Trick Bonus</option>
+          <option value="4">Exact Contract Bid</option>
+          <option value="5">Min Contract + NIL Bid</option>
+        `;
+        sel.value = String(cl.type);
+
+        const params = document.createElement('div');
+        params.className = 'clause-params';
+
+        function drawParams(typeVal) {
+          const t = Number(typeVal);
+          if (t === CLAUSE_NONE) {
+            params.innerHTML = '<span style="color:var(--muted);">Disabled</span>';
+          } else if (t === CLAUSE_SET_BONUS) {
+            params.innerHTML = `
+              Rank <select class="cl-rank">${RANKS.map((r, i) => `<option value="${i}" ${i === 8 ? 'selected' : ''}>All ${r}s</option>`).join('')}</select>
+              Need ≥ <input type="number" class="cl-thresh" min="1" max="4" value="${cl.threshold || 2}" />
+              Mode <select class="cl-mult"><option value="0" ${!cl.is_mult ? 'selected' : ''}>+Bonus</option><option value="1" ${cl.is_mult ? 'selected' : ''}>×Multiplier</option></select>
+              Val <input type="number" class="cl-val" step="0.5" value="${cl.value || 2}" />
+            `;
+          } else if (t === CLAUSE_TRICK_PARITY) {
+            params.innerHTML = `
+              Parity <select class="cl-thresh"><option value="0" ${(cl.threshold & 1) === 0 ? 'selected' : ''}>Even Tricks</option><option value="1" ${(cl.threshold & 1) === 1 ? 'selected' : ''}>Odd Tricks</option></select>
+              Mode <select class="cl-mult"><option value="0" ${!cl.is_mult ? 'selected' : ''}>+Bonus</option><option value="1" ${cl.is_mult ? 'selected' : ''}>×Multiplier</option></select>
+              Val <input type="number" class="cl-val" step="0.5" value="${cl.value || 4}" />
+            `;
+          } else if (t === CLAUSE_LAST_TRICK) {
+            params.innerHTML = `
+              Mode <select class="cl-mult"><option value="0" ${!cl.is_mult ? 'selected' : ''}>+Bonus</option><option value="1" ${cl.is_mult ? 'selected' : ''}>×Multiplier</option></select>
+              Val <input type="number" class="cl-val" step="0.5" value="${cl.value || 3}" />
+            `;
+          } else if (t === CLAUSE_CONTRACT_EXACT) {
+            params.innerHTML = `
+              Hit Base <input type="number" class="cl-val" value="${cl.value || 10}" />
+              +Per Bid <input type="number" class="cl-pt" value="${cl.per_trick || 2}" />
+              Miss Pen/off <input type="number" class="cl-pen" value="${cl.penalty_per_off || 2}" />
+            `;
+          } else if (t === CLAUSE_CONTRACT_MIN) {
+            params.innerHTML = `
+              Per Bid <input type="number" class="cl-pt" value="${cl.per_trick || 10}" />
+              Set Pen/bid <input type="number" class="cl-pen" value="${cl.penalty_per_off || 10}" />
+              NIL ± <input type="number" class="cl-nil" value="${cl.bag_or_nil || 100}" />
+              Bag Pen <input type="number" class="cl-bag" value="${cl.bag_penalty || 1}" />
+            `;
+          }
+        }
+        drawParams(cl.type);
+        sel.addEventListener('change', () => drawParams(sel.value));
+        row.append(sel, params);
+        wrap.appendChild(row);
+      }
+    }
+
+    function populateBuilderFromRule(r) {
+      $('f-title').value = r.title || 'Custom Game';
+      $('f-np').value = String(r.num_players);
+      $('f-hs').value = String(r.hand_size);
+      const pm = detectPowerMode(r.card_power);
+      $('f-power').value = pm === 'custom' ? 'standard' : pm;
+      $('f-team').checked = Boolean(r.team_mode);
+      $('f-moon').checked = Boolean(r.moon_mode);
+      $('f-trump').value = r.trump_indicator_card === -2 ? '-2' : String(r.trump_suit);
+      $('f-broken').value = String(r.broken_suit);
+      $('f-pass-count').value = String(r.pass_count);
+      $('f-pass-dir').value = String(r.pass_direction);
+      $('f-must-trump').checked = Boolean(r.must_trump_if_void);
+      $('f-must-over').checked = Boolean(r.must_overtrump);
+      $('f-first-safe').checked = Boolean(r.first_trick_no_penalty);
+      $('f-screw').checked = Boolean(r.screw_dealer);
+      $('f-trick-val').value = String(r.trick_val);
+      painterCardVal = [...r.card_val];
+      renderCardPainter();
+      renderClauseEditor(r.clauses);
+    }
+
+    function readRuleFromBuilder() {
+      const np = Math.max(2, Math.min(4, Number($('f-np').value)));
+      const maxH = Math.min(13, Math.floor(52 / np));
+      const hs = Math.max(4, Math.min(maxH, Number($('f-hs').value)));
+      const trumpRaw = Number($('f-trump').value);
+      const useInd = trumpRaw === -2 && np * hs < 52;
+      const trumpSuit = useInd ? 0 : (trumpRaw === -2 ? 3 : trumpRaw);
+      const team = np === 4 && $('f-team').checked;
+      const moon = !team && $('f-moon').checked;
+      const pMode = $('f-power').value;
+      const cp = pMode === 'seven_high' ? sevenHighPower() : (pMode === 'reversed' ? reversedPower() : standardPower());
+      let pc = Math.max(0, Math.min(4, Number($('f-pass-count').value)));
+      let pd = Number($('f-pass-dir').value);
+      if (pc >= hs) pc = hs - 1;
+      if (pc > 0 && pd === 0) pd = 1;
+      if (pd === 0) pc = 0;
+      if (np !== 4 && pd === 2) pd = 1;
+
+      const clauses = [];
+      for (const row of $('clause-editor').querySelectorAll('.clause-row')) {
+        const type = Number(row.querySelector('.cl-type').value);
+        if (type === CLAUSE_NONE) { clauses.push(emptyClause()); continue; }
+        const cl = emptyClause();
+        cl.type = type;
+        if (type === CLAUSE_SET_BONUS) {
+          Object.assign(cl, rankMaskParts([Number(row.querySelector('.cl-rank').value)]));
+          cl.threshold = Number(row.querySelector('.cl-thresh').value);
+          cl.is_mult = row.querySelector('.cl-mult').value === '1';
+          cl.value = Number(row.querySelector('.cl-val').value);
+        } else if (type === CLAUSE_TRICK_PARITY) {
+          cl.threshold = Number(row.querySelector('.cl-thresh').value);
+          cl.is_mult = row.querySelector('.cl-mult').value === '1';
+          cl.value = Number(row.querySelector('.cl-val').value);
+        } else if (type === CLAUSE_LAST_TRICK) {
+          cl.is_mult = row.querySelector('.cl-mult').value === '1';
+          cl.value = Number(row.querySelector('.cl-val').value);
+        } else if (type === CLAUSE_CONTRACT_EXACT) {
+          cl.value = Number(row.querySelector('.cl-val').value);
+          cl.per_trick = Number(row.querySelector('.cl-pt').value);
+          cl.penalty_per_off = Number(row.querySelector('.cl-pen').value);
+        } else if (type === CLAUSE_CONTRACT_MIN) {
+          cl.per_trick = Number(row.querySelector('.cl-pt').value);
+          cl.penalty_per_off = Number(row.querySelector('.cl-pen').value);
+          cl.bag_or_nil = Number(row.querySelector('.cl-nil').value);
+          cl.bag_penalty = Number(row.querySelector('.cl-bag').value);
+        }
+        clauses.push(cl);
+      }
+
+      return baseRule({
+        id: 'custom',
+        title: ($('f-title').value || 'Custom Game').trim().slice(0, 48),
+        tagline: 'Custom rule set — R16 plays zero-shot!',
+        card_val: [...painterCardVal],
+        trick_val: Number($('f-trick-val').value || 0),
+        card_power: cp,
+        trump_suit: trumpSuit,
+        trump_indicator_card: useInd ? -2 : -1,
+        broken_suit: Number($('f-broken').value),
+        num_players: np,
+        hand_size: hs,
+        must_trump_if_void: $('f-must-trump').checked,
+        must_overtrump: $('f-must-over').checked,
+        first_trick_no_penalty: $('f-first-safe').checked,
+        team_mode: team,
+        moon_mode: moon,
+        pass_count: pc,
+        pass_direction: pd,
+        screw_dealer: $('f-screw').checked,
+        clauses,
+      });
+    }
+
+    function selectGameRule(rule, resetStandings = true) {
+      if (mp.mode === 'guest') return;
+      currentRules = rule;
+      if (resetStandings) {
+        sessionTotals = [0, 0, 0, 0];
+        handNumber = 0;
+      }
+      renderRulesStrip();
+      if (mp.mode === 'host') mp.onRulesChanged(resetStandings);
+      else if (workerReady) startSoloHand();
+    }
+
+    /* ---- Bootstrap Preset Dropdown (Grouped!) ---- */
+    const presetSel = $('preset-select');
+    const groups = [
+      ['Classic Favorites', ['hearts', 'omnibus', 'whist', 'spades_play', 'reverse']],
+      ['Bidding & Contracts', ['spades_nil', 'oh_hell', 'duel', 'partner_exact']],
+      ['Wild & Designer Variants', ['seven_high', 'combo', 'designer_3p']],
+    ];
+    for (const [gLabel, ids] of groups) {
+      const og = document.createElement('optgroup');
+      og.label = gLabel;
+      for (const id of ids) {
+        const g = PRESET_GAMES.find((x) => x.id === id);
+        if (!g) continue;
+        const opt = document.createElement('option');
+        opt.value = g.id;
+        opt.textContent = `${g.title} (${g.num_players}P${g.team_mode ? ' 2v2' : ''})`;
+        og.appendChild(opt);
+      }
+      presetSel.appendChild(og);
+    }
+
+    const sharedFromUrl = decodeRuleFromHash(location.hash);
+    if (sharedFromUrl) {
+      currentRules = sharedFromUrl;
+      const opt = document.createElement('option');
+      opt.value = 'shared_custom';
+      opt.textContent = `Shared: ${sharedFromUrl.title}`;
+      presetSel.prepend(opt);
+      presetSel.value = 'shared_custom';
+    } else {
+      presetSel.value = 'hearts';
+    }
+
+    presetSel.addEventListener('change', () => {
+      if (presetSel.value === 'shared_custom' && sharedFromUrl) {
+        selectGameRule(structuredClone(sharedFromUrl));
+      } else {
+        const u = new URL(location.href);
+        u.hash = '';
+        history.replaceState(null, '', u.toString());
+        selectGameRule(getPresetById(presetSel.value));
+      }
+    });
+
+    $('btn-new-hand').addEventListener('click', triggerNewHand);
+    $('btn-random').addEventListener('click', () => {
+      const r = generateRandomWildRule();
+      const u = new URL(location.href);
+      u.hash = encodeRuleToHash(r);
+      history.replaceState(null, '', u.toString());
+      selectGameRule(r);
+      showToast(`Generated: ${r.title}`);
+    });
+    $('btn-share').addEventListener('click', async () => {
+      const hash = encodeRuleToHash(currentRules);
+      const u = new URL(location.href);
+      u.hash = hash;
+      history.replaceState(null, '', u.toString());
+      try {
+        await navigator.clipboard.writeText(u.toString());
+        showToast('Shareable rule link copied!');
+      } catch {
+        showToast('Rule URL updated — copy from address bar!');
+      }
+    });
+
+    /* ---- Modal Wiring ---- */
+    const mpDlg = $('mp-dialog');
+    mpDlg.addEventListener('close', () => { mpDlg.returnValue = ''; });
+    const showMpTab = (which) => {
+      const isHost = which === 'host';
+      $('tab-host').classList.toggle('active', isHost);
+      $('tab-join').classList.toggle('active', !isHost);
+      $('tab-host').setAttribute('aria-selected', String(isHost));
+      $('tab-join').setAttribute('aria-selected', String(!isHost));
+      $('panel-host').style.display = isHost ? 'flex' : 'none';
+      $('panel-join').style.display = isHost ? 'none' : 'flex';
+    };
+    $('tab-host').addEventListener('click', () => showMpTab('host'));
+    $('tab-join').addEventListener('click', () => showMpTab('join'));
+    $('btn-mp').addEventListener('click', () => mpDlg.showModal());
+    $('btn-mp-close').addEventListener('click', () => mpDlg.close());
+    $('btn-mp-done').addEventListener('click', () => mpDlg.close());
+
+    $('btn-create-room').addEventListener('click', async () => {
+      ensureWorkerInit();
+      if (!workerReady) {
+        $('mp-setup-status').textContent = 'Waiting for R16 Wasm engine to finish loading...';
+        while (!workerReady) await sleep(150);
+      }
+      $('btn-create-room').disabled = true;
+      try {
+        await mp.createRoom($('mp-host-name').value, $('chk-endgame').checked);
+      } catch (err) {
+        $('mp-setup-status').textContent = err.message;
+      } finally {
+        $('btn-create-room').disabled = false;
+      }
+    });
+
+    $('btn-join-room').addEventListener('click', async () => {
+      $('btn-join-room').disabled = true;
+      try {
+        await mp.joinRoom($('mp-join-code').value, $('mp-guest-name').value, inviteBroker);
+        $('loader-bar').classList.add('hidden');
+        $('action-banner').textContent = 'Connected! Waiting for host to deal...';
+        mpDlg.close();
+        showToast(`Joined room ${mp.roomCode}!`);
+      } catch (err) {
+        $('mp-setup-status').textContent = err.message;
+      } finally {
+        $('btn-join-room').disabled = false;
+      }
+    });
+
+    $('btn-copy-invite').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(mp.getInviteUrl());
+        showToast('Invite link copied!');
+      } catch {
+        showToast(`Room code: ${mp.roomCode}`);
+      }
+    });
+
+    $('btn-leave-room').addEventListener('click', () => {
+      mp.leave();
+      syncHeaderControls();
+      showToast('Left multiplayer room.');
+      if (!workerReady) ensureWorkerInit();
+      else startSoloHand();
+    });
+
+    $('btn-mp-start').addEventListener('click', () => {
+      mpDlg.close();
+      mp.startNewHand();
+    });
+
+    const builderDlg = $('builder-dialog');
+    builderDlg.addEventListener('close', () => { builderDlg.returnValue = ''; });
+    $('btn-builder').addEventListener('click', () => {
+      populateBuilderFromRule(currentRules);
+      builderDlg.showModal();
+    });
+    $('btn-builder-close').addEventListener('click', () => builderDlg.close());
+    $('btn-builder-cancel').addEventListener('click', () => builderDlg.close());
+    $('btn-builder-random').addEventListener('click', () => populateBuilderFromRule(generateRandomWildRule()));
+    $('btn-paint-hearts').addEventListener('click', () => {
+      painterCardVal.fill(0);
+      for (let r = 0; r < 13; r++) painterCardVal[39 + r] = -1;
+      painterCardVal[2 * 13 + 10] = -13;
+      renderCardPainter();
+    });
+    $('btn-paint-clear').addEventListener('click', () => { painterCardVal.fill(0); renderCardPainter(); });
+    $('btn-builder-apply').addEventListener('click', () => {
+      const r = readRuleFromBuilder();
+      builderDlg.close();
+      const u = new URL(location.href);
+      u.hash = encodeRuleToHash(r);
+      history.replaceState(null, '', u.toString());
+      selectGameRule(r);
+      showToast(`Loaded: ${r.title}`);
+    });
+
+    const summaryDlg = $('summary-dialog');
+    summaryDlg.addEventListener('close', () => { summaryDlg.returnValue = ''; });
+    $('btn-summary-close').addEventListener('click', () => summaryDlg.close());
+    $('btn-summary-inspect').addEventListener('click', () => summaryDlg.close());
+    $('btn-summary-next').addEventListener('click', () => {
+      summaryDlg.close();
+      triggerNewHand();
+    });
+
+    /* ---- Initial Boot: Guest Invite Link vs Solo/Host ---- */
+    renderRulesStrip();
+    syncHeaderControls();
+    if (inviteRoomCode) {
+      // Guest joining a room does NOT need to download the 10 MB R16 weights!
+      $('loader-bar').classList.add('hidden');
+      $('action-banner').textContent = `Invited to Room ${inviteRoomCode.toUpperCase()} — enter your name to join!`;
+      $('mp-join-code').value = inviteRoomCode.toUpperCase();
+      showMpTab('join');
+      mpDlg.showModal();
+    } else {
+      ensureWorkerInit();
+    }
+  </script>
+</body>
+</html>
