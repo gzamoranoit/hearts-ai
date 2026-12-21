@@ -398,23 +398,36 @@ export function detectPowerMode(cp) {
   return 'custom';
 }
 
+function isClausePenalty(cl) {
+  if (!cl) return false;
+  return cl.is_mult ? Number(cl.value || 1) < 1 : Number(cl.value || 0) < 0;
+}
+
+function fmtClausePts(v) {
+  const n = Number(v || 0);
+  const abs = Math.abs(n);
+  const s = Math.abs(abs - Math.round(abs)) < 1e-6 ? String(Math.round(abs)) : abs.toFixed(1);
+  return n > 0 ? `+${s} pts` : (n < 0 ? `−${s} pts` : '0 pts');
+}
+
 export function describeClause(cl) {
   if (!cl || cl.type === CLAUSE_NONE) return null;
+  const neg = isClausePenalty(cl);
   if (cl.type === CLAUSE_SET_BONUS) {
     const cards = maskToCards(cl.mask_lo, cl.mask_hi);
     const shortList = cards.length <= 4
       ? cards.map(cardLabel).join(', ')
       : `${cards.length} target cards`;
-    const eff = cl.is_mult ? `${cl.value}× total score` : `${cl.value >= 0 ? '+' : ''}${cl.value} pts`;
-    return `Set Bonus: capture ≥${cl.threshold} of [${shortList}] → ${eff}`;
+    const eff = cl.is_mult ? `${cl.value}× total score` : fmtClausePts(cl.value);
+    return `${neg ? 'Set Penalty' : 'Set Bonus'}: capture ≥${cl.threshold} of [${shortList}] → ${eff}`;
   }
   if (cl.type === CLAUSE_TRICK_PARITY) {
     const p = (cl.threshold & 1) ? 'Odd' : 'Even';
-    const eff = cl.is_mult ? `${cl.value}× score` : `${cl.value >= 0 ? '+' : ''}${cl.value} pts`;
-    return `${p} Tricks Bonus: finish with ${p.toLowerCase()} trick count → ${eff}`;
+    const eff = cl.is_mult ? `${cl.value}× score` : fmtClausePts(cl.value);
+    return `${p} Tricks ${neg ? 'Penalty' : 'Bonus'}: finish with ${p.toLowerCase()} trick count → ${eff}`;
   }
   if (cl.type === CLAUSE_LAST_TRICK) {
-    const eff = cl.is_mult ? `${cl.value}× score` : `${cl.value >= 0 ? '+' : ''}${cl.value} pts`;
+    const eff = cl.is_mult ? `${cl.value}× score` : fmtClausePts(cl.value);
     return `Last Trick: win final trick → ${eff}`;
   }
   if (cl.type === CLAUSE_CONTRACT_EXACT) {
@@ -691,16 +704,25 @@ export function describeRulesDetailed(r, liveState = null, matchCfg = null) {
         `Minimum Contract: ${scope} → +${cl.per_trick}×bid pts${cl.value ? ` + ${cl.value}` : ''}.${bagTxt} Fall short (set) → −${cl.penalty_per_off}×bid pts.${nilTxt}`
       );
     } else if (cl.type === CLAUSE_SET_BONUS) {
+      const neg = isClausePenalty(cl);
       const cards = maskToCards(cl.mask_lo, cl.mask_hi);
       const list = cards.length <= 4 ? cards.map(cardLabel).join(', ') : `${cards.length} starred ★ cards`;
-      const eff = cl.is_mult ? `multiplies your total hand score by ${cl.value}×` : `awards ${fmtSigned(cl.value)} pts`;
-      scoringRules.push(`Set Bonus (★): Capture at least ${cl.threshold} of [${list}] → ${eff}.`);
+      const eff = cl.is_mult
+        ? `multiplies your total hand score by ${cl.value}×`
+        : `${neg ? 'costs' : 'awards'} ${fmtSigned(cl.value)} pts`;
+      scoringRules.push(`${neg ? 'Set Penalty' : 'Set Bonus'} (★): Capture at least ${cl.threshold} of [${list}] → ${eff}.`);
     } else if (cl.type === CLAUSE_TRICK_PARITY) {
+      const neg = isClausePenalty(cl);
       const par = (cl.threshold & 1) ? 'odd' : 'even';
-      const eff = cl.is_mult ? `multiplies your hand score by ${cl.value}×` : `awards ${fmtSigned(cl.value)} pts`;
+      const eff = cl.is_mult
+        ? `multiplies your hand score by ${cl.value}×`
+        : `${neg ? 'costs' : 'awards'} ${fmtSigned(cl.value)} pts`;
       scoringRules.push(`Trick Parity: Finish with an ${par} number of tricks → ${eff}.`);
     } else if (cl.type === CLAUSE_LAST_TRICK) {
-      const eff = cl.is_mult ? `multiplies your hand score by ${cl.value}×` : `awards ${fmtSigned(cl.value)} pts`;
+      const neg = isClausePenalty(cl);
+      const eff = cl.is_mult
+        ? `multiplies your hand score by ${cl.value}×`
+        : `${neg ? 'costs' : 'awards'} ${fmtSigned(cl.value)} pts`;
       scoringRules.push(`Last Trick: Winning the final trick (Trick ${hs}) → ${eff}.`);
     }
   }
@@ -735,7 +757,8 @@ export function describeRulesDetailed(r, liveState = null, matchCfg = null) {
   }
   for (const cl of activeClauses) {
     if (cl.type === CLAUSE_SET_BONUS || cl.type === CLAUSE_TRICK_PARITY || cl.type === CLAUSE_LAST_TRICK) {
-      quickRows.push({ label: 'Bonus', text: describeClause(cl) });
+      const lbl = isClausePenalty(cl) ? 'Penalty' : (cl.is_mult ? 'Mult' : 'Bonus');
+      quickRows.push({ label: lbl, text: describeClause(cl) });
     }
   }
   if (r.moon_mode && !r.team_mode) {

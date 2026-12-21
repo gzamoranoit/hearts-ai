@@ -1725,6 +1725,7 @@
       onRulesSync: (rules) => {
         currentRules = rules;
         matchConfig = defaultMatchConfig(currentRules);
+        syncPresetDropdown(currentRules);
         syncMatchSelect();
         renderRulesStrip();
       },
@@ -1932,11 +1933,14 @@
       }
 
       const val = currentRules.card_val[card] || 0;
-      let isSetTarget = false;
+      let setTargetKind = null; // 'pos' | 'neg'
       for (const cl of currentRules.clauses) {
         if (cl.type === CLAUSE_SET_BONUS) {
           const hit = card < 32 ? ((cl.mask_lo >>> card) & 1) : ((cl.mask_hi >>> (card - 32)) & 1);
-          if (hit) isSetTarget = true;
+          if (hit) {
+            const neg = cl.is_mult ? Number(cl.value || 1) < 1 : Number(cl.value || 0) < 0;
+            setTargetKind = neg ? 'neg' : 'pos';
+          }
         }
       }
       let badge = '';
@@ -1944,8 +1948,10 @@
         const pen = isPenaltyScoring(currentRules);
         const txt = pen ? String(Math.abs(val)) : `${val > 0 ? '+' : ''}${val}`;
         badge = `<span class="card-val-tag ${val > 0 ? 'pos' : 'neg'}">${txt}</span>`;
-      } else if (isSetTarget) {
-        badge = `<span class="card-val-tag target">★</span>`;
+      } else if (setTargetKind === 'neg') {
+        badge = `<span class="card-val-tag neg" title="Part of Set Penalty">★</span>`;
+      } else if (setTargetKind === 'pos') {
+        badge = `<span class="card-val-tag target" title="Part of Set Bonus">★</span>`;
       }
 
       el.innerHTML = `
@@ -3009,11 +3015,36 @@
       });
     }
 
+    function syncPresetDropdown(rule) {
+      const sel = $('preset-select');
+      if (!sel || !rule) return;
+      const isBuiltin = PRESET_GAMES.some((g) => g.id === rule.id);
+      let customOpt = $('opt-active-custom');
+      if (isBuiltin) {
+        if (customOpt) customOpt.remove();
+        sel.value = rule.id;
+      } else {
+        const modeTxt = `${rule.num_players}P${rule.team_mode ? ' 2v2' : ''}`;
+        const label = rule.id === 'random_wild'
+          ? `${rule.title} (${modeTxt})`
+          : `${rule.id === 'shared_custom' ? 'Shared' : 'Custom'}: ${rule.title} (${modeTxt})`;
+        if (!customOpt) {
+          customOpt = document.createElement('option');
+          customOpt.id = 'opt-active-custom';
+          customOpt.value = '__active_custom__';
+          sel.prepend(customOpt);
+        }
+        customOpt.textContent = label;
+        sel.value = '__active_custom__';
+      }
+    }
+
     function selectGameRule(rule, resetStandings = true) {
       if (mp.mode === 'guest') return;
       clearPendingSummary();
       currentRules = rule;
       matchConfig = defaultMatchConfig(currentRules);
+      syncPresetDropdown(currentRules);
       syncMatchSelect();
       if (resetStandings) {
         sessionTotals = [0, 0, 0, 0];
@@ -3049,24 +3080,18 @@
     const sharedFromUrl = decodeRuleFromHash(location.hash);
     if (sharedFromUrl) {
       currentRules = sharedFromUrl;
-      const opt = document.createElement('option');
-      opt.value = 'shared_custom';
-      opt.textContent = `Shared: ${sharedFromUrl.title}`;
-      presetSel.prepend(opt);
-      presetSel.value = 'shared_custom';
+      matchConfig = defaultMatchConfig(currentRules);
+      syncPresetDropdown(currentRules);
     } else {
       presetSel.value = 'hearts';
     }
 
     presetSel.addEventListener('change', () => {
-      if (presetSel.value === 'shared_custom' && sharedFromUrl) {
-        selectGameRule(structuredClone(sharedFromUrl));
-      } else {
-        const u = new URL(location.href);
-        u.hash = '';
-        history.replaceState(null, '', u.toString());
-        selectGameRule(getPresetById(presetSel.value));
-      }
+      if (presetSel.value === '__active_custom__') return;
+      const u = new URL(location.href);
+      u.hash = '';
+      history.replaceState(null, '', u.toString());
+      selectGameRule(getPresetById(presetSel.value));
     });
 
     $('btn-new-hand').addEventListener('click', triggerNewHand);
