@@ -54,27 +54,27 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 0.5rem 1rem;
+      gap: 0.4rem 0.85rem;
       max-width: 1480px;
       width: 100%;
       margin: 0 auto;
-      padding: 0.85rem clamp(0.75rem, 1.6vw, 1.1rem) 0;
+      padding: 0.45rem clamp(0.75rem, 1.6vw, 1.1rem) 0;
     }
     .rules-pills {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.35rem;
+      gap: 0.3rem;
       align-items: center;
     }
-    .rules-pills .pill { color: #d9ddd2; font-size: 0.76rem; }
+    .rules-pills .pill { color: #d9ddd2; font-size: 0.72rem; padding: 0.14rem 0.52rem; }
     .pill.title-pill {
       padding: 0;
-      margin-right: 0.5rem;
+      margin-right: 0.4rem;
       border: 0;
       background: none;
       color: var(--text);
       font-family: var(--font-display);
-      font-size: clamp(1.25rem, 2.4vw, 1.6rem);
+      font-size: clamp(1.15rem, 2vw, 1.42rem);
       font-weight: 520;
       letter-spacing: -0.015em;
       font-variation-settings: "opsz" 96;
@@ -83,9 +83,9 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 0.4rem;
+      gap: 0.35rem;
     }
-    .game-tools select { max-width: min(260px, 100%); }
+    .game-tools select { max-width: min(240px, 100%); }
     #perf-badge {
       color: var(--faint);
       font-size: 0.66rem;
@@ -99,9 +99,9 @@
     main {
       flex: 1;
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 300px;
-      gap: 1.1rem;
-      padding: 0.7rem clamp(0.5rem, 1.6vw, 1.1rem) 1.2rem;
+      grid-template-columns: minmax(0, 1fr) 308px;
+      gap: 0.9rem;
+      padding: 0.5rem clamp(0.5rem, 1.6vw, 1.1rem) 0.75rem;
       max-width: 1480px;
       width: 100%;
       margin: 0 auto;
@@ -112,11 +112,11 @@
 
     /* ---- Table ---- */
     .table-wrap {
-      padding: clamp(0.75rem, 1.6vw, 1.05rem);
+      padding: clamp(0.6rem, 1.3vw, 0.85rem);
       display: grid;
       grid-template-rows: auto 1fr auto auto;
-      gap: 0.55rem;
-      min-height: min(560px, calc(100dvh - 190px));
+      gap: 0.42rem;
+      min-height: min(530px, calc(100dvh - 128px));
       min-width: 0;
     }
 
@@ -261,9 +261,9 @@
 
     /* ---- Trick zone ---- */
     .trick-zone {
-      --card-w: 62px;
+      --card-w: 60px;
       position: relative;
-      min-height: 230px;
+      min-height: 205px;
       display: grid;
       grid-template-areas:
         ". top ."
@@ -398,12 +398,12 @@
     }
 
     .hand-row {
-      --cw: clamp(42px, 7.2cqi, 70px);
+      --cw: clamp(42px, 6.9cqi, 66px);
       display: flex;
       justify-content: center;
       align-items: flex-end;
-      padding: 1.2rem 0.4rem 0.2rem;
-      min-height: calc(var(--cw) * 1.4 + 26px);
+      padding: 0.85rem 0.4rem 0.15rem;
+      min-height: calc(var(--cw) * 1.4 + 20px);
       width: 100%;
       min-width: 0;
     }
@@ -435,51 +435,105 @@
     .card-val-tag.target { background: #f6ecd3; color: #7a5716; border: 1px solid #e3c98c; }
 
     /* ---- Sidebar ---- */
-    .sidebar { display: flex; flex-direction: column; gap: 0.8rem; min-width: 0; }
+    .sidebar { display: flex; flex-direction: column; gap: 0.65rem; min-width: 0; }
     .panel-card h2 {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 0.4rem;
+    }
+    .match-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.45rem;
+      margin: -0.15rem 0 0.45rem;
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+    .match-meta-row strong { color: var(--gold-hi); font-weight: 650; }
+    .match-select {
+      min-block-size: 26px;
+      padding: 0.1rem 0.4rem;
+      font-size: 0.72rem;
+      border-radius: 999px;
+      background: var(--field);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .leader-dot {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--gold-hi);
+      margin-right: 0.35rem;
+      vertical-align: middle;
     }
 
     table.score-tbl {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       font-variant-numeric: tabular-nums;
     }
     table.score-tbl th, table.score-tbl td {
-      padding: 0.4rem 0.35rem;
+      padding: 0.32rem 0.3rem;
       border-bottom: 1px solid var(--hairline);
       text-align: right;
     }
     table.score-tbl tr:last-child td { border-bottom: 0; }
     table.score-tbl th:first-child, table.score-tbl td:first-child { text-align: left; }
-    table.score-tbl th { color: var(--faint); font-weight: 600; font-size: 0.72rem; }
+    table.score-tbl th { color: var(--faint); font-weight: 600; font-size: 0.7rem; }
     .num-pos { color: var(--emerald); font-weight: 700; }
     .num-neg { color: var(--rose); font-weight: 700; }
 
     .rules-list { margin: 0; padding-left: 1.05rem; font-size: 0.8rem; color: #d6dacf; line-height: 1.5; }
     .rules-list li + li { margin-top: 0.22rem; }
     .rules-list li::marker { color: var(--gold); }
-    .goal-box {
-      padding: 0.5rem 0.65rem;
-      border-radius: var(--r-md);
-      background: linear-gradient(160deg, rgb(217 180 106 / 0.11), transparent 75%), var(--field);
+    .rule-headline-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+      padding: 0.38rem 0.58rem;
+      border-radius: var(--r-sm);
+      background: linear-gradient(160deg, rgb(217 180 106 / 0.12), transparent 80%), var(--field);
       border: 1px solid rgb(217 180 106 / 0.35);
-      margin-bottom: 0.55rem;
-      font-size: 0.79rem;
-      line-height: 1.45;
-      color: #e4e1d6;
-    }
-    .goal-box strong {
-      display: block;
-      font-size: 0.7rem;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
+      margin-bottom: 0.45rem;
+      font-size: 0.74rem;
+      font-weight: 650;
       color: var(--gold-hi);
-      margin-bottom: 0.16rem;
     }
+    .quick-rules {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 0.28rem 0.6rem;
+      margin: 0;
+      font-size: 0.76rem;
+      line-height: 1.4;
+      color: #d8dcd1;
+    }
+    .quick-rules dt {
+      color: var(--faint);
+      font-weight: 650;
+      white-space: nowrap;
+    }
+    .quick-rules dd { margin: 0; }
+    .match-win-banner {
+      padding: 0.75rem 0.9rem;
+      border-radius: var(--r-md);
+      background: linear-gradient(145deg, rgb(217 180 106 / 0.18), rgb(95 211 160 / 0.08)), var(--field);
+      border: 1px solid rgb(217 180 106 / 0.55);
+      color: var(--text);
+    }
+    .match-win-banner strong {
+      display: block;
+      font-size: 0.96rem;
+      color: var(--gold-hi);
+      margin-bottom: 0.18rem;
+    }
+    .match-win-banner span { font-size: 0.8rem; color: var(--muted); }
     .link-btn {
       border: 1px solid rgb(217 180 106 / 0.4);
       background: rgb(217 180 106 / 0.1);
@@ -1132,7 +1186,6 @@
     <div class="rules-pills" id="rules-pills"></div>
     <div class="game-tools" role="toolbar" aria-label="Game setup">
       <select id="preset-select" aria-label="Select established game"></select>
-      <button type="button" id="btn-rules" class="ctrl-btn">Rules &amp; Scoring</button>
       <button type="button" id="btn-builder" class="ctrl-btn">Custom Builder</button>
       <button type="button" id="btn-random" class="ctrl-btn wild">Random Wild</button>
       <button type="button" id="btn-share" class="ctrl-btn">Share Rule</button>
@@ -1177,7 +1230,17 @@
 
     <aside class="sidebar">
       <div class="panel-card">
-        <h2><span>Session Standings</span><span id="room-pill-mini" style="font-size:0.7rem;color:var(--emerald);"></span></h2>
+        <h2>
+          <span>Standings</span>
+          <span style="display:flex;align-items:center;gap:0.35rem;">
+            <span id="room-pill-mini" style="font-size:0.7rem;color:var(--emerald);"></span>
+            <select id="match-select" class="match-select" aria-label="Match end condition" title="When the match ends"></select>
+          </span>
+        </h2>
+        <div class="match-meta-row">
+          <span id="match-progress">Hand 1</span>
+          <strong id="match-win-dir">Lowest wins</strong>
+        </div>
         <table class="score-tbl" id="standings-tbl">
           <thead><tr><th>Seat</th><th>Hand</th><th>Total</th></tr></thead>
           <tbody></tbody>
@@ -1185,14 +1248,13 @@
       </div>
 
       <div class="panel-card">
-        <h2><span>Active Game Rules</span><button type="button" class="link-btn" id="btn-rules-link">Full Guide</button></h2>
-        <div class="goal-box" id="rule-goal-box"></div>
-        <p id="rule-tagline" style="margin: 0 0 0.45rem; font-size: 0.78rem; color: var(--muted);"></p>
-        <ul class="rules-list" id="rules-details"></ul>
+        <h2><span>Rules</span><button type="button" class="link-btn" id="btn-rules-link">Full Guide</button></h2>
+        <div class="rule-headline-bar" id="rule-headline"></div>
+        <dl class="quick-rules" id="quick-rules"></dl>
       </div>
 
-      <div class="panel-card">
-        <h2><span>Play Log</span><span id="perf-badge">R16 9.9M INT8 Wasm SIMD</span></h2>
+      <div class="panel-card" style="flex:1;min-height:110px;display:flex;flex-direction:column;">
+        <h2><span>Play Log</span><span id="perf-badge"></span></h2>
         <div class="log-box" id="play-log"></div>
       </div>
     </aside>
@@ -1464,7 +1526,8 @@
   <script type="module">
     import {
       PRESET_GAMES, getPresetById, generateRandomWildRule, describeRules, describeRulesDetailed,
-      explainPlayConstraint, describeClause,
+      explainPlayConstraint, describeClause, isPenaltyScoring, displayScoreValue, formatScore,
+      defaultMatchConfig, getMatchOptions, describeMatchEnd,
       encodeRuleToHash, decodeRuleFromHash, detectPowerMode, standardPower, reversedPower,
       sevenHighPower, SUIT_SYMBOLS, SUIT_IS_RED, RANKS, cardLabel, cardSuit, cardRank,
       CLAUSE_NONE, CLAUSE_SET_BONUS, CLAUSE_TRICK_PARITY, CLAUSE_LAST_TRICK,
@@ -1496,9 +1559,76 @@
     const pending = new Map();
 
     let currentRules = getPresetById('hearts');
+    let matchConfig = defaultMatchConfig(currentRules);
     let state = null;
     let handNumber = 0;
     let sessionTotals = [0, 0, 0, 0];
+
+    function syncMatchSelect() {
+      const sel = $('match-select');
+      if (!sel) return;
+      const opts = getMatchOptions(currentRules);
+      sel.innerHTML = '';
+      for (const o of opts) {
+        const el = document.createElement('option');
+        el.value = o.value;
+        el.textContent = o.label;
+        sel.appendChild(el);
+      }
+      const curVal = `${matchConfig.kind}:${matchConfig.target}`;
+      if (opts.some((o) => o.value === curVal)) {
+        sel.value = curVal;
+      } else {
+        matchConfig = defaultMatchConfig(currentRules);
+        sel.value = `${matchConfig.kind}:${matchConfig.target}`;
+      }
+      sel.disabled = mp.mode === 'guest';
+    }
+
+    function evaluateMatchResult() {
+      const np = currentRules.num_players;
+      const pen = isPenaltyScoring(currentRules);
+      const dispTotals = [];
+      for (let p = 0; p < np; p++) dispTotals.push(displayScoreValue(sessionTotals[p] || 0, currentRules));
+
+      let over = false;
+      let reason = '';
+      if (matchConfig.kind === 'hands' && handNumber >= matchConfig.target && state?.done) {
+        over = true;
+        reason = `${matchConfig.target}-hand match complete`;
+      } else if (matchConfig.kind === 'target' && state?.done) {
+        const peak = Math.max(...dispTotals);
+        if (peak >= matchConfig.target) {
+          over = true;
+          reason = pen
+            ? `Reached ${matchConfig.target}+ penalty pts (lowest score wins)`
+            : `Reached ${matchConfig.target}+ pts`;
+        }
+      }
+
+      // Compute leader(s) by internal raw score (higher raw is always better!)
+      const rawTotals = [];
+      for (let p = 0; p < np; p++) rawTotals.push(Number(sessionTotals[p] || 0));
+      const bestRaw = Math.max(...rawTotals);
+      const winners = [];
+      for (let p = 0; p < np; p++) {
+        if (Math.abs(rawTotals[p] - bestRaw) < 1e-6) winners.push(p);
+      }
+
+      let winnerLabel = '';
+      if (currentRules.team_mode && np === 4) {
+        const myTeam = viewerSeat() % 2;
+        const winTeams = new Set(winners.map((p) => p % 2));
+        if (winTeams.size > 1) winnerLabel = 'Tie Match!';
+        else winnerLabel = winTeams.has(myTeam) ? 'Your Team Wins!' : 'Opponents Win!';
+      } else if (winners.length > 1) {
+        winnerLabel = `Tie (${winners.map(seatDisplayName).join(' & ')})`;
+      } else if (winners.length === 1) {
+        const w = winners[0];
+        winnerLabel = w === viewerSeat() ? 'You Win!' : `${seatDisplayName(w)} Wins!`;
+      }
+      return { over, winners, winnerLabel, reason, bestDisp: formatScore(bestRaw, currentRules) };
+    }
     let seatNames = ['You', 'R16 West', 'R16 North', 'R16 East'];
     let seatMeta = [];
     let selectedPass = new Set();
@@ -1594,6 +1724,8 @@
       getRules: () => currentRules,
       onRulesSync: (rules) => {
         currentRules = rules;
+        matchConfig = defaultMatchConfig(currentRules);
+        syncMatchSelect();
         renderRulesStrip();
       },
       onSnapshot: (snap, meta) => {
@@ -1611,7 +1743,7 @@
         }
         if (!snap.done) clearPendingSummary();
         if (meta.ms != null) {
-          $('perf-badge').textContent = `Last R16 move: ${meta.ms} ms${snap.used_solver ? ' (Max^n 4-trick)' : ' (N=0 SIMD)'}`;
+          $('perf-badge').textContent = `${meta.ms} ms${snap.used_solver ? ' · Max^n' : ''}`;
         }
         if (meta.lastEvent) {
           const formatted = meta.lastEvent.replace(/card:(\d+)/g, (_, c) => cardLabel(Number(c)));
@@ -1698,7 +1830,7 @@
 
     function renderRulesStrip() {
       const info = describeRules(currentRules, state);
-      const detail = describeRulesDetailed(currentRules, state);
+      const detail = describeRulesDetailed(currentRules, state, matchConfig);
       const wrap = $('rules-pills');
       wrap.innerHTML = '';
       const tp = document.createElement('span');
@@ -1712,35 +1844,25 @@
         wrap.appendChild(el);
       }
 
-      const goalBox = $('rule-goal-box');
-      if (goalBox) {
-        goalBox.innerHTML = `<strong>Goal · ${detail.victorySummary.headline}</strong>${detail.victorySummary.goalText}`;
+      const hl = $('rule-headline');
+      if (hl) {
+        hl.innerHTML = `<span>${detail.victorySummary.headline}</span>`;
       }
-      $('rule-tagline').textContent = currentRules.tagline || '';
-      const ul = $('rules-details');
-      ul.innerHTML = '';
-      const sidebarItems = [...detail.scoringRules];
-      if (currentRules.screw_dealer) {
-        sidebarItems.push(`Screw the Dealer: total bids cannot equal ${currentRules.hand_size}.`);
-      }
-      if (currentRules.must_trump_if_void && (state ? state.trump_suit : currentRules.trump_suit) >= 0) {
-        sidebarItems.push(currentRules.must_overtrump ? 'Void in led suit: must trump & overtrump.' : 'Void in led suit: must play trump.');
-      }
-      if (currentRules.broken_suit >= 0) {
-        sidebarItems.push(`${SUIT_SYMBOLS[currentRules.broken_suit]} cannot be led until broken.`);
-      }
-      if (currentRules.first_trick_no_penalty) {
-        sidebarItems.push('Trick 1 is safe (no penalty cards).');
-      }
-      for (const note of sidebarItems) {
-        const li = document.createElement('li');
-        li.textContent = note;
-        ul.appendChild(li);
+      const dl = $('quick-rules');
+      if (dl) {
+        dl.innerHTML = '';
+        for (const row of detail.quickRows) {
+          const dt = document.createElement('dt');
+          dt.textContent = row.label;
+          const dd = document.createElement('dd');
+          dd.textContent = row.text;
+          dl.append(dt, dd);
+        }
       }
     }
 
     function openRulesDialog() {
-      const detail = describeRulesDetailed(currentRules, state);
+      const detail = describeRulesDetailed(currentRules, state, matchConfig);
       $('rules-dlg-title').textContent = `${currentRules.title} — Rules & Scoring`;
 
       let liveStrip = '';
@@ -1769,9 +1891,9 @@
         ${liveStrip}
         <div class="rg-grid">
           <section class="rg-card goal">
-            <h2>Victory &amp; Objective · ${detail.victorySummary.headline}</h2>
+            <h2>Victory &amp; Match End · ${detail.victorySummary.headline}</h2>
             <p>${detail.victorySummary.goalText}</p>
-            <p class="rg-sub">${detail.victorySummary.modeLabel}</p>
+            <p class="rg-sub"><strong>Match end:</strong> ${detail.victorySummary.endCondition} · ${detail.victorySummary.modeLabel}</p>
           </section>
           <section class="rg-card">
             <h2>Scoring &amp; Clauses</h2>
@@ -1819,7 +1941,9 @@
       }
       let badge = '';
       if (val !== 0) {
-        badge = `<span class="card-val-tag ${val > 0 ? 'pos' : 'neg'}">${val > 0 ? '+' : ''}${val}</span>`;
+        const pen = isPenaltyScoring(currentRules);
+        const txt = pen ? String(Math.abs(val)) : `${val > 0 ? '+' : ''}${val}`;
+        badge = `<span class="card-val-tag ${val > 0 ? 'pos' : 'neg'}">${txt}</span>`;
       } else if (isSetTarget) {
         badge = `<span class="card-val-tag target">★</span>`;
       }
@@ -1837,18 +1961,36 @@
       const tbody = $('standings-tbl').querySelector('tbody');
       tbody.innerHTML = '';
       const np = currentRules.num_players;
+      const pen = isPenaltyScoring(currentRules);
+      const hNum = Math.max(1, handNumber);
+      const progEl = $('match-progress');
+      const dirEl = $('match-win-dir');
+      if (progEl) {
+        if (matchConfig.kind === 'hands') progEl.textContent = `Hand ${hNum} of ${matchConfig.target}`;
+        else if (matchConfig.kind === 'target') progEl.textContent = `Hand ${hNum} · Ends at ${matchConfig.target} pts`;
+        else progEl.textContent = `Hand ${hNum} · Endless`;
+      }
+      if (dirEl) dirEl.textContent = pen ? 'Lowest wins' : 'Highest wins';
+
+      const hasScores = sessionTotals.slice(0, np).some((v) => Math.abs(v) > 1e-6);
+      const matchRes = hasScores ? evaluateMatchResult() : null;
+      const leaderSet = new Set(matchRes ? matchRes.winners : []);
+
       for (let p = 0; p < np; p++) {
         const handVal = state?.breakdown ? state.breakdown.total_raw[p] : null;
         const tot = sessionTotals[p] || 0;
         const tr = document.createElement('tr');
         const myTeam = viewerSeat() % 2;
         const teamTxt = currentRules.team_mode ? (p % 2 === myTeam ? ' (Us)' : ' (Them)') : '';
-        const hStr = handVal === null ? '—' : (handVal > 0 ? `+${handVal.toFixed(1)}` : handVal.toFixed(1));
-        const tStr = tot > 0 ? `+${tot.toFixed(1)}` : tot.toFixed(1);
+        const hStr = handVal === null ? '—' : formatScore(handVal, currentRules, { showPlus: !pen });
+        const tStr = formatScore(tot, currentRules, { showPlus: !pen });
+        const hCls = handVal === null ? '' : (handVal > 0 ? 'num-pos' : (handVal < 0 ? 'num-neg' : ''));
+        const tCls = pen ? (tot < 0 ? 'num-neg' : '') : (tot > 0 ? 'num-pos' : (tot < 0 ? 'num-neg' : ''));
+        const dot = leaderSet.has(p) ? '<span class="leader-dot" title="Current leader"></span>' : '';
         tr.innerHTML = `
-          <td>${seatDisplayName(p)}${teamTxt}</td>
-          <td class="${handVal > 0 ? 'num-pos' : (handVal < 0 ? 'num-neg' : '')}">${hStr}</td>
-          <td class="${tot > 0 ? 'num-pos' : (tot < 0 ? 'num-neg' : '')}">${tStr}</td>
+          <td>${dot}${seatDisplayName(p)}${teamTxt}</td>
+          <td class="${hCls}">${hStr}</td>
+          <td class="${tCls}">${tStr}</td>
         `;
         tbody.appendChild(tr);
       }
@@ -1940,7 +2082,7 @@
           } else if (state.phase === 2 && p === bidStartSeat) {
             roleBadge = `<span class="role-tag lead" title="Bids first & leads Trick 1 this hand">1st Bid</span>`;
           }
-        } else if (state.trick_index === 0 && state.current_trick.length === 0 && p === state.current_player && !state.done) {
+        } else if (state.phase === 0 && state.trick_index === 0 && state.current_trick.length === 0 && p === state.current_player && !state.done) {
           roleBadge = `<span class="role-tag lead" title="Leads Trick 1">Leads</span>`;
         }
         const hasNil = (currentRules.clauses || []).some(
@@ -1951,7 +2093,7 @@
           ? `<span class="bid-badge">Bid ${bidVal}</span>`
           : '';
         const ptsStr = state.card_scores[p] !== 0
-          ? `<span>Pts <strong>${state.card_scores[p] > 0 ? '+' : ''}${state.card_scores[p]}</strong></span>`
+          ? `<span>Pts <strong>${formatScore(state.card_scores[p], currentRules, { showPlus: true })}</strong></span>`
           : '';
 
         let statusChip = '';
@@ -2131,21 +2273,26 @@
           });
           banner.append(msg, btnNow, btnStay);
         } else {
+          const mRes = evaluateMatchResult();
           const msg = document.createElement('span');
-          msg.textContent = state.moon_shooter >= 0
-            ? `Moon shot by ${seatDisplayName(state.moon_shooter)}!`
-            : `Hand #${handNumber} complete — final trick shown above.`;
+          if (mRes.over) {
+            msg.textContent = `Match complete — ${mRes.winnerLabel}`;
+          } else {
+            msg.textContent = state.moon_shooter >= 0
+              ? `Moon shot by ${seatDisplayName(state.moon_shooter)}!`
+              : `Hand #${handNumber} complete — final trick shown above.`;
+          }
           const btnBd = document.createElement('button');
           btnBd.type = 'button';
           btnBd.className = 'ctrl-btn accent';
-          btnBd.textContent = 'Score Breakdown';
+          btnBd.textContent = mRes.over ? 'Final Standings' : 'Score Breakdown';
           btnBd.addEventListener('click', openSummaryDialog);
           banner.append(msg, btnBd);
           if (mp.mode !== 'guest') {
             const btnNext = document.createElement('button');
             btnNext.type = 'button';
             btnNext.className = 'ctrl-btn primary';
-            btnNext.textContent = 'Deal Next Hand';
+            btnNext.textContent = mRes.over ? 'Play New Match' : 'Deal Next Hand';
             btnNext.addEventListener('click', triggerNewHand);
             banner.append(btnNext);
           } else {
@@ -2198,6 +2345,14 @@
     const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
     function triggerNewHand() {
+      if (state?.done && evaluateMatchResult().over) {
+        sessionTotals = [0, 0, 0, 0];
+        handNumber = 0;
+        if (mp.mode === 'host') {
+          mp.onRulesChanged(true);
+          return;
+        }
+      }
       if (mp.mode === 'host') mp.startNewHand();
       else if (mp.mode === 'solo') startSoloHand();
     }
@@ -2305,7 +2460,7 @@
           state = res.state;
           const who = seatDisplayName(state.acted_seat);
           const solv = state.used_solver ? ' <span class="solver-tag">Max^n</span>' : '';
-          $('perf-badge').textContent = `Last R16 move: ${res.ms} ms${state.used_solver ? ' (Max^n 4-trick)' : ' (N=0 SIMD)'}`;
+          $('perf-badge').textContent = `${res.ms} ms${state.used_solver ? ' · Max^n' : ''}`;
 
           if (state.acted_phase === 2) {
             addLog(`<strong>${who}</strong> bid <strong>${state.action}</strong> (${res.ms} ms).`);
@@ -2338,45 +2493,64 @@
       clearPendingSummary();
       const bd = state.breakdown;
       const np = state.num_players;
+      const pen = isPenaltyScoring(currentRules);
+      const mRes = evaluateMatchResult();
       const body = $('summary-body');
       const activeClauses = currentRules.clauses
         .map((cl, idx) => ({ cl, idx, desc: describeClause(cl) }))
         .filter((x) => x.desc);
 
-      let rowsHtml = `<tr><th>Seat</th>${state.has_contract ? '<th>Bid / Won</th>' : ''}<th>Base</th>`;
+      $('summary-title').textContent = mRes.over
+        ? `Match Complete — ${mRes.winnerLabel}`
+        : `Hand #${handNumber} Complete — Score Breakdown`;
+
+      const showMult = activeClauses.some((a) => a.cl.is_mult);
+      let rowsHtml = `<tr><th>Seat</th>${state.has_contract ? '<th>Bid / Won</th>' : ''}<th>${pen ? 'Hand Pts' : 'Base'}</th>`;
       for (const ac of activeClauses) rowsHtml += `<th>Clause ${ac.idx + 1}</th>`;
-      rowsHtml += `<th>Mult</th><th>Hand Raw</th><th>Session</th></tr>`;
+      if (showMult) rowsHtml += `<th>Mult</th>`;
+      if (!pen || activeClauses.length) rowsHtml += `<th>Hand</th>`;
+      rowsHtml += `<th>Total</th></tr>`;
 
       let trs = '';
       for (let p = 0; p < np; p++) {
-        const fmt = (v) => (v > 0 ? `+${v.toFixed(1)}` : v.toFixed(1));
+        const fmt = (v) => formatScore(v, currentRules, { showPlus: !pen });
         const bidCell = state.has_contract
           ? `<td>${state.bids[p] >= 0 ? state.bids[p] : '—'} / ${state.tricks_won[p]}</td>`
           : '';
-        trs += `<tr><td><strong>${seatDisplayName(p)}</strong></td>${bidCell}<td>${fmt(bd.base[p])}</td>`;
+        const hVal = bd.total_raw[p];
+        const hCls = hVal > 0 ? 'num-pos' : (hVal < 0 ? 'num-neg' : '');
+        const tVal = sessionTotals[p] || 0;
+        const tCls = pen ? (tVal < 0 ? 'num-neg' : '') : (tVal > 0 ? 'num-pos' : (tVal < 0 ? 'num-neg' : ''));
+        const crown = mRes.over && mRes.winners.includes(p) ? '<span class="leader-dot"></span>' : '';
+        trs += `<tr><td>${crown}<strong>${seatDisplayName(p)}</strong></td>${bidCell}<td class="${!activeClauses.length ? hCls : ''}">${fmt(bd.base[p])}</td>`;
         for (const ac of activeClauses) {
           const v = bd.clauses[ac.idx][p];
           trs += `<td class="${v > 0 ? 'num-pos' : (v < 0 ? 'num-neg' : '')}">${fmt(v)}</td>`;
         }
-        trs += `<td>${bd.mult[p].toFixed(1)}×</td>`;
-        trs += `<td class="${bd.total_raw[p] > 0 ? 'num-pos' : (bd.total_raw[p] < 0 ? 'num-neg' : '')}">${fmt(bd.total_raw[p])}</td>`;
-        trs += `<td>${fmt(sessionTotals[p] || 0)}</td></tr>`;
+        if (showMult) trs += `<td>${bd.mult[p].toFixed(1)}×</td>`;
+        if (!pen || activeClauses.length) trs += `<td class="${hCls}">${fmt(hVal)}</td>`;
+        trs += `<td class="${tCls}"><strong>${fmt(tVal)}</strong></td></tr>`;
       }
 
       const legend = activeClauses.length
         ? `<ul class="rules-list">${activeClauses.map((a) => `<li><strong>Clause ${a.idx + 1}:</strong> ${a.desc}</li>`).join('')}</ul>`
         : '';
       const moonLine = state.moon_shooter >= 0
-        ? `<p style="margin:0; color:var(--gold); font-weight:700;">Shoot the Moon triggered by ${seatDisplayName(state.moon_shooter)}!</p>`
+        ? `<p style="margin:0; color:var(--gold); font-weight:700;">Shoot the Moon by ${seatDisplayName(state.moon_shooter)}!</p>`
         : '';
+      const winBanner = mRes.over
+        ? `<div class="match-win-banner"><strong>${mRes.winnerLabel}</strong><span>${mRes.reason} · Winning total: ${mRes.bestDisp} pts.</span></div>`
+        : `<p style="margin:0; font-size:0.78rem; color:var(--muted);">${describeMatchEnd(matchConfig, currentRules)} · Click <strong>Inspect Table</strong> to view the final trick on the felt.</p>`;
 
       body.innerHTML = `
+        ${winBanner}
         ${moonLine}
-        <p style="margin:0; font-size:0.78rem; color:var(--muted);">Higher score wins · Click <strong>Inspect Table</strong> to view the final trick on the felt.</p>
         <table class="score-tbl"><thead>${rowsHtml}</thead><tbody>${trs}</tbody></table>
         ${legend}
       `;
-      $('btn-summary-next').style.display = mp.mode === 'guest' ? 'none' : '';
+      const nextBtn = $('btn-summary-next');
+      nextBtn.style.display = mp.mode === 'guest' ? 'none' : '';
+      nextBtn.textContent = mRes.over ? 'Play New Match' : 'Deal Next Hand';
       const dlg = $('summary-dialog');
       if (!dlg.open) dlg.showModal();
     }
@@ -2839,11 +3013,14 @@
       if (mp.mode === 'guest') return;
       clearPendingSummary();
       currentRules = rule;
+      matchConfig = defaultMatchConfig(currentRules);
+      syncMatchSelect();
       if (resetStandings) {
         sessionTotals = [0, 0, 0, 0];
         handNumber = 0;
       }
       renderRulesStrip();
+      renderStandings();
       if (mp.mode === 'host') mp.onRulesChanged(resetStandings);
       else if (workerReady) startSoloHand();
     }
@@ -3024,10 +3201,17 @@
 
     const rulesDlg = $('rules-dialog');
     rulesDlg.addEventListener('close', () => { rulesDlg.returnValue = ''; });
-    $('btn-rules').addEventListener('click', () => { openRulesDialog(); sfx('open'); });
     $('btn-rules-link').addEventListener('click', () => { openRulesDialog(); sfx('open'); });
     $('btn-rules-close').addEventListener('click', () => rulesDlg.close());
     $('btn-rules-ok').addEventListener('click', () => rulesDlg.close());
+
+    $('match-select').addEventListener('change', (e) => {
+      const [kind, targetStr] = String(e.target.value || 'hands:5').split(':');
+      matchConfig = { kind, target: Number(targetStr || 0) };
+      renderRulesStrip();
+      renderStandings();
+      showToast(`Match rule: ${describeMatchEnd(matchConfig, currentRules)}`);
+    });
 
     const summaryDlg = $('summary-dialog');
     summaryDlg.addEventListener('close', () => { summaryDlg.returnValue = ''; });
@@ -3039,7 +3223,9 @@
     });
 
     /* ---- Initial Boot: Guest Invite Link vs Solo/Host ---- */
+    syncMatchSelect();
     renderRulesStrip();
+    renderStandings();
     syncHeaderControls();
     if (inviteRoomCode) {
       // Guest joining a room does NOT need to download the 10 MB R16 weights!

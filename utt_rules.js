@@ -428,7 +428,75 @@ export function describeClause(cl) {
   return null;
 }
 
+export function isPenaltyScoring(r) {
+  if (!r) return false;
+  const activeClauses = (r.clauses || []).filter((c) => c && c.type !== CLAUSE_NONE);
+  for (const cl of activeClauses) {
+    if (cl.type === CLAUSE_CONTRACT_EXACT || cl.type === CLAUSE_CONTRACT_MIN) return false;
+    if (cl.is_mult || Number(cl.value || 0) > 0) return false;
+  }
+  if (Number(r.trick_val || 0) > 0) return false;
+  const cv = r.card_val || [];
+  if (cv.some((v) => v > 0)) return false;
+  const hasNeg = cv.some((v) => v < 0) || Number(r.trick_val || 0) < 0;
+  return hasNeg;
+}
+
+export function displayScoreValue(rawVal, r) {
+  const n = Number(rawVal || 0);
+  const v = isPenaltyScoring(r) ? -n : n;
+  return Object.is(v, -0) || Math.abs(v) < 1e-9 ? 0 : v;
+}
+
+export function formatScore(rawVal, r, { showPlus = false } = {}) {
+  const v = displayScoreValue(rawVal, r);
+  const abs = Math.abs(v);
+  const numStr = Math.abs(abs - Math.round(abs)) < 1e-6 ? String(Math.round(abs)) : abs.toFixed(1);
+  if (v < 0) return `−${numStr}`;
+  if (v > 0 && showPlus && !isPenaltyScoring(r)) return `+${numStr}`;
+  return numStr;
+}
+
+export function defaultMatchConfig(r) {
+  if (!r) return { kind: 'hands', target: 5 };
+  if (r.id === 'hearts') return { kind: 'target', target: 100 };
+  if (r.id === 'spades_nil') return { kind: 'target', target: 300 };
+  return { kind: 'hands', target: 5 };
+}
+
+export function getMatchOptions(r) {
+  const opts = [];
+  if (isPenaltyScoring(r) && r.id === 'hearts') {
+    opts.push({ value: 'target:100', kind: 'target', target: 100, label: 'To 100 pts' });
+    opts.push({ value: 'target:50', kind: 'target', target: 50, label: 'To 50 pts' });
+  } else if (r.id === 'spades_nil') {
+    opts.push({ value: 'target:300', kind: 'target', target: 300, label: 'To 300 pts' });
+    opts.push({ value: 'target:150', kind: 'target', target: 150, label: 'To 150 pts' });
+  }
+  opts.push(
+    { value: 'hands:3', kind: 'hands', target: 3, label: '3 Hands' },
+    { value: 'hands:5', kind: 'hands', target: 5, label: '5 Hands' },
+    { value: 'hands:10', kind: 'hands', target: 10, label: '10 Hands' },
+    { value: 'endless:0', kind: 'endless', target: 0, label: 'Endless' },
+  );
+  return opts;
+}
+
+export function describeMatchEnd(matchCfg, r) {
+  const pen = isPenaltyScoring(r);
+  const dir = pen ? 'lowest score wins' : 'highest score wins';
+  if (!matchCfg || matchCfg.kind === 'endless') return `Endless session (${dir})`;
+  if (matchCfg.kind === 'target') {
+    if (pen) return `Ends when anyone hits ${matchCfg.target} pts (${dir})`;
+    return r.team_mode
+      ? `First team to ${matchCfg.target} pts wins`
+      : `First player to ${matchCfg.target} pts wins`;
+  }
+  return `${matchCfg.target}-hand match (${dir})`;
+}
+
 export function describeRules(r, liveState = null) {
+  const pen = isPenaltyScoring(r);
   const pills = [];
   pills.push(`${r.num_players}P ${r.team_mode ? '2v2 Teams' : 'Solo'}`);
   pills.push(`${r.hand_size} Tricks`);
@@ -452,21 +520,21 @@ export function describeRules(r, liveState = null) {
   if (r.pass_count > 0 && r.pass_direction > 0) {
     pills.push(`${PASS_DIR_NAMES[r.pass_direction]} (${r.pass_count})`);
   }
-  if (r.must_trump_if_void) pills.push(r.must_overtrump ? 'Must Overtrump' : 'Must Trump');
-  if (r.broken_suit >= 0) pills.push(`Break ${SUIT_SYMBOLS[r.broken_suit]}`);
-  if (r.moon_mode && !r.team_mode) pills.push('Shoot the Moon');
-  if (r.trick_val !== 0) pills.push(`Trick: ${r.trick_val > 0 ? '+' : ''}${r.trick_val}`);
 
-  // Summarize non-zero card values compactly
+  // Summarize non-zero card values compactly (natural sign for pure-penalty games!)
   const cardNotes = [];
   for (let su = 0; su < 4; su++) {
     const vals = r.card_val.slice(su * 13, (su + 1) * 13);
     const first = vals[0];
     if (first !== 0 && vals.every((v) => v === first)) {
-      cardNotes.push(`All ${SUIT_SYMBOLS[su]}: ${first > 0 ? '+' : ''}${first}`);
+      const disp = pen ? `${Math.abs(first)} pt` : `${first > 0 ? '+' : ''}${first}`;
+      cardNotes.push(`All ${SUIT_SYMBOLS[su]}: ${disp}`);
     } else {
       for (let rk = 0; rk < 13; rk++) {
-        if (vals[rk] !== 0) cardNotes.push(`${RANKS[rk]}${SUIT_SYMBOLS[su]}: ${vals[rk] > 0 ? '+' : ''}${vals[rk]}`);
+        if (vals[rk] !== 0) {
+          const disp = pen ? `${Math.abs(vals[rk])} pts` : `${vals[rk] > 0 ? '+' : ''}${vals[rk]}`;
+          cardNotes.push(`${RANKS[rk]}${SUIT_SYMBOLS[su]}: ${disp}`);
+        }
       }
     }
   }
@@ -480,41 +548,48 @@ function fmtSigned(v) {
   return n > 0 ? `+${s}` : (n < 0 ? `−${s}` : '0');
 }
 
-export function describeRulesDetailed(r, liveState = null) {
+export function describeRulesDetailed(r, liveState = null, matchCfg = null) {
   const np = r.num_players;
   const hs = r.hand_size;
+  const pen = isPenaltyScoring(r);
   const activeClauses = (r.clauses || []).filter((c) => c && c.type !== CLAUSE_NONE);
   const exactCl = activeClauses.find((c) => c.type === CLAUSE_CONTRACT_EXACT);
   const minCl = activeClauses.find((c) => c.type === CLAUSE_CONTRACT_MIN);
   const hasContract = Boolean(exactCl || minCl);
+  const negMass = (r.card_val || []).reduce((acc, v) => acc + (v < 0 ? Math.abs(v) : 0), 0);
+  const liveTrump = liveState ? liveState.trump_suit : r.trump_suit;
+  const liveInd = liveState ? liveState.trump_indicator : r.trump_indicator_card;
+  const pm = detectPowerMode(r.card_power);
 
-  const hasNegCards = (r.card_val || []).some((v) => v < 0);
-  const hasPosCards = (r.card_val || []).some((v) => v > 0);
-
-  // 1. Victory & Goal summary (explicitly states "Higher score wins" so negative games are never ambiguous!)
+  // 1. Victory & Goal summary (natural direction: Lowest Wins for pure-penalty games!)
   let goalText = '';
-  if (exactCl) {
+  if (pen) {
+    if (negMass > 0 && r.moon_mode && !r.team_mode) {
+      goalText = `Avoid penalty cards — or capture all ${negMass} penalty pts to Shoot the Moon.`;
+    } else if (negMass > 0) {
+      goalText = `Avoid taking penalty cards${r.trick_val < 0 ? ' and tricks' : ''}.`;
+    } else {
+      goalText = `Avoid winning tricks (${Math.abs(r.trick_val)} penalty pt${Math.abs(r.trick_val) === 1 ? '' : 's'} per trick).`;
+    }
+  } else if (exactCl) {
     goalText = r.team_mode
-      ? `Predict your team's combined trick count and hit it exactly. Highest cumulative score wins.`
-      : `Predict how many tricks you will win and hit your bid exactly. Highest cumulative score wins.`;
+      ? `Predict your team's combined trick count and hit it exactly.`
+      : `Predict how many tricks you will win and hit your bid exactly.`;
   } else if (minCl) {
     goalText = r.team_mode
-      ? `Bid and make at least your team's combined contract (or bid NIL = 0 tricks individually). Highest cumulative score wins.`
-      : `Bid and win at least your contract tricks (or bid NIL = 0 tricks). Highest cumulative score wins.`;
-  } else if (hasNegCards && !hasPosCards && r.trick_val <= 0) {
-    goalText = r.moon_mode && !r.team_mode
-      ? `Avoid taking penalty cards — OR capture every single penalty card to Shoot the Moon. Higher (less negative) score wins.`
-      : `Avoid taking penalty cards${r.trick_val < 0 ? ' and tricks' : ''}. Higher (less negative) score wins.`;
-  } else if (r.trick_val < 0 && !hasPosCards) {
-    goalText = `Dodge winning tricks (${fmtSigned(r.trick_val)} pt each). Higher (less negative) score wins.`;
+      ? `Make at least your team's combined bid (or bid NIL = 0 tricks individually).`
+      : `Win at least your bid (or bid NIL = 0 tricks).`;
   } else if (r.team_mode) {
-    goalText = `Work with your across-the-table partner to maximize your shared team score. Higher score wins.`;
+    goalText = `Work with your across-the-table partner to score the most points.`;
   } else {
-    goalText = `Maximize your points across ${hs} tricks. Higher cumulative score wins.`;
+    goalText = `Score the most points across ${hs} tricks.`;
   }
 
+  const endCondition = describeMatchEnd(matchCfg || defaultMatchConfig(r), r);
   const victorySummary = {
-    headline: 'Higher Score Wins',
+    headline: pen ? 'Lowest Score Wins' : 'Highest Score Wins',
+    isPenalty: pen,
+    endCondition,
     modeLabel: `${np} Players · ${r.team_mode ? '2v2 Teams (Partners sit across)' : 'Every player for themselves'} · ${hs} Tricks per hand`,
     goalText,
   };
@@ -539,7 +614,6 @@ export function describeRulesDetailed(r, liveState = null) {
 
   // 3. Card Ranks, Trump & Legal Play Restrictions
   const playRules = [];
-  const pm = detectPowerMode(r.card_power);
   if (pm === 'standard') {
     playRules.push('Card ranking: Standard Ace-high (A > K > Q > J > 10 > … > 2).');
   } else if (pm === 'seven_high') {
@@ -550,8 +624,6 @@ export function describeRulesDetailed(r, liveState = null) {
     playRules.push('Card ranking: Custom rank power ordering.');
   }
 
-  const liveTrump = liveState ? liveState.trump_suit : r.trump_suit;
-  const liveInd = liveState ? liveState.trump_indicator : r.trump_indicator_card;
   if (liveInd >= 0) {
     playRules.push(`Trump suit: ${SUIT_SYMBOLS[liveTrump]} ${SUIT_NAMES[liveTrump]} (revealed by face-up indicator card ${cardLabel(liveInd)} from the undealt stub). Any trump beats non-trump cards.`);
   } else if (r.trump_indicator_card === -2) {
@@ -570,25 +642,35 @@ export function describeRulesDetailed(r, liveState = null) {
   }
   if (r.broken_suit >= 0) {
     const sn = `${SUIT_SYMBOLS[r.broken_suit]} ${SUIT_NAMES[r.broken_suit]}`;
-    playRules.push(`Locked suit: ${sn} cannot be led until a ${SUIT_SYMBOLS[r.broken_suit]} card has been discarded/played on an earlier trick (unless you only hold ${SUIT_SYMBOLS[r.broken_suit]}).`);
+    playRules.push(`Locked suit: ${sn} cannot be led until a ${SUIT_SYMBOLS[r.broken_suit]} card has been played on an earlier trick (unless you only hold ${SUIT_SYMBOLS[r.broken_suit]}).`);
   }
   if (r.first_trick_no_penalty) {
-    playRules.push('Safe Trick 1: Penalty (negative-point) cards cannot be played on the very first trick unless you have no other legal cards.');
+    playRules.push('Safe Trick 1: Penalty cards cannot be played on the very first trick unless you have no other legal cards.');
   }
 
   // 4. Exact Scoring & Clauses (with concrete examples!)
   const scoringRules = [];
   if (r.trick_val !== 0) {
-    scoringRules.push(`Per trick won: ${fmtSigned(r.trick_val)} pt${Math.abs(r.trick_val) === 1 ? '' : 's'} per trick.`);
+    const tvTxt = pen
+      ? `${Math.abs(r.trick_val)} penalty pt${Math.abs(r.trick_val) === 1 ? '' : 's'} per trick won`
+      : `${fmtSigned(r.trick_val)} pt${Math.abs(r.trick_val) === 1 ? '' : 's'} per trick won`;
+    scoringRules.push(`Tricks: ${tvTxt}.`);
   }
 
   const info = describeRules(r, liveState);
   if (info.cardNotes.length) {
-    scoringRules.push(`Card points: ${info.cardNotes.join(' · ')}.`);
+    scoringRules.push(`${pen ? 'Penalty cards' : 'Card points'}: ${info.cardNotes.join(' · ')}.`);
   }
 
   if (r.moon_mode && !r.team_mode) {
-    scoringRules.push('Shoot the Moon: Capture EVERY penalty card in the hand to score 0 penalties yourself while every opponent suffers the full penalty.');
+    if (pen && negMass > 0) {
+      scoringRules.push(`Shoot the Moon: Take all ${negMass} penalty pts → you score 0 and every opponent takes +${negMass}.`);
+    } else if (pen && r.trick_val < 0) {
+      const mTot = hs * Math.abs(r.trick_val);
+      scoringRules.push(`Shoot the Moon: Win all ${hs} tricks → you score 0 and every opponent takes +${mTot}.`);
+    } else {
+      scoringRules.push(`Shoot the Moon: Capture every penalty card in the hand to score 0 penalties yourself while every opponent suffers −${negMass || hs}.`);
+    }
   }
 
   for (const cl of activeClauses) {
@@ -624,10 +706,58 @@ export function describeRulesDetailed(r, liveState = null) {
   }
 
   if (!scoringRules.length) {
-    scoringRules.push('Standard trick-taking play (no active point cards or bonus clauses).');
+    scoringRules.push('Standard trick-taking play.');
   }
 
-  return { victorySummary, turnFlow, playRules, scoringRules };
+  // 5. Tight zero-repetition cheat-sheet rows for the sidebar
+  const quickRows = [];
+  if (info.cardNotes.length) {
+    quickRows.push({ label: pen ? 'Penalties' : 'Cards', text: info.cardNotes.join(' · ') });
+  }
+  if (r.trick_val !== 0) {
+    quickRows.push({
+      label: 'Tricks',
+      text: pen ? `${Math.abs(r.trick_val)} pt each (avoid)` : `${fmtSigned(r.trick_val)} pt each`,
+    });
+  }
+  if (exactCl) {
+    quickRows.push({
+      label: 'Contract',
+      text: `Exact bid → +${exactCl.value} + ${exactCl.per_trick}/bid · Miss → −${exactCl.penalty_per_off}/off`,
+    });
+  } else if (minCl) {
+    const nilShort = minCl.bag_or_nil > 0 ? ` · NIL ±${minCl.bag_or_nil}` : '';
+    const bagShort = minCl.bag_penalty > 0 ? ` · Bag −${minCl.bag_penalty}` : '';
+    quickRows.push({
+      label: 'Contract',
+      text: `Make ≥bid → +${minCl.per_trick}/bid · Set −${minCl.penalty_per_off}/bid${bagShort}${nilShort}`,
+    });
+  }
+  for (const cl of activeClauses) {
+    if (cl.type === CLAUSE_SET_BONUS || cl.type === CLAUSE_TRICK_PARITY || cl.type === CLAUSE_LAST_TRICK) {
+      quickRows.push({ label: 'Bonus', text: describeClause(cl) });
+    }
+  }
+  if (r.moon_mode && !r.team_mode) {
+    const mass = negMass || (r.trick_val < 0 ? hs * Math.abs(r.trick_val) : 26);
+    quickRows.push({
+      label: 'Moon',
+      text: pen ? `Take all ${mass} → you 0, others +${mass}` : `Take all penalties → you 0, others −${mass}`,
+    });
+  }
+  const restBits = [];
+  if (r.forced_opening_card >= 0) restBits.push(`${cardLabel(r.forced_opening_card)} leads Trick 1`);
+  if (r.screw_dealer) restBits.push(`Dealer can't make bids sum to ${hs}`);
+  if (r.broken_suit >= 0) restBits.push(`Break ${SUIT_SYMBOLS[r.broken_suit]} first`);
+  if (r.first_trick_no_penalty) restBits.push('Trick 1 safe');
+  if (r.must_trump_if_void && liveTrump >= 0) restBits.push(r.must_overtrump ? 'Must overtrump' : 'Must trump');
+  if (pm === 'seven_high') restBits.push('7 is highest card');
+  else if (pm === 'reversed') restBits.push('2 is highest card');
+  if (restBits.length) {
+    quickRows.push({ label: 'Play', text: restBits.join(' · ') });
+  }
+
+  return { victorySummary, turnFlow, playRules, scoringRules, quickRows };
 }
 
 /**
