@@ -210,6 +210,23 @@
     }
     .team-tag.t0 { background: rgb(103 199 224 / 0.14); color: #b4e6f3; border: 1px solid rgb(103 199 224 / 0.45); }
     .team-tag.t1 { background: rgb(239 138 154 / 0.14); color: #f8c3cb; border: 1px solid rgb(239 138 154 / 0.45); }
+    .role-tag {
+      font-size: 0.6rem;
+      padding: 0.06rem 0.4rem;
+      border-radius: 999px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: rgb(217 180 106 / 0.14);
+      color: var(--gold-hi);
+      border: 1px solid rgb(217 180 106 / 0.45);
+      white-space: nowrap;
+    }
+    .role-tag.lead {
+      background: rgb(95 211 160 / 0.14);
+      color: #a9ecce;
+      border-color: rgb(95 211 160 / 0.42);
+    }
 
     .seat-meta {
       margin-top: 0.3rem;
@@ -296,6 +313,17 @@
       white-space: nowrap;
     }
     .trump-big.red { color: #f4a3ab; }
+    .trick-winner-pill {
+      margin-top: 0.22rem;
+      padding: 0.12rem 0.5rem;
+      border-radius: 999px;
+      background: rgb(217 180 106 / 0.18);
+      border: 1px solid rgb(217 180 106 / 0.52);
+      color: var(--gold-hi);
+      font-size: 0.72rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
 
     /* ---- Action banner ---- */
     .action-banner {
@@ -308,6 +336,30 @@
       padding: 0.5rem 0.9rem;
       min-height: 50px;
       font-size: 0.88rem;
+    }
+    .bid-banner-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.4rem;
+      width: 100%;
+    }
+    .bid-banner-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem 0.65rem;
+      font-size: 0.84rem;
+    }
+    .constraint-hint {
+      font-size: 0.76rem;
+      padding: 0.16rem 0.6rem;
+      border-radius: 999px;
+      background: rgb(217 180 106 / 0.12);
+      border: 1px solid rgb(217 180 106 / 0.38);
+      color: var(--gold-hi);
+      line-height: 1.3;
     }
     .bid-grid {
       display: flex;
@@ -410,6 +462,80 @@
     .rules-list { margin: 0; padding-left: 1.05rem; font-size: 0.8rem; color: #d6dacf; line-height: 1.5; }
     .rules-list li + li { margin-top: 0.22rem; }
     .rules-list li::marker { color: var(--gold); }
+    .goal-box {
+      padding: 0.5rem 0.65rem;
+      border-radius: var(--r-md);
+      background: linear-gradient(160deg, rgb(217 180 106 / 0.11), transparent 75%), var(--field);
+      border: 1px solid rgb(217 180 106 / 0.35);
+      margin-bottom: 0.55rem;
+      font-size: 0.79rem;
+      line-height: 1.45;
+      color: #e4e1d6;
+    }
+    .goal-box strong {
+      display: block;
+      font-size: 0.7rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold-hi);
+      margin-bottom: 0.16rem;
+    }
+    .link-btn {
+      border: 1px solid rgb(217 180 106 / 0.4);
+      background: rgb(217 180 106 / 0.1);
+      color: var(--gold-hi);
+      border-radius: 999px;
+      padding: 0.14rem 0.55rem;
+      font: inherit;
+      font-size: 0.68rem;
+      font-weight: 650;
+      letter-spacing: 0.03em;
+      text-transform: none;
+      cursor: pointer;
+      transition: background-color 140ms ease-out, border-color 140ms ease-out;
+    }
+    .link-btn:hover { background: rgb(217 180 106 / 0.2); border-color: var(--gold-hi); }
+
+    /* ---- Rules Guide Modal ---- */
+    dialog.rules-guide { width: min(740px, 95vw); }
+    .rg-live-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      padding: 0.55rem 0.75rem;
+      border-radius: var(--r-md);
+      background: var(--field);
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .rg-live-strip strong { color: var(--text); }
+    .rg-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 0.75rem;
+    }
+    .rg-card {
+      padding: 0.8rem 0.9rem;
+      border-radius: var(--r-md);
+      background: var(--field);
+      border: 1px solid var(--border);
+    }
+    .rg-card.goal {
+      grid-column: 1 / -1;
+      background: linear-gradient(150deg, rgb(217 180 106 / 0.12), transparent 65%), var(--field);
+      border-color: rgb(217 180 106 / 0.45);
+    }
+    .rg-card h2 {
+      margin: 0 0 0.4rem;
+      font-size: 0.7rem;
+      font-weight: 750;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    .rg-card p { margin: 0; font-size: 0.85rem; line-height: 1.5; color: #eceae2; }
+    .rg-card .rg-sub { margin-top: 0.3rem; font-size: 0.78rem; color: var(--muted); }
 
     .log-box {
       max-height: 200px;
@@ -1006,6 +1132,7 @@
     <div class="rules-pills" id="rules-pills"></div>
     <div class="game-tools" role="toolbar" aria-label="Game setup">
       <select id="preset-select" aria-label="Select established game"></select>
+      <button type="button" id="btn-rules" class="ctrl-btn">Rules &amp; Scoring</button>
       <button type="button" id="btn-builder" class="ctrl-btn">Custom Builder</button>
       <button type="button" id="btn-random" class="ctrl-btn wild">Random Wild</button>
       <button type="button" id="btn-share" class="ctrl-btn">Share Rule</button>
@@ -1058,8 +1185,9 @@
       </div>
 
       <div class="panel-card">
-        <h2>Active Game Rules</h2>
-        <p id="rule-tagline" style="margin: 0 0 0.45rem; font-size: 0.8rem; color: var(--muted);"></p>
+        <h2><span>Active Game Rules</span><button type="button" class="link-btn" id="btn-rules-link">Full Guide</button></h2>
+        <div class="goal-box" id="rule-goal-box"></div>
+        <p id="rule-tagline" style="margin: 0 0 0.45rem; font-size: 0.78rem; color: var(--muted);"></p>
         <ul class="rules-list" id="rules-details"></ul>
       </div>
 
@@ -1303,6 +1431,21 @@
     </div>
   </dialog>
 
+  <!-- Game Rules & Scoring Guide Modal -->
+  <dialog id="rules-dialog" class="rules-guide" closedby="any" aria-labelledby="rules-dlg-title">
+    <div class="dlg-header">
+      <div>
+        <p class="eyebrow" style="margin:0 0 0.12rem;">Complete rule reference</p>
+        <h1 id="rules-dlg-title">Game Rules &amp; Scoring</h1>
+      </div>
+      <button type="button" class="ctrl-btn" id="btn-rules-close">Close</button>
+    </div>
+    <div class="dlg-body" id="rules-dlg-body"></div>
+    <div class="dlg-footer">
+      <button type="button" class="ctrl-btn primary" id="btn-rules-ok" autofocus>Got It</button>
+    </div>
+  </dialog>
+
   <!-- End-of-Hand Score Breakdown Modal -->
   <dialog id="summary-dialog" closedby="any" aria-labelledby="summary-title">
     <div class="dlg-header">
@@ -1320,7 +1463,8 @@
 
   <script type="module">
     import {
-      PRESET_GAMES, getPresetById, generateRandomWildRule, describeRules, describeClause,
+      PRESET_GAMES, getPresetById, generateRandomWildRule, describeRules, describeRulesDetailed,
+      explainPlayConstraint, describeClause,
       encodeRuleToHash, decodeRuleFromHash, detectPowerMode, standardPower, reversedPower,
       sevenHighPower, SUIT_SYMBOLS, SUIT_IS_RED, RANKS, cardLabel, cardSuit, cardRank,
       CLAUSE_NONE, CLAUSE_SET_BONUS, CLAUSE_TRICK_PARITY, CLAUSE_LAST_TRICK,
@@ -1362,6 +1506,30 @@
     let painterCardVal = new Array(52).fill(0);
     let lastTrickHold = null;
     let lastSummaryHand = -1;
+    let pendingSummaryTimer = null;
+    let handRevealPending = false;
+
+    function clearPendingSummary() {
+      if (pendingSummaryTimer !== null) {
+        clearTimeout(pendingSummaryTimer);
+        pendingSummaryTimer = null;
+      }
+      handRevealPending = false;
+    }
+
+    function scheduleEndOfHandSummary(forHandNum) {
+      clearPendingSummary();
+      handRevealPending = true;
+      renderState();
+      pendingSummaryTimer = setTimeout(() => {
+        pendingSummaryTimer = null;
+        handRevealPending = false;
+        if (state && state.done && handNumber === forHandNum) {
+          renderState();
+          openSummaryDialog();
+        }
+      }, 2100);
+    }
 
     const urlParams = new URLSearchParams(window.location.search);
     const inviteRoomCode = urlParams.get('room');
@@ -1434,11 +1602,14 @@
         sessionTotals = [...meta.totals, 0, 0, 0, 0].slice(0, 4);
         seatNames = meta.seatNames;
         seatMeta = meta.seatMeta || [];
-        if (snap.trick_just_finished && snap.last_trick) {
+        if (snap.done && snap.last_trick) {
           lastTrickHold = snap.last_trick;
-        } else if (!snap.trick_just_finished) {
+        } else if (snap.trick_just_finished && snap.last_trick) {
+          lastTrickHold = snap.last_trick;
+        } else if (!snap.trick_just_finished && !snap.done) {
           lastTrickHold = null;
         }
+        if (!snap.done) clearPendingSummary();
         if (meta.ms != null) {
           $('perf-badge').textContent = `Last R16 move: ${meta.ms} ms${snap.used_solver ? ' (Max^n 4-trick)' : ' (N=0 SIMD)'}`;
         }
@@ -1450,7 +1621,7 @@
         renderState();
         if (snap.done && lastSummaryHand !== handNumber) {
           lastSummaryHand = handNumber;
-          openSummaryDialog();
+          scheduleEndOfHandSummary(handNumber);
         }
       },
       onLobbyChange: (lobby) => {
@@ -1527,6 +1698,7 @@
 
     function renderRulesStrip() {
       const info = describeRules(currentRules, state);
+      const detail = describeRulesDetailed(currentRules, state);
       const wrap = $('rules-pills');
       wrap.innerHTML = '';
       const tp = document.createElement('span');
@@ -1540,21 +1712,83 @@
         wrap.appendChild(el);
       }
 
+      const goalBox = $('rule-goal-box');
+      if (goalBox) {
+        goalBox.innerHTML = `<strong>Goal · ${detail.victorySummary.headline}</strong>${detail.victorySummary.goalText}`;
+      }
       $('rule-tagline').textContent = currentRules.tagline || '';
       const ul = $('rules-details');
       ul.innerHTML = '';
-      for (const note of [...info.cardNotes, ...info.clauseNotes]) {
+      const sidebarItems = [...detail.scoringRules];
+      if (currentRules.screw_dealer) {
+        sidebarItems.push(`Screw the Dealer: total bids cannot equal ${currentRules.hand_size}.`);
+      }
+      if (currentRules.must_trump_if_void && (state ? state.trump_suit : currentRules.trump_suit) >= 0) {
+        sidebarItems.push(currentRules.must_overtrump ? 'Void in led suit: must trump & overtrump.' : 'Void in led suit: must play trump.');
+      }
+      if (currentRules.broken_suit >= 0) {
+        sidebarItems.push(`${SUIT_SYMBOLS[currentRules.broken_suit]} cannot be led until broken.`);
+      }
+      if (currentRules.first_trick_no_penalty) {
+        sidebarItems.push('Trick 1 is safe (no penalty cards).');
+      }
+      for (const note of sidebarItems) {
         const li = document.createElement('li');
         li.textContent = note;
         ul.appendChild(li);
       }
-      if (!ul.children.length) {
-        const li = document.createElement('li');
-        li.textContent = currentRules.trick_val > 0
-          ? `Win tricks (+${currentRules.trick_val} pt each).`
-          : (currentRules.trick_val < 0 ? `Avoid tricks (${currentRules.trick_val} pt each).` : 'Standard trick-taking play.');
-        ul.appendChild(li);
+    }
+
+    function openRulesDialog() {
+      const detail = describeRulesDetailed(currentRules, state);
+      $('rules-dlg-title').textContent = `${currentRules.title} — Rules & Scoring`;
+
+      let liveStrip = '';
+      if (state) {
+        const parts = [`<span>Hand <strong>#${handNumber}</strong></span>`];
+        if (state.trump_suit >= 0) {
+          const indTxt = state.trump_indicator >= 0 ? ` (indicator ${cardLabel(state.trump_indicator)})` : '';
+          parts.push(`<span>Trump: <strong>${SUIT_SYMBOLS[state.trump_suit]}</strong>${indTxt}</span>`);
+        } else {
+          parts.push(`<span><strong>No Trump</strong></span>`);
+        }
+        if (state.has_contract && typeof state.bid_start === 'number') {
+          const dealerSeat = typeof state.dealer === 'number'
+            ? state.dealer
+            : (state.bid_start + state.num_players - 1) % state.num_players;
+          parts.push(`<span>1st Bid: <strong>${seatDisplayName(state.bid_start)}</strong></span>`);
+          parts.push(`<span>Dealer: <strong>${seatDisplayName(dealerSeat)}</strong></span>`);
+        } else if (typeof state.starter === 'number' && currentRules.forced_opening_card < 0) {
+          parts.push(`<span>Trick 1 Lead: <strong>${seatDisplayName(state.starter)}</strong></span>`);
+        }
+        liveStrip = `<div class="rg-live-strip">${parts.join(' · ')}</div>`;
       }
+
+      const listHtml = (items) => `<ul class="rules-list">${items.map((x) => `<li>${x}</li>`).join('')}</ul>`;
+      $('rules-dlg-body').innerHTML = `
+        ${liveStrip}
+        <div class="rg-grid">
+          <section class="rg-card goal">
+            <h2>Victory &amp; Objective · ${detail.victorySummary.headline}</h2>
+            <p>${detail.victorySummary.goalText}</p>
+            <p class="rg-sub">${detail.victorySummary.modeLabel}</p>
+          </section>
+          <section class="rg-card">
+            <h2>Scoring &amp; Clauses</h2>
+            ${listHtml(detail.scoringRules)}
+          </section>
+          <section class="rg-card">
+            <h2>Turn &amp; Bidding Order</h2>
+            ${listHtml(detail.turnFlow)}
+          </section>
+          <section class="rg-card" style="grid-column: 1 / -1;">
+            <h2>Card Ranking, Trump &amp; Legal Play</h2>
+            ${listHtml(detail.playRules)}
+          </section>
+        </div>
+      `;
+      const dlg = $('rules-dialog');
+      if (!dlg.open) dlg.showModal();
     }
 
     function makeCardElement(card, { interactive = false, legal = false, selected = false, received = false, winner = false } = {}) {
@@ -1695,6 +1929,20 @@
         const teamBadge = state.team_mode
           ? `<span class="team-tag ${p % 2 === myTeam ? 't0' : 't1'}">${p % 2 === myTeam ? 'Us' : 'Them'}</span>`
           : '';
+        const bidStartSeat = typeof state.bid_start === 'number' ? state.bid_start : (state.starter ?? 0);
+        const dealerSeat = typeof state.dealer === 'number'
+          ? state.dealer
+          : (bidStartSeat + np - 1) % np;
+        let roleBadge = '';
+        if (state.has_contract) {
+          if (p === dealerSeat) {
+            roleBadge = `<span class="role-tag" title="Bids last this hand${currentRules.screw_dealer ? ' (Screw the Dealer applies)' : ''}">Dealer</span>`;
+          } else if (state.phase === 2 && p === bidStartSeat) {
+            roleBadge = `<span class="role-tag lead" title="Bids first & leads Trick 1 this hand">1st Bid</span>`;
+          }
+        } else if (state.trick_index === 0 && state.current_trick.length === 0 && p === state.current_player && !state.done) {
+          roleBadge = `<span class="role-tag lead" title="Leads Trick 1">Leads</span>`;
+        }
         const hasNil = (currentRules.clauses || []).some(
           (cl) => cl && cl.type === CLAUSE_CONTRACT_MIN && Number(cl.bag_or_nil) > 0
         );
@@ -1720,6 +1968,7 @@
             <span class="avatar ${isHumanSeat ? 'human' : 'bot'}">${isHumanSeat ? initials(dName) : 'AI'}</span>
             <span class="seat-name">${dName}</span>
             ${teamBadge}
+            ${roleBadge}
           </div>
           <div class="seat-meta">
             <span>Cards <strong>${state.hand_sizes[p]}</strong></span>
@@ -1734,7 +1983,7 @@
       /* Center Trick Display + Mini Face-Up Trump Indicator Card */
       const trickToShow = (state.current_trick.length > 0)
         ? { plays: state.current_trick, winner: -1 }
-        : lastTrickHold;
+        : (lastTrickHold || (state.done && state.last_trick ? state.last_trick : null));
       if (trickToShow) {
         for (const pl of trickToShow.plays) {
           const pos = seatToPosition(pl.seat, np);
@@ -1756,7 +2005,10 @@
       const trkLine = state.done
         ? `Hand #${handNumber} Complete`
         : `Trick ${Math.min(state.trick_index + 1, state.hand_size)} / ${state.hand_size}`;
-      center.innerHTML = `${indHtml}<div>${trHtml}<div>${trkLine}</div></div>`;
+      const winPill = (trickToShow && trickToShow.winner >= 0)
+        ? `<div class="trick-winner-pill">${state.done ? 'Final trick · ' : ''}${seatDisplayName(trickToShow.winner)} won</div>`
+        : '';
+      center.innerHTML = `${indHtml}<div>${trHtml}<div>${trkLine}</div>${winPill}</div>`;
 
       /* Action Banner */
       const banner = $('action-banner');
@@ -1784,8 +2036,22 @@
         }
       } else if (state.phase === 2) {
         if (state.bid_turn === vSeat) {
+          const wrap = document.createElement('div');
+          wrap.className = 'bid-banner-wrap';
+
+          const top = document.createElement('div');
+          top.className = 'bid-banner-top';
+          const bidsDone = typeof state.bids_done === 'number'
+            ? state.bids_done
+            : state.bids.filter((x) => x >= 0).length;
+          const sumSoFar = state.bids.reduce((acc, x) => acc + (x >= 0 ? x : 0), 0);
+          const posLabel = bidsDone === 0
+            ? '1st to bid'
+            : (bidsDone === np - 1 ? 'Dealer · last to bid' : `Bid #${bidsDone + 1} of ${np}`);
           const lbl = document.createElement('span');
-          lbl.textContent = 'Your Bid:';
+          lbl.innerHTML = `<strong>Your Bid</strong> (${posLabel}${bidsDone > 0 ? ` · bids so far: ${sumSoFar}/${state.hand_size}` : ''}):`;
+          top.appendChild(lbl);
+
           const grid = document.createElement('div');
           grid.className = 'bid-grid';
           const legalSet = new Set(state.legal_actions);
@@ -1793,48 +2059,101 @@
             (cl) => cl && cl.type === CLAUSE_CONTRACT_MIN && Number(cl.bag_or_nil) > 0
           );
           const zeroLabel = nilClause ? `0 (NIL ±${Math.round(Number(nilClause.bag_or_nil))})` : '0';
+          const blockedBids = [];
           for (let b = 0; b <= state.hand_size; b++) {
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'bid-btn';
             btn.textContent = b === 0 ? zeroLabel : String(b);
-            btn.disabled = !legalSet.has(b);
+            const isAllowed = legalSet.has(b);
+            btn.disabled = !isAllowed;
+            if (!isAllowed) {
+              blockedBids.push(b);
+              btn.title = currentRules.screw_dealer
+                ? `Forbidden by Screw the Dealer (total bids cannot equal ${state.hand_size})`
+                : 'Not a legal bid';
+            }
             btn.addEventListener('click', () => handleHumanBid(b));
             grid.appendChild(btn);
           }
-          banner.append(lbl, grid);
+          wrap.append(top, grid);
+
+          if (blockedBids.length > 0 && currentRules.screw_dealer) {
+            const hint = document.createElement('span');
+            hint.className = 'constraint-hint';
+            hint.textContent = `Bid ${blockedBids.join(', ')} locked — Screw the Dealer: total bids cannot equal ${state.hand_size}`;
+            wrap.appendChild(hint);
+          }
+          banner.appendChild(wrap);
         } else {
-          banner.textContent = `Waiting for ${seatDisplayName(state.bid_turn)} to bid...`;
+          const bidStartSeat = typeof state.bid_start === 'number' ? state.bid_start : (state.starter ?? 0);
+          const isFirstBidder = state.bid_turn === bidStartSeat && state.bids.every((x) => x < 0);
+          banner.textContent = `Waiting for ${seatDisplayName(state.bid_turn)} to bid${isFirstBidder ? ' (1st to bid this hand)' : ''}...`;
         }
       } else if (state.phase === 0) {
         if (state.current_player === vSeat) {
-          banner.textContent = 'Your turn — play a highlighted card.';
+          const msg = document.createElement('span');
+          msg.textContent = 'Your turn — play a highlighted card.';
+          banner.appendChild(msg);
+          const why = explainPlayConstraint(state, currentRules);
+          if (why) {
+            const hint = document.createElement('span');
+            hint.className = 'constraint-hint';
+            hint.textContent = why;
+            banner.appendChild(hint);
+          }
         } else {
           banner.textContent = `${seatDisplayName(state.current_player)} is thinking...`;
         }
       } else {
-        const msg = document.createElement('span');
-        msg.textContent = state.moon_shooter >= 0
-          ? `Moon shot by ${seatDisplayName(state.moon_shooter)}!`
-          : `Hand #${handNumber} complete.`;
-        const btnBd = document.createElement('button');
-        btnBd.type = 'button';
-        btnBd.className = 'ctrl-btn accent';
-        btnBd.textContent = 'Score Breakdown';
-        btnBd.addEventListener('click', openSummaryDialog);
-        banner.append(msg, btnBd);
-        if (mp.mode !== 'guest') {
-          const btnNext = document.createElement('button');
-          btnNext.type = 'button';
-          btnNext.className = 'ctrl-btn primary';
-          btnNext.textContent = 'Deal Next Hand';
-          btnNext.addEventListener('click', triggerNewHand);
-          banner.append(btnNext);
+        if (handRevealPending) {
+          const winName = state.last_trick ? seatDisplayName(state.last_trick.winner) : '';
+          const msg = document.createElement('span');
+          msg.textContent = winName
+            ? `Final trick won by ${winName} — tallying scores...`
+            : `Hand #${handNumber} complete — tallying scores...`;
+          const btnNow = document.createElement('button');
+          btnNow.type = 'button';
+          btnNow.className = 'ctrl-btn primary';
+          btnNow.textContent = 'View Results Now';
+          btnNow.addEventListener('click', () => {
+            clearPendingSummary();
+            renderState();
+            openSummaryDialog();
+          });
+          const btnStay = document.createElement('button');
+          btnStay.type = 'button';
+          btnStay.className = 'ctrl-btn';
+          btnStay.textContent = 'Stay on Table';
+          btnStay.addEventListener('click', () => {
+            clearPendingSummary();
+            renderState();
+          });
+          banner.append(msg, btnNow, btnStay);
         } else {
-          const waitSpan = document.createElement('span');
-          waitSpan.style.color = 'var(--muted)';
-          waitSpan.textContent = 'Waiting for host to deal next hand...';
-          banner.append(waitSpan);
+          const msg = document.createElement('span');
+          msg.textContent = state.moon_shooter >= 0
+            ? `Moon shot by ${seatDisplayName(state.moon_shooter)}!`
+            : `Hand #${handNumber} complete — final trick shown above.`;
+          const btnBd = document.createElement('button');
+          btnBd.type = 'button';
+          btnBd.className = 'ctrl-btn accent';
+          btnBd.textContent = 'Score Breakdown';
+          btnBd.addEventListener('click', openSummaryDialog);
+          banner.append(msg, btnBd);
+          if (mp.mode !== 'guest') {
+            const btnNext = document.createElement('button');
+            btnNext.type = 'button';
+            btnNext.className = 'ctrl-btn primary';
+            btnNext.textContent = 'Deal Next Hand';
+            btnNext.addEventListener('click', triggerNewHand);
+            banner.append(btnNext);
+          } else {
+            const waitSpan = document.createElement('span');
+            waitSpan.style.color = 'var(--muted)';
+            waitSpan.textContent = 'Waiting for host to deal next hand...';
+            banner.append(waitSpan);
+          }
         }
       }
 
@@ -1885,6 +2204,7 @@
 
     async function startSoloHand() {
       if (!workerReady || mp.mode !== 'solo') return;
+      clearPendingSummary();
       soloBotLoop = false;
       selectedPass.clear();
       lastTrickHold = null;
@@ -1907,7 +2227,10 @@
       });
       state = res.state;
       $('play-log').innerHTML = '';
-      addLog(`<strong>Hand #${handNumber}</strong> dealt (${currentRules.title}).`);
+      const bidNote = state.has_contract
+        ? ` · ${seatDisplayName(state.bid_start ?? starter)} bids 1st`
+        : '';
+      addLog(`<strong>Hand #${handNumber}</strong> dealt (${currentRules.title}${bidNote}).`);
       renderState();
       driveSoloBots();
     }
@@ -1958,10 +2281,12 @@
     async function handleSoloTrickPause() {
       if (state.trick_just_finished && state.last_trick) {
         lastTrickHold = state.last_trick;
-        addLog(`Trick won by <strong>${seatDisplayName(state.last_trick.winner)}</strong>.`);
+        addLog(`${state.done ? 'Final trick' : 'Trick'} won by <strong>${seatDisplayName(state.last_trick.winner)}</strong>.`);
         renderState();
-        await sleep(650);
-        lastTrickHold = null;
+        if (!state.done) {
+          await sleep(950);
+          lastTrickHold = null;
+        }
       }
     }
 
@@ -2000,15 +2325,17 @@
     }
 
     function onSoloHandDone() {
+      if (state?.last_trick) lastTrickHold = state.last_trick;
       if (state?.breakdown) {
         for (let p = 0; p < state.num_players; p++) sessionTotals[p] += state.breakdown.total_raw[p];
       }
-      renderState();
-      openSummaryDialog();
+      lastSummaryHand = handNumber;
+      scheduleEndOfHandSummary(handNumber);
     }
 
     function openSummaryDialog() {
       if (!state?.breakdown) return;
+      clearPendingSummary();
       const bd = state.breakdown;
       const np = state.num_players;
       const body = $('summary-body');
@@ -2016,14 +2343,17 @@
         .map((cl, idx) => ({ cl, idx, desc: describeClause(cl) }))
         .filter((x) => x.desc);
 
-      let rowsHtml = `<tr><th>Seat</th><th>Base</th>`;
+      let rowsHtml = `<tr><th>Seat</th>${state.has_contract ? '<th>Bid / Won</th>' : ''}<th>Base</th>`;
       for (const ac of activeClauses) rowsHtml += `<th>Clause ${ac.idx + 1}</th>`;
       rowsHtml += `<th>Mult</th><th>Hand Raw</th><th>Session</th></tr>`;
 
       let trs = '';
       for (let p = 0; p < np; p++) {
         const fmt = (v) => (v > 0 ? `+${v.toFixed(1)}` : v.toFixed(1));
-        trs += `<tr><td><strong>${seatDisplayName(p)}</strong></td><td>${fmt(bd.base[p])}</td>`;
+        const bidCell = state.has_contract
+          ? `<td>${state.bids[p] >= 0 ? state.bids[p] : '—'} / ${state.tricks_won[p]}</td>`
+          : '';
+        trs += `<tr><td><strong>${seatDisplayName(p)}</strong></td>${bidCell}<td>${fmt(bd.base[p])}</td>`;
         for (const ac of activeClauses) {
           const v = bd.clauses[ac.idx][p];
           trs += `<td class="${v > 0 ? 'num-pos' : (v < 0 ? 'num-neg' : '')}">${fmt(v)}</td>`;
@@ -2042,6 +2372,7 @@
 
       body.innerHTML = `
         ${moonLine}
+        <p style="margin:0; font-size:0.78rem; color:var(--muted);">Higher score wins · Click <strong>Inspect Table</strong> to view the final trick on the felt.</p>
         <table class="score-tbl"><thead>${rowsHtml}</thead><tbody>${trs}</tbody></table>
         ${legend}
       `;
@@ -2506,6 +2837,7 @@
 
     function selectGameRule(rule, resetStandings = true) {
       if (mp.mode === 'guest') return;
+      clearPendingSummary();
       currentRules = rule;
       if (resetStandings) {
         sessionTotals = [0, 0, 0, 0];
@@ -2689,6 +3021,13 @@
       selectGameRule(r);
       showToast(`Loaded: ${r.title}`);
     });
+
+    const rulesDlg = $('rules-dialog');
+    rulesDlg.addEventListener('close', () => { rulesDlg.returnValue = ''; });
+    $('btn-rules').addEventListener('click', () => { openRulesDialog(); sfx('open'); });
+    $('btn-rules-link').addEventListener('click', () => { openRulesDialog(); sfx('open'); });
+    $('btn-rules-close').addEventListener('click', () => rulesDlg.close());
+    $('btn-rules-ok').addEventListener('click', () => rulesDlg.close());
 
     const summaryDlg = $('summary-dialog');
     summaryDlg.addEventListener('close', () => { summaryDlg.returnValue = ''; });

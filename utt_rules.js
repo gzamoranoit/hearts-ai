@@ -474,6 +474,213 @@ export function describeRules(r, liveState = null) {
   return { pills, cardNotes, clauseNotes };
 }
 
+function fmtSigned(v) {
+  const n = Number(v || 0);
+  const s = Number.isInteger(n) ? String(Math.abs(n)) : Math.abs(n).toFixed(1);
+  return n > 0 ? `+${s}` : (n < 0 ? `−${s}` : '0');
+}
+
+export function describeRulesDetailed(r, liveState = null) {
+  const np = r.num_players;
+  const hs = r.hand_size;
+  const activeClauses = (r.clauses || []).filter((c) => c && c.type !== CLAUSE_NONE);
+  const exactCl = activeClauses.find((c) => c.type === CLAUSE_CONTRACT_EXACT);
+  const minCl = activeClauses.find((c) => c.type === CLAUSE_CONTRACT_MIN);
+  const hasContract = Boolean(exactCl || minCl);
+
+  const hasNegCards = (r.card_val || []).some((v) => v < 0);
+  const hasPosCards = (r.card_val || []).some((v) => v > 0);
+
+  // 1. Victory & Goal summary (explicitly states "Higher score wins" so negative games are never ambiguous!)
+  let goalText = '';
+  if (exactCl) {
+    goalText = r.team_mode
+      ? `Predict your team's combined trick count and hit it exactly. Highest cumulative score wins.`
+      : `Predict how many tricks you will win and hit your bid exactly. Highest cumulative score wins.`;
+  } else if (minCl) {
+    goalText = r.team_mode
+      ? `Bid and make at least your team's combined contract (or bid NIL = 0 tricks individually). Highest cumulative score wins.`
+      : `Bid and win at least your contract tricks (or bid NIL = 0 tricks). Highest cumulative score wins.`;
+  } else if (hasNegCards && !hasPosCards && r.trick_val <= 0) {
+    goalText = r.moon_mode && !r.team_mode
+      ? `Avoid taking penalty cards — OR capture every single penalty card to Shoot the Moon. Higher (less negative) score wins.`
+      : `Avoid taking penalty cards${r.trick_val < 0 ? ' and tricks' : ''}. Higher (less negative) score wins.`;
+  } else if (r.trick_val < 0 && !hasPosCards) {
+    goalText = `Dodge winning tricks (${fmtSigned(r.trick_val)} pt each). Higher (less negative) score wins.`;
+  } else if (r.team_mode) {
+    goalText = `Work with your across-the-table partner to maximize your shared team score. Higher score wins.`;
+  } else {
+    goalText = `Maximize your points across ${hs} tricks. Higher cumulative score wins.`;
+  }
+
+  const victorySummary = {
+    headline: 'Higher Score Wins',
+    modeLabel: `${np} Players · ${r.team_mode ? '2v2 Teams (Partners sit across)' : 'Every player for themselves'} · ${hs} Tricks per hand`,
+    goalText,
+  };
+
+  // 2. Turn & Bidding Flow
+  const turnFlow = [];
+  if (r.pass_count > 0 && r.pass_direction > 0) {
+    const dirWord = ['', 'to the player on your left', 'across to your partner', 'to the player on your right'][r.pass_direction];
+    turnFlow.push(`Passing: Before play starts, everyone simultaneously selects ${r.pass_count} card${r.pass_count > 1 ? 's' : ''} to pass ${dirWord}.`);
+  }
+  if (hasContract) {
+    turnFlow.push(`Bidding order: Rotates clockwise each hand (the 1st bidder also leads Trick 1; the last bidder is the Dealer).`);
+    if (r.screw_dealer) {
+      turnFlow.push(`Screw the Dealer: The last player to bid (Dealer) CANNOT pick a bid that makes total bids equal ${hs} — someone is guaranteed to miss!`);
+    }
+  }
+  if (r.forced_opening_card >= 0) {
+    turnFlow.push(`Opening lead: Whoever holds ${cardLabel(r.forced_opening_card)} must lead it on Trick 1.`);
+  } else {
+    turnFlow.push(`Opening lead: Rotates clockwise each hand. After each trick, the trick winner leads the next trick.`);
+  }
+
+  // 3. Card Ranks, Trump & Legal Play Restrictions
+  const playRules = [];
+  const pm = detectPowerMode(r.card_power);
+  if (pm === 'standard') {
+    playRules.push('Card ranking: Standard Ace-high (A > K > Q > J > 10 > … > 2).');
+  } else if (pm === 'seven_high') {
+    playRules.push('Card ranking (Seven-High!): 7 is the HIGHEST card in every suit (7 > A > K > Q > J > 10 > 9 > 8 > 6 > 5 > 4 > 3 > 2).');
+  } else if (pm === 'reversed') {
+    playRules.push('Card ranking (Reversed!): 2 is the HIGHEST card in every suit (2 > 3 > 4 > … > K > A).');
+  } else {
+    playRules.push('Card ranking: Custom rank power ordering.');
+  }
+
+  const liveTrump = liveState ? liveState.trump_suit : r.trump_suit;
+  const liveInd = liveState ? liveState.trump_indicator : r.trump_indicator_card;
+  if (liveInd >= 0) {
+    playRules.push(`Trump suit: ${SUIT_SYMBOLS[liveTrump]} ${SUIT_NAMES[liveTrump]} (revealed by face-up indicator card ${cardLabel(liveInd)} from the undealt stub). Any trump beats non-trump cards.`);
+  } else if (r.trump_indicator_card === -2) {
+    playRules.push('Trump suit: Determined each hand by flipping a face-up indicator card from the undealt deck.');
+  } else if (liveTrump >= 0) {
+    playRules.push(`Trump suit: ${SUIT_SYMBOLS[liveTrump]} ${SUIT_NAMES[liveTrump]}. Any trump beats cards of the led suit.`);
+  } else {
+    playRules.push('No Trump: Only cards matching the led suit can win the trick.');
+  }
+
+  playRules.push('Follow suit: If you hold any card of the led suit, you must play one.');
+  if (r.must_trump_if_void && liveTrump >= 0) {
+    playRules.push(r.must_overtrump
+      ? `Mandatory Overtrump: If void in the led suit, you must play ${SUIT_SYMBOLS[liveTrump]} trump — and if a trump is already on the table, you must beat it if you can.`
+      : `Mandatory Trump: If void in the led suit and you hold ${SUIT_SYMBOLS[liveTrump]} trump, you must play a trump.`);
+  }
+  if (r.broken_suit >= 0) {
+    const sn = `${SUIT_SYMBOLS[r.broken_suit]} ${SUIT_NAMES[r.broken_suit]}`;
+    playRules.push(`Locked suit: ${sn} cannot be led until a ${SUIT_SYMBOLS[r.broken_suit]} card has been discarded/played on an earlier trick (unless you only hold ${SUIT_SYMBOLS[r.broken_suit]}).`);
+  }
+  if (r.first_trick_no_penalty) {
+    playRules.push('Safe Trick 1: Penalty (negative-point) cards cannot be played on the very first trick unless you have no other legal cards.');
+  }
+
+  // 4. Exact Scoring & Clauses (with concrete examples!)
+  const scoringRules = [];
+  if (r.trick_val !== 0) {
+    scoringRules.push(`Per trick won: ${fmtSigned(r.trick_val)} pt${Math.abs(r.trick_val) === 1 ? '' : 's'} per trick.`);
+  }
+
+  const info = describeRules(r, liveState);
+  if (info.cardNotes.length) {
+    scoringRules.push(`Card points: ${info.cardNotes.join(' · ')}.`);
+  }
+
+  if (r.moon_mode && !r.team_mode) {
+    scoringRules.push('Shoot the Moon: Capture EVERY penalty card in the hand to score 0 penalties yourself while every opponent suffers the full penalty.');
+  }
+
+  for (const cl of activeClauses) {
+    if (cl.type === CLAUSE_CONTRACT_EXACT) {
+      const exBid = Math.min(4, hs);
+      const exHit = cl.value + cl.per_trick * exBid;
+      const scope = r.team_mode ? 'your team hits its combined bid' : 'you win your exact bid';
+      scoringRules.push(
+        `Exact Contract: If ${scope} (b tricks), score +${cl.value} + ${cl.per_trick}×b (e.g., bid ${exBid} & win ${exBid} → +${exHit} pts). Miss by k tricks (over OR under) → −${cl.penalty_per_off}×k pts.`
+      );
+    } else if (cl.type === CLAUSE_CONTRACT_MIN) {
+      const bagTxt = cl.bag_penalty > 0 ? ` Overtricks (bags) cost −${cl.bag_penalty} pt each.` : '';
+      const nilTxt = cl.bag_or_nil > 0
+        ? ` Individual NIL (bid 0): win 0 tricks → +${cl.bag_or_nil} pts; win ≥1 trick → −${cl.bag_or_nil} pts.`
+        : '';
+      const scope = r.team_mode ? 'Combined team tricks ≥ combined team bid' : 'Tricks won ≥ bid';
+      scoringRules.push(
+        `Minimum Contract: ${scope} → +${cl.per_trick}×bid pts${cl.value ? ` + ${cl.value}` : ''}.${bagTxt} Fall short (set) → −${cl.penalty_per_off}×bid pts.${nilTxt}`
+      );
+    } else if (cl.type === CLAUSE_SET_BONUS) {
+      const cards = maskToCards(cl.mask_lo, cl.mask_hi);
+      const list = cards.length <= 4 ? cards.map(cardLabel).join(', ') : `${cards.length} starred ★ cards`;
+      const eff = cl.is_mult ? `multiplies your total hand score by ${cl.value}×` : `awards ${fmtSigned(cl.value)} pts`;
+      scoringRules.push(`Set Bonus (★): Capture at least ${cl.threshold} of [${list}] → ${eff}.`);
+    } else if (cl.type === CLAUSE_TRICK_PARITY) {
+      const par = (cl.threshold & 1) ? 'odd' : 'even';
+      const eff = cl.is_mult ? `multiplies your hand score by ${cl.value}×` : `awards ${fmtSigned(cl.value)} pts`;
+      scoringRules.push(`Trick Parity: Finish with an ${par} number of tricks → ${eff}.`);
+    } else if (cl.type === CLAUSE_LAST_TRICK) {
+      const eff = cl.is_mult ? `multiplies your hand score by ${cl.value}×` : `awards ${fmtSigned(cl.value)} pts`;
+      scoringRules.push(`Last Trick: Winning the final trick (Trick ${hs}) → ${eff}.`);
+    }
+  }
+
+  if (!scoringRules.length) {
+    scoringRules.push('Standard trick-taking play (no active point cards or bonus clauses).');
+  }
+
+  return { victorySummary, turnFlow, playRules, scoringRules };
+}
+
+/**
+ * Explain in one crisp plain-English phrase WHY some cards in the player's hand are dimmed/locked
+ * on their play turn — eliminates "is this a bug or a rule?" ambiguity.
+ */
+export function explainPlayConstraint(state, rules) {
+  if (!state || state.phase !== 0 || state.done) return '';
+  const hand = state.human_hand || [];
+  const legal = state.legal_actions || [];
+  if (!hand.length || legal.length === 0 || legal.length >= hand.length) return '';
+
+  const trick = state.current_trick || [];
+  const legalSuits = new Set(legal.map(cardSuit));
+
+  // Leading a trick
+  if (trick.length === 0) {
+    if (state.trick_index === 0 && rules.forced_opening_card >= 0 && legal.length === 1 && legal[0] === rules.forced_opening_card) {
+      return `Must lead ${cardLabel(rules.forced_opening_card)} on Trick 1`;
+    }
+    if (state.trick_index === 0 && rules.first_trick_no_penalty && legal.every((c) => (rules.card_val[c] || 0) >= 0)) {
+      return 'Trick 1 is safe — penalty cards cannot be led';
+    }
+    if (rules.broken_suit >= 0 && !state.suit_broken && !legalSuits.has(rules.broken_suit)) {
+      return `${SUIT_SYMBOLS[rules.broken_suit]} ${SUIT_NAMES[rules.broken_suit]} cannot be led until broken`;
+    }
+    return '';
+  }
+
+  // Following to an existing trick
+  const ledSuit = cardSuit(trick[0].card);
+  const hasLedSuit = hand.some((c) => cardSuit(c) === ledSuit);
+  if (hasLedSuit && legalSuits.size === 1 && legalSuits.has(ledSuit)) {
+    return `Follow suit (${SUIT_SYMBOLS[ledSuit]} ${SUIT_NAMES[ledSuit]})`;
+  }
+
+  const tr = state.trump_suit;
+  if (!hasLedSuit && tr >= 0 && rules.must_trump_if_void && legalSuits.size === 1 && legalSuits.has(tr)) {
+    const trumpsOnTable = trick.filter((pl) => cardSuit(pl.card) === tr);
+    const myTrumps = hand.filter((c) => cardSuit(c) === tr);
+    if (rules.must_overtrump && trumpsOnTable.length > 0 && legal.length < myTrumps.length) {
+      return `Void in ${SUIT_SYMBOLS[ledSuit]} — must overtrump in ${SUIT_SYMBOLS[tr]}`;
+    }
+    return `Void in ${SUIT_SYMBOLS[ledSuit]} — must trump with ${SUIT_SYMBOLS[tr]}`;
+  }
+
+  if (state.trick_index === 0 && rules.first_trick_no_penalty && legal.every((c) => (rules.card_val[c] || 0) >= 0)) {
+    return 'Trick 1 is safe — penalty cards cannot be played';
+  }
+
+  return '';
+}
+
 /* ---- Shareable URL Hash Codec (#rule=...) ---- */
 
 export function encodeRuleToHash(r) {
