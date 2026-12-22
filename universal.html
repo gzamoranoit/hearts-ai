@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Universal · Trick-Taking Arena</title>
   <link rel="preload" href="./fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23f4e6cb'/%3E%3Cpath d='M64 0v52a12 12 0 0 1-12 12H0Z' fill='%23e23a2c'/%3E%3Cpath d='M20 7C15 15 6 18 6 26c0 6 7 8 11 4l-2 7h10l-2-7c4 4 11 2 11-4 0-8-9-11-14-19Z' fill='%2315111d'/%3E%3Cpath d='M44 58C40 51 30 47 30 39c0-6 11-8 14-1 3-7 14-5 14 1 0 8-10 12-14 19Z' fill='%23f4e6cb'/%3E%3C/svg%3E" />
+  <meta name="theme-color" content="#15111d" />
   <link rel="stylesheet" href="./theme.css" />
   <script src="./sfx.js"></script>
   <style>
@@ -621,8 +623,14 @@
   </style>
   <link rel="stylesheet" href="./table.css" />
   <link rel="stylesheet" href="./classic.css" />
+  <link rel="stylesheet" href="./turf.css" />
+  <link rel="stylesheet" href="./hands.css" />
   <script src="./table.js"></script>
   <script src="./scene-classic.js"></script>
+  <script src="./scene-paper.js"></script>
+  <script src="./scene-turf.js"></script>
+  <script src="./scene-hands.js"></script>
+  <script src="./looks.js"></script>
 </head>
 <body class="classic">
   <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -1082,14 +1090,18 @@
       clearPendingSummary();
       handRevealPending = true;
       renderState();
-      pendingSummaryTimer = setTimeout(() => {
+      const mark = pendingSummaryTimer = {};
+      const reveal = () => {
         pendingSummaryTimer = null;
         handRevealPending = false;
         if (state && state.done && handNumber === forHandNum) {
           renderState();
           openSummaryDialog();
         }
-      }, 2100);
+      };
+      table.landed().then(() => {       // the last card first, then a moment with it
+        if (pendingSummaryTimer === mark) pendingSummaryTimer = setTimeout(reveal, 1500);
+      });
     }
 
     const urlParams = new URLSearchParams(window.location.search);
@@ -1233,7 +1245,7 @@
       const box = $('play-log');
       const div = document.createElement('div');
       div.className = 'log-entry';
-      div.innerHTML = html;
+      div.innerHTML = Looks.tint(html);
       box.prepend(div);
       while (box.children.length > 65) box.lastChild.remove();
     }
@@ -1268,7 +1280,7 @@
       for (const p of info.pills) {
         const el = document.createElement('span');
         el.className = 'pill';
-        el.textContent = p;
+        el.innerHTML = Looks.tintText(p);
         wrap.appendChild(el);
       }
 
@@ -1283,7 +1295,7 @@
           const dt = document.createElement('dt');
           dt.textContent = row.label;
           const dd = document.createElement('dd');
-          dd.textContent = row.text;
+          dd.innerHTML = Looks.tintText(row.text);
           dl.append(dt, dd);
         }
       }
@@ -1311,10 +1323,10 @@
         } else if (typeof state.starter === 'number' && currentRules.forced_opening_card < 0) {
           parts.push(`<span>Trick 1 Lead: <strong>${seatDisplayName(state.starter)}</strong></span>`);
         }
-        liveStrip = `<div class="rg-live-strip">${parts.join(' · ')}</div>`;
+        liveStrip = `<div class="rg-live-strip">${Looks.tint(parts.join(' · '))}</div>`;
       }
 
-      const listHtml = (items) => `<ul class="rules-list">${items.map((x) => `<li>${x}</li>`).join('')}</ul>`;
+      const listHtml = (items) => `<ul class="rules-list">${items.map((x) => `<li>${Looks.tint(x)}</li>`).join('')}</ul>`;
       $('rules-dlg-body').innerHTML = `
         ${liveStrip}
         <div class="rg-grid">
@@ -1454,19 +1466,26 @@
     let quick = false;
     const pace = (ms) => (quick ? ms * 0.4 : ms);
 
-    const scene = new ClassicScene({
+    // The themes people can pick are in looks.js; ?look=turf shows an older experiment
+    const OLD = { turf: TurfScene }[new URLSearchParams(location.search).get('look')];
+    const cameo = (p) => ((!OLD && Looks.current().cameo) || ClassicScene.cameo)(p);      // the players' portraits for the windows
+    // Colours for the pictures in the builder; a look can set its own (see hands.css)
+    const INK = Object.fromEntries(Object.entries({ paper: '#fbf6e9', edge: '#a98544', red: '#c4212f', black: '#16181d', cloth: '#23704c', rim: '#d9b46a', line: '#f1d79c', seat: '#ecc465', us: '#2f63ad', them: '#b3202c', dot: '#2a140c', back: '#a32634', lattice: '#f3dba4' }).map(([k, v]) => [k, `var(--art-${k}, ${v})`]));
+    const sceneParts = {
       main: mainEl,
       seats: [0, 1, 2, 3].map((p) => $(`seat-${p}`)),
       trickArea: trickAreaEl,
       hud: document.querySelector('.hud'),
       plaque: $('trump-plaque'),
-    });
+    };
+    let scene = OLD ? new OLD(sceneParts) : Looks.build(sceneParts);
 
     const table = new CardTable({
       main: mainEl,
       handRow: $('hand-row'),
       trickArea: trickAreaEl,
       geometry: (twoRows) => scene.geometry(twoRows),
+      carrier: () => scene,
       markup: (card) => scene.card(card),
       faceClass: () => '',
       label: (card, { received, playable }) => {
@@ -1484,6 +1503,11 @@
       onLand: () => sfx('card'),
     });
     window.arenaTable = table;
+    if (!OLD) Looks.offer((name) => {        // a new theme, mid-game: same cards, new room
+      scene = Looks.build(sceneParts, name);
+      table.redress();
+      if (state) renderState();
+    });
 
     /* The points riding on a trick's cards (tricks themselves are counted on the plaques). */
     const trickWorth = (plays) => plays.reduce((sum, pl) => sum + (currentRules.card_val[pl.card] || 0), 0);
@@ -1634,7 +1658,6 @@
     function renderState() {
       if (!state) return;
       renderRulesStrip();
-      renderStandings();
 
       const np = state.num_players;
       const vSeat = viewerSeat();
@@ -1655,10 +1678,9 @@
       for (const el of document.querySelectorAll('main .seat')) {
         if (!PLACES[np].includes(Number(el.id.slice(-1)))) { el.innerHTML = ''; delete el.dataset.html; delete el.dataset.big; }
       }
-      for (let p = 0; p < np; p++) plaque(p, np);
 
       const tr = state.trump_suit;
-      const from = state.trump_indicator >= 0 ? `<div class="seat-meta">from ${cardLabel(state.trump_indicator)}</div>` : '';
+      const from = state.trump_indicator >= 0 ? `<div class="seat-meta">from ${Looks.tint(cardLabel(state.trump_indicator))}</div>` : '';
       const trumpHtml = tr >= 0
         ? `<div class="seat-name">Trump</div>${ClassicScene.suit(tr)}${from}`
         : '<div class="seat-name">No trump</div>';
@@ -1669,34 +1691,6 @@
         tp.querySelector('.suit')?.classList.toggle('red', SUIT_IS_RED[tr]);
       }
 
-      /* What is going on, in words */
-      const say2 = (turn, why = '') => { $('turn-pill').textContent = turn; $('why-pill').textContent = why; };
-      $('hud-game').textContent = currentRules.title;
-      $('trick-pill').textContent = state.done || passing || bidding
-        ? `Hand ${handNumber}` : `Hand ${handNumber} · trick ${Math.min(state.trick_index + 1, state.hand_size)} of ${state.hand_size}`;
-      if (state.done) {
-        const w = state.last_trick ? state.last_trick.winner : -1;
-        say2('Hand finished', w >= 0 ? `${w === vSeat ? 'You' : seatDisplayName(w)} won the last trick` : '');
-        showEnd();
-      } else if (passing) {
-        if (passed) {
-          const waiting = [];
-          for (let p = 0; p < np; p++) if (state.is_human?.[p] && !state.pass_submitted?.[p]) waiting.push(seatDisplayName(p));
-          say2(`Waiting for ${waiting.join(', ') || 'the swap'}`);
-          say([]);
-        } else {
-          say2(`Pick ${state.pass_count} for ${seatDisplayName(passSeat)}`);
-          askPass(seatDisplayName(passSeat));
-        }
-      } else if (bidding) {
-        if (state.bid_turn === vSeat) { say2('Your bid'); askBid(np); }
-        else { say2(`${seatDisplayName(state.bid_turn)} is bidding`); say([]); }
-      } else {
-        if (winner !== null) say2(winner === vSeat ? 'You take the trick' : `${seatDisplayName(winner)} takes the trick`);
-        else if (state.current_player === vSeat) say2('Your turn', explainPlayConstraint(state, currentRules));
-        else say2(`${seatDisplayName(state.current_player)} is thinking`);
-        say([]);
-      }
       $('trick-words').textContent = plays.map((pl) => `${seatDisplayName(pl.seat)} played ${cardWords(pl.card)}`).join('. ');
 
       const handSizes = [0, 0, 0, 0];
@@ -1710,20 +1704,27 @@
       const isDeal = playRenderSounds(shown, vSeat);
       if (isDeal) heldTrick = null;
 
-      scene.update({
+      const totals = [0, 0, 0, 0];
+      for (let p = 0; p < np; p++) totals[place(p)] = sessionTotals[p] || 0;
+      const scenery = {
         players: PLACES[np],
         trump: tr,
         teams,
+        totals,
+        high: !isPenaltyScoring(currentRules),
         handSizes,
         trick,
         turn: active === null ? null : place(active),
         passing: passing && !passed,
         passTo,
-      });
+      };
+      // results, and your turn, are not announced while the cards they depend on are still in the air
+      const wait = winner !== null || state.done || (playing && state.current_player === vSeat);
+      scene.update(wait ? { ...scenery, turn: null } : scenery);
       if (winner === null) settle();
       else if (!heldTrick && !(state.done && settledHand === dealKey())) {
         heldTrick = { place: place(winner), worth: trickWorth(plays) };
-        if (state.done) { settledHand = dealKey(); setTimeout(settle, pace(800)); }
+        if (state.done) { settledHand = dealKey(); table.landed().then(() => setTimeout(settle, pace(300))); }
       }
 
       const hand = [...state.human_hand].sort((a, b) => cardSuit(a) - cardSuit(b)
@@ -1748,6 +1749,43 @@
         passTo,
         myTurn,
       });
+
+      const told = state;
+      table.tell(() => {
+        if (state !== told) return;
+        renderStandings();
+        for (let p = 0; p < np; p++) plaque(p, np);
+        if (wait) scene.update(scenery);
+
+        /* What is going on, in words */
+        const say2 = (turn, why = '') => { $('turn-pill').textContent = turn; $('why-pill').innerHTML = Looks.tintText(why); };
+        $('hud-game').textContent = currentRules.title;
+        $('trick-pill').textContent = state.done || passing || bidding
+          ? `Hand ${handNumber}` : `Hand ${handNumber} · trick ${Math.min(state.trick_index + 1, state.hand_size)} of ${state.hand_size}`;
+        if (state.done) {
+          const w = state.last_trick ? state.last_trick.winner : -1;
+          say2('Hand finished', w >= 0 ? `${w === vSeat ? 'You' : seatDisplayName(w)} won the last trick` : '');
+          showEnd();
+        } else if (passing) {
+          if (passed) {
+            const waiting = [];
+            for (let p = 0; p < np; p++) if (state.is_human?.[p] && !state.pass_submitted?.[p]) waiting.push(seatDisplayName(p));
+            say2(`Waiting for ${waiting.join(', ') || 'the swap'}`);
+            say([]);
+          } else {
+            say2(`Pick ${state.pass_count} for ${seatDisplayName(passSeat)}`);
+            askPass(seatDisplayName(passSeat));
+          }
+        } else if (bidding) {
+          if (state.bid_turn === vSeat) { say2('Your bid'); askBid(np); }
+          else { say2(`${seatDisplayName(state.bid_turn)} is bidding`); say([]); }
+        } else {
+          if (winner !== null) say2(winner === vSeat ? 'You take the trick' : `${seatDisplayName(winner)} takes the trick`);
+          else if (state.current_player === vSeat) say2('Your turn', explainPlayConstraint(state, currentRules));
+          else say2(`${seatDisplayName(state.current_player)} is thinking`);
+          say([]);
+        }
+      }, wait);
     }
     let settledHand = '';
     const dealKey = () => `${dealCount}:${handNumber}`;
@@ -1852,15 +1890,17 @@
       else driveSoloBots();
     }
 
-    // Long enough for the last card to land and be read; longer when points change hands.
+    // Once the last card is down, long enough to read it; longer when points change hands.
     async function handleSoloTrickPause() {
       if (state.trick_just_finished && state.last_trick) {
         const run = soloRun;
         lastTrickHold = state.last_trick;
-        addLog(`${state.done ? 'Final trick' : 'Trick'} won by <strong>${seatDisplayName(state.last_trick.winner)}</strong>.`);
         renderState();
+        await table.landed();
+        if (run !== soloRun) return;
+        addLog(`${state.done ? 'Final trick' : 'Trick'} won by <strong>${seatDisplayName(state.last_trick.winner)}</strong>.`);
         if (!state.done) {
-          await sleep(pace(trickWorth(state.last_trick.plays) ? 1250 : 1000));
+          await sleep(pace(trickWorth(state.last_trick.plays) ? 850 : 620));
           if (run === soloRun) lastTrickHold = null;
         }
       }
@@ -1982,9 +2022,9 @@
 
       const heads = seats.map((p) => {
         const us = p % 2 === me % 2;
-        const cameo = ClassicScene.cameo(placeOf(p, np)).replace('class="portrait"', `class="portrait ${team ? (us ? 'us' : 'them') : ''}"`);
+        const face = cameo(placeOf(p, np)).replace('class="portrait"', `class="portrait ${team ? (us ? 'us' : 'them') : ''}"`);
         const side = team ? `<i class="side ${us ? 'us' : 'them'}">${us ? 'Us' : 'Them'}</i>` : '';
-        return `<th scope="col" class="${ahead.includes(p) && rest.length ? 'best' : ''}">${cameo}<span class="who">${nameOf(p)}</span>${side}</th>`;
+        return `<th scope="col" class="${ahead.includes(p) && rest.length ? 'best' : ''}">${face}<span class="who">${nameOf(p)}</span>${side}</th>`;
       }).join('');
 
       $('summary-body').innerHTML = `
@@ -2073,9 +2113,9 @@
     }
 
     /* ---- Rules in plain words, shared by the builder and the score sheet ---- */
-    const suitSvg = (s) => ClassicScene.suit(s).replace('class="suit"', `class="suit${SUIT_IS_RED[s] ? ' red' : ''}"`);
+    const suitSvg = (s) => ClassicScene.suit(s).replace('class="suit', `class="suit${SUIT_IS_RED[s] ? ' red' : ''}`);
     const signed = (v) => `${v > 0 ? '+' : (v < 0 ? '−' : '')}${Math.abs(v)}`;
-    const cardHtml = (c) => `<span class="${SUIT_IS_RED[cardSuit(c)] ? 'r' : ''}">${cardLabel(c)}</span>`;
+    const cardHtml = (c) => `<span class="su s${cardSuit(c)}${SUIT_IS_RED[cardSuit(c)] ? ' r' : ''}">${cardLabel(c)}</span>`;
     const maskCards = (cl) => [...Array(52).keys()].filter((c) => (c < 32 ? (cl.mask_lo >>> c) & 1 : (cl.mask_hi >>> (c - 32)) & 1));
     const PLURAL = { J: 'Jacks', Q: 'Queens', K: 'Kings', A: 'Aces' };
     const plural = (r) => PLURAL[RANKS[r]] || `${RANKS[r]}s`;
@@ -2163,7 +2203,7 @@
 
     function paintCell(btn, c, fresh) {
       const v = painterCardVal[c], su = cardSuit(c);
-      btn.className = `paint-cell${SUIT_IS_RED[su] ? ' red' : ''}${fresh && v !== 0 ? ' just-painted' : ''}`;
+      btn.className = `paint-cell s${su}${SUIT_IS_RED[su] ? ' red' : ''}${fresh && v !== 0 ? ' just-painted' : ''}`;
       btn.setAttribute('aria-label', `${cardWords(c)}: ${v === 0 ? 'no points' : `${v} points`}`);
       btn.innerHTML = `<span class="pc-rank">${RANKS[cardRank(c)]}</span>${ClassicScene.suit(su)}`
         + (v !== 0 ? `<span class="coin ${v > 0 ? 'pos' : 'neg'}">${signed(v)}</span>` : '');
@@ -2175,7 +2215,7 @@
         for (let su = 0; su < 4; su++) {
           const suitBtn = document.createElement('button');
           suitBtn.type = 'button';
-          suitBtn.className = 'paint-suit' + (SUIT_IS_RED[su] ? ' red' : '');
+          suitBtn.className = `paint-suit s${su}` + (SUIT_IS_RED[su] ? ' red' : '');
           suitBtn.innerHTML = ClassicScene.suit(su);
           suitBtn.setAttribute('aria-label', `Every card in ${SUIT_NAMES[su]}`);
           suitBtn.addEventListener('click', () => {
@@ -2289,19 +2329,19 @@
     }
 
     /* ---- Pictures on the choices ---- */
-    const miniCard = (x, y, turn, inner, fill = '#fbf6e9') => `<g transform="translate(${x} ${y}) rotate(${turn})"><rect x="-17" y="-24" width="34" height="48" rx="3.5" fill="${fill}" stroke="#a98544"/>${inner}</g>`;
-    const pip = (s, k) => ClassicScene.suit(s).replace(/<svg[^>]*>|<\/svg>/g, '').replace('<path', `<path transform="scale(${k}) translate(-50 -50)" fill="${SUIT_IS_RED[s] ? '#c4212f' : '#16181d'}"`);
+    const miniCard = (x, y, turn, inner, fill = INK.paper) => `<g transform="translate(${x} ${y}) rotate(${turn})"><rect x="-17" y="-24" width="34" height="48" rx="3.5" fill="${fill}" stroke="${INK.edge}"/>${inner}</g>`;
+    const pip = (s, k) => ClassicScene.suit(s).replace(/<svg[^>]*>|<\/svg>/g, '').replace('<path', `<path transform="scale(${k}) translate(-50 -50)" fill="var(--art-s${s}, ${SUIT_IS_RED[s] ? INK.red : INK.black})"`);
     const ART = {
       seats(v) {
         const team = v === '4t', n = parseInt(v, 10);
         const at = { 0: [60, 51], 1: [23, 29], 2: [60, 7], 3: [97, 29] };
-        const dots = PLACES[n].map((p) => `<circle cx="${at[p][0]}" cy="${at[p][1]}" r="7.5" fill="${team ? (p % 2 ? '#b3202c' : '#2f63ad') : '#ecc465'}" stroke="#2a140c" stroke-width="1.5"/>`).join('');
-        return `<svg viewBox="0 0 120 58" aria-hidden="true"><rect x="24" y="8" width="72" height="42" rx="4" fill="#23704c" stroke="#d9b46a" stroke-width="2"/>${dots}</svg>`;
+        const dots = PLACES[n].map((p) => `<circle cx="${at[p][0]}" cy="${at[p][1]}" r="7.5" fill="${team ? (p % 2 ? INK.them : INK.us) : INK.seat}" stroke="${INK.dot}" stroke-width="1.5"/>`).join('');
+        return `<svg viewBox="0 0 120 58" aria-hidden="true"><rect x="24" y="8" width="72" height="42" rx="4" fill="${INK.cloth}" stroke="${INK.rim}" stroke-width="2"/>${dots}</svg>`;
       },
       trump(v) {
         const s = Number(v);
         const inner = s >= 0 ? pip(s, 0.24) : s === -1 ? '<path d="M-7 0H7" stroke="#a08d6c" stroke-width="3" stroke-linecap="round"/>'
-          : '<rect x="-13.5" y="-20.5" width="27" height="41" rx="1.5" fill="#a32634"/><path d="M-13 0L0-20L13 0L0 20ZM-6 0L0-9L6 0L0 9Z" fill="none" stroke="#f3dba4" stroke-width="1.4"/>';
+          : '<rect x="-13.5" y="-20.5" width="27" height="41" rx="1.5" fill="' + INK.back + '"/><path d="M-13 0L0-20L13 0L0 20ZM-6 0L0-9L6 0L0 9Z" fill="none" stroke="' + INK.lattice + '" stroke-width="1.4"/>';
         return `<svg viewBox="-22 -29 44 58" aria-hidden="true">${miniCard(0, 0, 0, inner)}</svg>`;
       },
       power(v) {
@@ -2412,10 +2452,10 @@
           const pts = [0.36, 0.44, 0.52, 0.6, 0.66].map((t) => q(t).map((n) => n.toFixed(1)).join(' '));
           return `<path d="M${pts.join('L')}" marker-end="url(#pass-tip)"/>`;
         }).join('');
-        pass = `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><marker id="pass-tip" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#f1d79c" stroke-width="2"/></marker></defs><g fill="none" stroke="#f1d79c" stroke-width="1.6" vector-effect="non-scaling-stroke">${pass}</g></svg>`;
+        pass = `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><marker id="pass-tip" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="${INK.line}" stroke-width="2"/></marker></defs><g fill="none" stroke="${INK.line}" stroke-width="1.6" vector-effect="non-scaling-stroke">${pass}</g></svg>`;
       }
       const mid = r.trump_indicator_card === -2 ? `${ART.trump(-2).replace('<svg', '<svg width="34" height="45"')}` : r.trump_suit >= 0 ? suitSvg(r.trump_suit) : '';
-      $('bp-table').innerHTML = `${pass}${places.map((p) => ClassicScene.cameo(p).replace('class="portrait"', `class="portrait ${r.team_mode ? (p % 2 ? 'them' : 'us') : ''}"`)).join('')}<div class="mini-mid">${mid}<span>${mid ? 'Trump' : 'No trump'}</span></div>`;
+      $('bp-table').innerHTML = `${pass}${places.map((p) => cameo(p).replace('class="portrait"', `class="portrait ${r.team_mode ? (p % 2 ? 'them' : 'us') : ''}"`)).join('')}<div class="mini-mid">${mid}<span>${mid ? 'Trump' : 'No trump'}</span></div>`;
     }
 
     function updateBuilderPreview() {

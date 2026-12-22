@@ -1,0 +1,228 @@
+/* =====================================================================
+   "Hands on the Table" (see scene-hands.js), laid over classic.css.
+   Ink, cream, a cloth that takes the colour of the suit led. No gilt, no wood, no soft edges.
+   ===================================================================== */
+body.hands { --ink-l: #15111d; --plum: #2c2338; --cream: #f4e6cb; --hot: #e23a2c; --amber: #f2a33a; background: var(--ink-l); }
+body.hands main { --edge: #12241f; background: var(--edge); }
+
+/* ---- header ---- */
+body.hands :is(.app-bar, .rules-strip) { background: var(--ink-l); box-shadow: none; }
+body.hands .rules-strip { border-top: 1px solid rgb(244 230 203 / 0.12); }
+body.hands .brand-name { font-weight: 850; letter-spacing: -0.03em; color: var(--cream); }
+body.hands .brand-name em { color: var(--hot); font-style: normal; }
+body.hands .brand-mark { color: var(--cream); }
+body.hands .brand-mark .h { color: var(--hot); }
+body.hands .mode-switch a { color: #b3a5b8; }
+body.hands .mode-switch a[aria-current="page"] { color: var(--cream); }
+body.hands .mode-switch a[aria-current="page"]::after { background: var(--hot); height: 3px; }
+body.hands :is(.app-bar, .rules-strip) button.ctrl-btn { color: var(--cream); border-color: transparent; border-radius: 4px; background: var(--plum); box-shadow: none; font-weight: 600; }
+body.hands :is(.app-bar, .rules-strip) button.ctrl-btn:hover:not(:disabled) { background: #443654; color: #fff; }
+body.hands :is(.app-bar, .rules-strip) button.ctrl-btn svg { color: var(--amber); }
+body.hands :is(.app-bar, .rules-strip) button.ctrl-btn.primary { background: var(--hot); color: #fff; }
+body.hands :is(.app-bar, .rules-strip) button.ctrl-btn.primary:hover:not(:disabled) { background: #f2553f; }
+body.hands #speed-toggle[aria-pressed="true"] { background: var(--amber); color: var(--ink-l); }
+body.hands #speed-toggle[aria-pressed="true"] svg { color: var(--ink-l); }
+body.hands :is(.app-bar, .rules-strip, .sidebar) select { background-color: var(--plum); border-color: transparent; border-radius: 4px; color: var(--cream); }
+body.hands .rules-strip #preset-select { background: none; font-weight: 850; letter-spacing: -0.03em; color: var(--cream); }
+body.hands .rules-pills .pill { color: #b3a5b8; }
+body.hands .rules-pills .pill + .pill::before { background: var(--hot); }
+body.hands #menu-btn { color: var(--amber); }
+body.hands .sidebar { background: var(--ink-l); border-left: 0; box-shadow: none; --gold-hi: var(--amber); --field: var(--plum); --muted: #b3a5b8; --faint: #9689a0; }
+body.hands .sidebar .panel-card { border-image: none; border: 0; padding: 0.9rem 1rem; border-radius: 4px; background: #211a2b; }
+body.hands .sidebar .panel-card h2 { color: var(--cream); font-weight: 800; }
+
+/* ---- the room ---- */
+.hands .scene.below { z-index: 55; }       /* over the trick; a carried card is 56 */
+.hands .scene.above { z-index: 60; }
+.hands .scene.held { z-index: 61; }
+.hands .room .aim path { fill: rgb(244 230 203 / 0.2); stroke: none; }
+
+/* ---- names and scores ---- */
+body.hands main :is(.seat, .plaque) { z-index: 62; min-width: 0; padding: 0; border: 0; border-image: none; line-height: 1; color: var(--cream); translate: -50% 0; text-align: center; }
+body.hands main .seat-0 { translate: none; text-align: left; }
+body.hands main .seat-3 { translate: 50% 0; }
+body.hands main.no-north .plaque { translate: -50% 0; }
+body.hands main .seat-name { display: inline-block; color: inherit; font-size: 1.05rem; font-weight: 700; letter-spacing: -0.02em; }
+body.hands main .seat-score { margin: 0; color: inherit; font-family: var(--font-display); font-size: var(--score); font-weight: 900; letter-spacing: -0.055em; line-height: 0.95; white-space: nowrap; }
+body.hands main .seat-score small { color: inherit; font-size: 0.52em; font-weight: 800; letter-spacing: -0.03em; }
+body.hands main :is(.seat-meta, .void-tags) { margin-top: 0.2rem; color: inherit; font-weight: 650; font-size: 0.82rem; }
+body.hands main .seat.turn .seat-name { margin: -0.18rem -0.5rem; padding: 0.18rem 0.5rem; border-radius: 3px; background: var(--cream); color: var(--ink-l); }
+body.hands main .seat-0.turn .seat-name { margin-left: 0; background: var(--hot); color: #fff; }
+body.hands main .seat-score.bump { animation: hands-bump 420ms cubic-bezier(0.3, 1.6, 0.5, 1); }
+@keyframes hands-bump { 30% { transform: scale(1.2) rotate(-4deg); } }
+body.hands main .seat:not(.seat-0) .seat-score:has(small) { font-size: calc(var(--score) * 0.76); }
+/* arms pass under the scores: a line of dark cloth keeps them readable */
+body.hands main:not([data-size="small"]) :is(.seat-1, .seat-2, .seat-3) :is(.seat-name, .seat-score, .seat-meta, .void-tags) { -webkit-text-stroke: 5px var(--edge); paint-order: stroke fill; }
+body.hands main .seat.turn .seat-name { -webkit-text-stroke: 0 !important; }
+/* on a phone, tabs on the edges: whatever lies on the table, these stay readable */
+body.hands main[data-size="small"] :is(.seat-2, .plaque) { translate: -50% 0; min-width: 4.4rem; padding: 0.55rem 0.8rem 0.5rem; box-sizing: border-box; border-radius: 0 0 5px 5px; background: var(--ink-l); text-align: center; }
+body.hands main[data-size="small"] :is(.seat-2, .plaque) { min-width: 3.9rem; padding: 0.4rem 0.4rem; }
+body.hands main .seat-name { white-space: nowrap; }
+body.hands main:not([data-size="small"]) :is(.seat-1, .seat-3) .seat-meta { max-width: 5.2rem; margin-inline: auto; line-height: 1.15; text-wrap: balance; white-space: normal; }
+body.hands main[data-size="small"] :is(.seat-1, .seat-3) { translate: none; min-width: 3.4rem; padding: 0.4rem 0.5rem; box-sizing: border-box; border-radius: 0 5px 5px 0; background: var(--ink-l); color: var(--cream); }
+body.hands main[data-size="small"] .seat-3 { border-radius: 5px 0 0 5px; }
+body.hands main[data-size="small"] .seat.seat-3.turn .seat-name { background: var(--cream); color: var(--ink-l); }
+body.hands main:not([data-size="small"]) .seat-0 .seat-score { font-size: var(--mine); }
+body.hands main .seat-0 .seat-name { justify-self: start; }
+body.hands main[data-size="small"] .seat-name { font-size: 0.78rem; }
+body.hands main[data-size="small"] :is(.seat-meta, .void-tags) { font-size: 0.68rem; }
+body.hands main .plaque .suit { stroke: var(--edge); stroke-width: 9; paint-order: stroke; width: 3.2rem; height: 3.2rem; margin: 0.25rem auto 0; }
+body.hands main[data-size="small"] .plaque .suit { width: 1.7rem; height: 1.7rem; }
+body.hands main .side { display: none; }
+body.hands main .dealer { position: static; display: inline-grid; margin: 0 0.4rem 0 0; width: 1.35rem; height: 1.35rem; background: var(--amber); color: var(--ink-l); box-shadow: none; font-family: var(--font-ui); font-size: 0.75rem; vertical-align: middle; }
+
+body.hands main .pill, body.hands main .pill:is(.active, .passed-info), body.hands main #why-pill { color: #cfc0c4; font-weight: 600; }
+body.hands main #hearts-pill.broken { color: #ff7a63; }
+body.hands main #turn-pill { color: var(--cream); font-weight: 900; letter-spacing: -0.035em; font-size: 1.75rem; line-height: 1; }
+body.hands main[data-size="small"] #turn-pill { font-size: 1.15rem; }
+body.hands main[data-size="small"] .status-bar { gap: 0.1rem; }
+
+/* ---- on the table ---- */
+body.hands main .trick-area { border: 4px dashed transparent; border-radius: 7%; }
+body.hands main.my-turn .trick-area { border-color: rgb(244 230 203 / 0.75); }
+body.hands main .trick-area.armed { border-color: var(--cream); box-shadow: none; background: rgb(244 230 203 / 0.16); }
+body.hands main .banner { color: var(--cream); font-weight: 700; text-shadow: none; letter-spacing: -0.015em; }
+body.hands main .banner :is(.ask, #end-text), body.hands main #end-text { font-family: var(--font-display); font-weight: 900; letter-spacing: -0.035em; }
+body.hands main .banner .sub, body.hands main #action-banner .sub { color: inherit; }
+body.hands main .banner:has(.bid-btn), body.hands main[data-size="small"] .banner:not(.at-hand) { padding: 1rem 1.1rem 1.1rem; border-radius: 6px; background: rgb(21 17 29 / 0.93); }
+body.hands main .banner:has(.bid-btn) { max-width: min(430px, calc(var(--table-w) + 72px)); }
+body.hands main[data-size="small"] .banner:not(.at-hand) { max-width: min(274px, 72vw); }
+body.hands main .banner button.ctrl-btn { border: 0; border-radius: 4px; background: var(--ink-l); color: var(--cream); box-shadow: none; font-weight: 700; }
+body.hands main .banner button.ctrl-btn.primary { background: var(--cream); color: var(--ink-l); }
+body.hands main .banner button.ctrl-btn:disabled, body.hands main .banner button.ctrl-btn.primary:disabled { background: rgb(21 17 29 / 0.5); color: rgb(244 230 203 / 0.8); }
+body.hands main .bid-btn { border: 0; border-radius: 4px; background: var(--cream); color: var(--ink-l); box-shadow: none; font-family: var(--font-display); font-weight: 900; }
+body.hands main .bid-btn small { color: #8f1626; font-family: var(--font-ui); }
+body.hands main .bid-btn:hover:not(:disabled) { background: var(--amber); color: var(--ink-l); }
+body.hands main .bid-btn:disabled { background: rgb(21 17 29 / 0.45); color: rgb(244 230 203 / 0.6); }
+body.hands main .pop { color: var(--cream); font-weight: 900; letter-spacing: -0.06em; -webkit-text-stroke: 0.2em var(--ink-l); paint-order: stroke fill; filter: none; }
+body.hands main .pop.good { color: var(--amber); -webkit-text-stroke-color: var(--ink-l); }
+
+/* ---- cards ---- */
+/* every suit has one colour: its cards wear it, and the table turns to it when the suit is led (CLOTH in scene-hands.js) */
+body.hands .tc { --paper: #f4e6cb; --half: var(--own); --r: calc(var(--cw) * 0.06); }
+body.hands .tc:has(svg.s0) { --own: #1f6b2f; } body.hands .tc:has(svg.s1) { --own: #bf5610; }
+body.hands .tc:has(svg.s2) { --own: #2f3396; } body.hands .tc:has(svg.s3) { --own: #b01c33; }
+body.hands .tc.is-off { --paper: #b9a497; --half: color-mix(in srgb, var(--own) 62%, #4a4048); }
+body.hands .tc > .tc-face { overflow: visible; background: none; border: 0; border-radius: var(--r); box-shadow: none; }
+body.hands .tc-face > svg { border-radius: var(--r); }
+body.hands .tc-face .paper { fill: var(--paper); transition: fill 160ms ease-out; }
+body.hands .tc-face .rim { fill: none; stroke: var(--paper); stroke-width: 8; transition: stroke 160ms ease-out; }      /* a card on a table of its own colour */
+body.hands .tc-face .half { fill: var(--half); transition: fill 160ms ease-out; }
+body.hands .tc-face text { font-family: var(--font-display); font-weight: 900; letter-spacing: -0.06em; }
+body.hands .tc-face .tag {
+  position: absolute; left: 46%; top: calc(var(--cw) * -0.11); min-width: calc(var(--cw) * 0.29); height: calc(var(--cw) * 0.29); padding: 0 0.3em; box-sizing: border-box; border-radius: 99px;
+  display: grid; place-items: center; background: var(--ink-l); color: var(--cream); font: 800 calc(var(--cw) * 0.17) / 1 var(--font-ui); letter-spacing: -0.03em;
+}
+body.hands .tc-face .tag.good { background: var(--amber); color: var(--ink-l); }
+body.hands .tc-face .court { transition: opacity 160ms ease-out; }
+body.hands .tc.is-off .court { opacity: 0.45; }
+body.hands .tc-shadow { border-radius: var(--r); }
+body.hands .tc-shadow.near { box-shadow: none; background: rgb(21 17 29 / 0.42); transform: translate(7%, 7%); }
+body.hands .tc-shadow.far { box-shadow: none; background: rgb(21 17 29 / 0.3); }
+body.hands .tc-back {
+  border: 0; padding: 0; border-radius: var(--r);
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-60 -84 120 168' preserveAspectRatio='none'><rect x='-60' y='-84' width='120' height='168' fill='%23f4e6cb'/><rect x='-53' y='-77' width='106' height='154' rx='3' fill='%237d1626'/><rect x='-46.5' y='-70.5' width='93' height='141' rx='2' fill='none' stroke='%23d9694f' stroke-width='2'/><path d='M0-54L36 0L0 54L-36 0Z' fill='%235a0e1c'/><path d='M0-54L36 0L0 54L-36 0ZM0-38L25 0L0 38L-25 0Z' fill='%23d9694f' fill-rule='evenodd'/><path d='M0-16L11 0L0 16L-11 0Z' fill='%23f4e6cb'/></svg>") center / 100% 100%;
+}
+body.hands .tc.is-off > .tc-face { filter: none; }
+body.hands .tc.is-picked > .tc-face { box-shadow: 0 0 0 calc(var(--cw) * 0.05) var(--amber); }
+body.hands .tc.is-new > .tc-face { box-shadow: 0 0 0 calc(var(--cw) * 0.05) #1f8a86; }
+body.hands .tc.is-winner > .tc-face { box-shadow: 0 0 0 calc(var(--cw) * 0.045) var(--amber); }
+body.hands .tc:focus-visible > .tc-face { box-shadow: 0 0 0 3px var(--ink-l), 0 0 0 6px var(--cream); }
+
+/* ---- the players, in the windows ---- */
+body.hands .portrait::before, body.hands .portrait::after { content: none; }
+body.hands :is(.mini-table, .score-sheet) .portrait { aspect-ratio: 1; }
+.hands .portrait .ground { fill: #235a49; }
+body.hands .portrait svg { overflow: hidden; border-radius: 50%; }
+.hands .portrait.us .ground { fill: #0d4650 !important; } .hands .portrait.them .ground { fill: #8f1626 !important; }
+
+/* ---- dialogs: a cream sheet on the ink ---- */
+body.hands dialog {
+  --text: #15111d; --muted: #5b4a5c; --faint: #6d5b6b; --gold: #8f1626; --gold-hi: #8f1626; --gold-lo: #15111d;
+  --border: #d3bfa3; --border-hi: #8f1626; --hairline: #e0cdb0; --field: #fffaf0; --panel: #f4e6cb; --panel-2: #ecdcbf; --panel-3: #e2ceac;
+  --cyan: #0d4650; --emerald: #14645f; --rose: #b3202c; --felt: #15111d;
+  border: 0; border-image: none; border-radius: 6px; padding: 14px; background: #f4e6cb; filter: none; box-shadow: 14px 18px 0 rgb(21 17 29 / 0.55);
+}
+body.hands dialog::backdrop { background: rgb(21 17 29 / 0.74); }
+body.hands dialog h1, body.hands #match-dialog h1 { font-weight: 900; letter-spacing: -0.04em; }
+body.hands dialog button.ctrl-btn { border-radius: 4px; box-shadow: none; font-weight: 650; }
+body.hands dialog button.ctrl-btn.primary, body.hands dialog button.ctrl-btn.primary:hover:not(:disabled) { border-color: transparent; background: var(--ink-l); color: var(--cream); box-shadow: none; }
+body.hands dialog button.ctrl-btn.primary:hover:not(:disabled) { background: #8f1626; }
+
+body.hands dialog button.ctrl-btn { border-color: transparent; background: #e2ceac; color: var(--ink-l); }
+body.hands dialog button.ctrl-btn:hover:not(:disabled) { border-color: transparent; background: #d6bd94; }
+body.hands dialog button.ctrl-btn.danger { background: none; border-color: #b3202c; color: #a11b27; }
+body.hands dialog button.ctrl-btn.icon-btn, body.hands dialog button.ctrl-btn.icon-btn:hover:not(:disabled) { background: none; color: var(--ink-l); }
+body.hands dialog button.ctrl-btn.icon-btn:hover:not(:disabled) { background: #e2ceac; }
+body.hands dialog .add-row button.ctrl-btn { border: 2px dashed rgb(21 17 29 / 0.4); background: none; }
+body.hands dialog .add-row button.ctrl-btn:hover:not(:disabled) { border-color: var(--ink-l); background: #ecdcbf; }
+body.hands dialog :is(select, input[type="text"], input[type="number"], .mp-input) { border: 1.5px solid rgb(21 17 29 / 0.32); border-radius: 4px; }
+body.hands dialog :is(button, select, input, a):focus-visible { outline: 2.5px solid #1f8a86; outline-offset: 2px; }
+body.hands dialog .title-field input#f-title { border: 0; border-bottom: 2px dashed rgb(21 17 29 / 0.28); border-radius: 0; }
+body.hands dialog .title-field input#f-title:is(:hover, :focus) { border-bottom-color: var(--hot); }
+body.hands dialog :is(h2, .b-tab strong) { font-weight: 850; letter-spacing: -0.03em; }
+body.hands .b-tab { border-radius: 4px; }
+body.hands .b-tab:hover { background: #ecdcbf; }
+body.hands .b-tab[aria-selected="true"] { background: var(--ink-l); color: var(--cream); box-shadow: none; }
+body.hands .b-tab[aria-selected="true"] small, body.hands .seg.tiles button[aria-checked="true"] small { color: #cdbccb; }
+body.hands .seg button { border: 1.5px solid rgb(21 17 29 / 0.24); border-radius: 4px; background: #fffaf0; box-shadow: none; }
+body.hands .seg.numbers button { border-radius: 0; }
+body.hands .seg button:hover:not(:disabled) { border-color: var(--ink-l); background: #ecdcbf; }
+body.hands .seg button[aria-checked="true"] { border-color: var(--ink-l); background: var(--ink-l); color: var(--cream); box-shadow: none; }
+body.hands .seg.tiles button[aria-checked="true"] > svg rect { stroke: #443654; }
+body.hands .check input { border: 2px solid var(--ink-l); border-radius: 4px; }
+body.hands .check input:checked { border-color: var(--ink-l); background-color: var(--ink-l); }
+body.hands .stepper button { border: 1.5px solid rgb(21 17 29 / 0.32); background: #e2ceac; }
+body.hands .stepper button:hover { background: #d6bd94; }
+body.hands .stepper input[type="number"] { border-inline: 0; border-radius: 0; }
+
+/* point values are poker chips; the deck lies on the green cloth */
+body.hands :is(.brush-chip, .coin) { border: 0; background: #b3202c; color: #fff6e6; box-shadow: none; font-weight: 850; }
+body.hands .brush-chip { border-radius: 50%; padding: 0; background: radial-gradient(circle, #b3202c 0 60%, transparent 61%), repeating-conic-gradient(from 12deg, #f4e6cb 0 24deg, #b3202c 24deg 60deg); box-shadow: 0 3px 0 #5c0c1c; }
+body.hands .coin.pos { background: #f2a33a; color: var(--ink-l); }
+body.hands .brush-chip.pos { background: radial-gradient(circle, #f2a33a 0 60%, transparent 61%), repeating-conic-gradient(from 12deg, #fff6e6 0 24deg, #f2a33a 24deg 60deg); color: var(--ink-l); box-shadow: 0 3px 0 #a3561c; }
+body.hands .brush-chip.zero { background: #fffaf0; color: var(--ink-l); box-shadow: 0 3px 0 #c9ae94; }
+body.hands .brush-chip[aria-pressed="true"] { outline: 3px solid var(--ink-l); outline-offset: 3px; }
+body.hands .painter-grid { border-radius: 6px; background: #235a49; box-shadow: none; }
+body.hands .paint-cell { border: 0; border-radius: 3px; background: var(--cream); color: var(--ink-l); box-shadow: 2px 3px 0 rgb(21 17 29 / 0.38); }
+body.hands .paint-cell .pc-rank { font-weight: 900; }
+
+body.hands { --art-paper: #f4e6cb; --art-edge: #15111d; --art-red: #c42a22; --art-black: #15111d; --art-s0: #1f6b2f; --art-s1: #bf5610; --art-s2: #2f3396; --art-s3: #b01c33; --art-cloth: #235a49; --art-rim: #15111d; --art-line: #f4e6cb; --art-seat: #f2a33a; --art-us: #1f8a86; --art-them: #e23a2c; --art-dot: #15111d; --art-back: #15111d; --art-lattice: #1f8a86; }
+body.hands .seg.tiles svg > rect { rx: 21px; }
+
+/* the little table and the score sheet */
+body.hands .mini-table { border-radius: 50%; background: #235a49; box-shadow: inset 0 0 0 9px #17392f, 0 0 0 5px var(--ink-l), 5px 11px 0 3px rgb(21 17 29 / 0.25); }
+body.hands .mini-mid { color: var(--cream); }
+body.hands .score-sheet .best, body.hands .standings-table tr.winner-row td { background: #ecd3a0; }
+body.hands .score-sheet .portrait { margin-bottom: 0.45rem; }
+body.hands .moon-line { color: #14645f; }
+
+body.hands .side.us { background: #0d4650; } body.hands .side.them { background: #b3202c; }
+
+/* ---- side panel and menus ---- */
+body.hands .sidebar .link-btn { border: 0; border-radius: 4px; background: var(--plum); color: var(--amber); font-family: var(--font-ui); font-weight: 650; box-shadow: none; }
+body.hands .sidebar .link-btn:hover { background: #443654; color: var(--cream); }
+body.hands .sidebar .panel-card > * { --gold: var(--amber); }
+body.hands .sidebar :is(.team-tag.t0) { background: #0d4650; border-color: transparent; color: #cdeee8; }
+body.hands .sidebar :is(.team-tag.t1) { background: #8f1626; border-color: transparent; color: #ffe0d4; }
+body.hands .rule-headline-bar { border: 0; border-radius: 4px; background: var(--plum); color: var(--amber); }
+body.hands .sidebar .quick-rules { color: #ded0d6; }
+body.hands .solver-row input { accent-color: var(--hot); }
+@media (max-width: 640px), (max-height: 480px) {
+  body.hands.menu-open::before { background: rgb(21 17 29 / 0.72); }
+  body.hands .app-bar .controls { background: var(--ink-l); box-shadow: 0 10px 0 rgb(21 17 29 / 0.4); }
+  body.hands .app-bar .controls :is(button.ctrl-btn, select), body.hands .rules-strip #preset-select, body.hands .game-tools button.ctrl-btn { border-color: transparent; background-color: var(--plum); }
+  body.hands .rules-strip #preset-select { background: var(--plum); border-radius: 4px; }
+}
+
+
+/* ---- suits, wherever they are named ----
+   On paper a suit is the colour of its cards; on anything dark, the same colour turned up. */
+body.hands { --su0: #7ed08b; --su1: #ffa259; --su2: #a5a9ff; --su3: #ff8496; }
+body.hands :is(dialog, .paint-cell) { --su0: #1f6b2f; --su1: #bf5610; --su2: #2f3396; --su3: #b01c33; }
+body.hands :is(.painter-grid, .mini-mid, .seg button[aria-checked="true"], .b-tab[aria-selected="true"]) { --su0: #7ed08b; --su1: #ffa259; --su2: #a5a9ff; --su3: #ff8496; }
+body.hands .painter-grid .paint-cell { --su0: #1f6b2f; --su1: #bf5610; --su2: #2f3396; --su3: #b01c33; }
+body.hands :is(.su, .paint-cell).s0 { color: var(--su0); } body.hands :is(.su, .paint-cell).s1 { color: var(--su1); }
+body.hands :is(.su, .paint-cell).s2 { color: var(--su2); } body.hands :is(.su, .paint-cell).s3 { color: var(--su3); }
+body.hands .suit.s0 { fill: var(--su0); } body.hands .suit.s1 { fill: var(--su1); } body.hands .suit.s2 { fill: var(--su2); } body.hands .suit.s3 { fill: var(--su3); }
+body.hands .su { font-weight: 700; white-space: nowrap; }

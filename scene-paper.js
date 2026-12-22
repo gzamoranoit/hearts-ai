@@ -599,5 +599,6 @@
     }
   }
 
+  PaperScene.kit = { SUIT, FACE, DEEP, COURT, BURST, Spring, eye };     // shared with scene-turf.js
   window.PaperScene = PaperScene;
 })();

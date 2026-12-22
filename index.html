@@ -5,19 +5,27 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Classic Hearts · Trick-Taking Arena</title>
   <link rel="preload" href="./fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23f4e6cb'/%3E%3Cpath d='M64 0v52a12 12 0 0 1-12 12H0Z' fill='%23e23a2c'/%3E%3Cpath d='M20 7C15 15 6 18 6 26c0 6 7 8 11 4l-2 7h10l-2-7c4 4 11 2 11-4 0-8-9-11-14-19Z' fill='%2315111d'/%3E%3Cpath d='M44 58C40 51 30 47 30 39c0-6 11-8 14-1 3-7 14-5 14 1 0 8-10 12-14 19Z' fill='%23f4e6cb'/%3E%3C/svg%3E" />
+  <meta name="theme-color" content="#15111d" />
   <link rel="stylesheet" href="./theme.css" />
   <link rel="stylesheet" href="./table.css" />
   <link rel="stylesheet" href="./classic.css" id="look-classic" />
   <link rel="stylesheet" href="./paper.css" id="look-paper" />
+  <link rel="stylesheet" href="./turf.css" />
+  <link rel="stylesheet" href="./hands.css" />
   <script>
-    // Two looks share one table. Classic is the default; ?look=paper shows the other.
-    const LOOK = new URLSearchParams(location.search).get("look") === "paper" ? "paper" : "classic";
+    // The two themes people can pick are in looks.js; ?look=turf and ?look=paper show two older experiments.
+    const ASKED = new URLSearchParams(location.search).get("look");
+    const LOOK = ["turf", "paper"].includes(ASKED) ? ASKED : null;
     document.getElementById(LOOK === "paper" ? "look-classic" : "look-paper").disabled = true;
   </script>
   <script src="./sfx.js"></script>
   <script src="./table.js"></script>
   <script src="./scene-classic.js"></script>
   <script src="./scene-paper.js"></script>
+  <script src="./scene-turf.js"></script>
+  <script src="./scene-hands.js"></script>
+  <script src="./looks.js"></script>
   <style>
     /* ---- Classic Hearts: page layout (shared look lives in theme.css) ---- */
 
@@ -628,8 +636,8 @@
       });
     }
 
-    const Look = LOOK === "paper" ? PaperScene : ClassicScene;
-    const SEAT_LABEL = { West: Look.animal(1), North: Look.animal(2), East: Look.animal(3) };
+    const OLD = { paper: PaperScene, turf: TurfScene }[LOOK];
+    const SEAT_LABEL = OLD ? { West: OLD.animal(1), North: OLD.animal(2), East: OLD.animal(3) } : {};
 
     // "West (L6 Boss ...)" -> "West" or "Fox"; a friend keeps the name they typed
     function shortName(name) {
@@ -714,40 +722,13 @@
       }
     });
 
-    function render(snap, overrideTrick = null, winnerSeat = null) {
-      state = snap;
-      if (snap.done && snap.completed_hand_log) {
-        recordCompletedHand(snap);
-      }
-      updateLogButtons();
-      populateBotSelect(snap.bots_available, snap.opponent_key);
-
+    // What the table has to say about this moment: scores, whose turn, who took it.
+    function announce(snap, winnerSeat) {
       const isPassing = snap.phase === "pass";
       const passSubmitted = Boolean(snap.viewer_pass_submitted);
-      if (!isPassing || passSubmitted) selectedPass.clear();
-      const isGuest = Boolean(mp && mp.mode === "guest");
-      botSelect.disabled = isGuest;
-      newMatchBtn.disabled = isGuest;
-
-      document.getElementById("hand-pill").textContent =
-        `Hand ${snap.hand_number} · first to ${snap.match_target}`;
-
-      const trickPill = document.getElementById("trick-pill");
-      trickPill.textContent = `Hand ${snap.hand_number} · trick ${Math.min(snap.trick_index + 1, 13)} of 13`;
-      trickPill.hidden = isPassing || snap.done;
-
       const heartsPill = document.getElementById("hearts-pill");
-      heartsPill.textContent = snap.hearts_broken ? "♥ Hearts Broken" : "Hearts Unbroken";
+      heartsPill.innerHTML = Looks.tintText(snap.hearts_broken ? "♥ Hearts Broken" : "Hearts Unbroken");
       heartsPill.classList.toggle("broken", snap.hearts_broken);
-
-      // Show private reminder of the 3 cards you passed this hand
-      if (!isPassing && snap.passed_cards && snap.passed_cards.length === 3 && snap.passed_to_name) {
-        const listStr = snap.passed_cards.map((c) => `${c.rank_symbol}${c.suit_symbol}`).join(" ");
-        passedPill.textContent = `Passed to ${shortName(snap.passed_to_name)}: ${listStr}`;
-        passedPill.hidden = false;
-      } else {
-        passedPill.hidden = true;
-      }
 
       const turnPill = document.getElementById("turn-pill");
       if (snap.match_done && winnerSeat === null) {
@@ -780,18 +761,6 @@
         turnPill.textContent = `${shortName(snap.names[snap.current_player])} is thinking...`;
       }
 
-      // Passing banner
-      if (isPassing && !passSubmitted && !busy) {
-        passText.textContent =
-          `Pick 3 cards to give ${shortName(snap.passed_to_name)}`;
-        confirmPassBtn.textContent = selectedPass.size === 3 ? `Give them to ${shortName(snap.passed_to_name)}` : `${selectedPass.size} of 3 picked`;
-        confirmPassBtn.disabled = selectedPass.size !== 3;
-        clearPassBtn.disabled = selectedPass.size === 0;
-        passBanner.hidden = false;
-      } else {
-        passBanner.hidden = true;
-      }
-
       // Seats (0=South/You, 1=West, 2=North, 3=East)
       const total = totals(snap);
       for (let p = 0; p < 4; p++) {
@@ -803,11 +772,57 @@
           <div class="seat-name" title="${escapeHtml(snap.names[p])}">${escapeHtml(shortName(snap.names[p]))}</div>
           <div class="seat-score${bump ? " bump" : ""}">${total[p]}</div>
           <div class="seat-meta">${snap.scores[p] ? `${snap.scores[p]} this hand` : ""}</div>
-          <div class="void-tags">${voids ? `no ${voids}` : ""}</div>
+          <div class="void-tags">${voids ? Looks.tint(`no ${voids}`) : ""}</div>
         `;
         if (seatEl.dataset.html !== html.replace(" bump", "")) seatEl.innerHTML = html;
         seatEl.dataset.html = html.replace(" bump", "");
         seatEl.dataset.total = total[p];
+      }
+    }
+
+    let lastDrawn = [];
+    function render(snap, overrideTrick = null, winnerSeat = null) {
+      lastDrawn = [overrideTrick, winnerSeat];
+      state = snap;
+      if (snap.done && snap.completed_hand_log) {
+        recordCompletedHand(snap);
+      }
+      updateLogButtons();
+      populateBotSelect(snap.bots_available, snap.opponent_key);
+
+      const isPassing = snap.phase === "pass";
+      const passSubmitted = Boolean(snap.viewer_pass_submitted);
+      if (!isPassing || passSubmitted) selectedPass.clear();
+      const isGuest = Boolean(mp && mp.mode === "guest");
+      botSelect.disabled = isGuest;
+      newMatchBtn.disabled = isGuest;
+
+      document.getElementById("hand-pill").textContent =
+        `Hand ${snap.hand_number} · first to ${snap.match_target}`;
+
+      const trickPill = document.getElementById("trick-pill");
+      trickPill.textContent = `Hand ${snap.hand_number} · trick ${Math.min(snap.trick_index + 1, 13)} of 13`;
+      trickPill.hidden = isPassing || snap.done;
+
+      // Show private reminder of the 3 cards you passed this hand
+      if (!isPassing && snap.passed_cards && snap.passed_cards.length === 3 && snap.passed_to_name) {
+        const listStr = snap.passed_cards.map((c) => `${c.rank_symbol}${c.suit_symbol}`).join(" ");
+        passedPill.innerHTML = Looks.tintText(`Passed to ${shortName(snap.passed_to_name)}: ${listStr}`);
+        passedPill.hidden = false;
+      } else {
+        passedPill.hidden = true;
+      }
+
+      // Passing banner
+      if (isPassing && !passSubmitted && !busy) {
+        passText.textContent =
+          `Pick 3 cards to give ${shortName(snap.passed_to_name)}`;
+        confirmPassBtn.textContent = selectedPass.size === 3 ? `Give them to ${shortName(snap.passed_to_name)}` : `${selectedPass.size} of 3 picked`;
+        confirmPassBtn.disabled = selectedPass.size !== 3;
+        clearPassBtn.disabled = selectedPass.size === 0;
+        passBanner.hidden = false;
+      } else {
+        passBanner.hidden = true;
       }
 
       // Center trick slots
@@ -835,14 +850,17 @@
         endBanner.hidden = true;
       }
 
-      scene.update({
-        totals: total,
+      const scenery = {
+        totals: totals(snap),
         handSizes: snap.hand_sizes,
         trick: trickToShow,
         turn: snap.done || isPassing || winnerSeat !== null ? null : snap.current_player,
         passing: isPassing && !passSubmitted,
         passTo: snap.passed_to ?? null,
-      });
+      };
+      // results, and your turn, are not announced while the cards they depend on are still in the air
+      const wait = winnerSeat !== null || scenery.turn === 0;
+      scene.update(wait ? { ...scenery, turn: null } : scenery);
       if (winnerSeat === null && lastTrick && !trickToShow.length) scene.took(lastTrick.seat, lastTrick.points);
       lastTrick = winnerSeat === null ? null : { seat: winnerSeat, points: trickPoints(trickToShow) };
 
@@ -864,24 +882,30 @@
         passTo: snap.passed_to ?? null,
         myTurn,
       });
+      table.tell(() => {
+        announce(snap, winnerSeat);
+        if (wait) scene.update(scenery);
+      }, wait);
     }
 
     /* ---- The look: draws the table and says where cards go ---- */
     let lastTrick = null;
     const mainEl = document.querySelector("main");
     const trickAreaEl = document.querySelector(".trick-area");
-    const scene = new Look({
+    const sceneParts = {
       main: mainEl,
       seats: [0, 1, 2, 3].map((p) => document.getElementById(`seat-${p}`)),
       trickArea: trickAreaEl,
       hud: document.querySelector(".hud"),
-    });
+    };
+    let scene = OLD ? new OLD(sceneParts) : Looks.build(sceneParts);
 
     const table = new CardTable({
       main: mainEl,
       handRow,
       trickArea: trickAreaEl,
       geometry: (twoRows) => scene.geometry(twoRows),
+      carrier: () => scene,
       markup: (card) => scene.card(card),
       faceClass: () => "",
       label: (card, { received, playable }) =>
@@ -892,14 +916,19 @@
     });
 
     window.arenaTable = table;
+    if (!OLD) Looks.offer((name) => {        // a new theme, mid-game: same cards, new room
+      scene = Looks.build(sceneParts, name);
+      table.redress();
+      if (state) render(state, ...lastDrawn);
+    });
 
     /* ---- Quick play ---- */
     const SPEED_KEY = "trick_arena_quick_play_v1";
     const speedToggle = document.getElementById("speed-toggle");
     let quick = false;
     const pace = (ms) => (quick ? ms * 0.4 : ms);
-    // Long enough for the last card to land and be read; longer when it hurts.
-    const trickHold = (trick) => (trickPoints(trick) ? 1250 : 1000);
+    // Once the last card is down, long enough to read it; longer when it hurts.
+    const trickHold = (trick) => (trickPoints(trick) ? 850 : 620);
 
     function setQuick(v) {
       quick = v;
@@ -982,6 +1011,7 @@
     async function pauseIfTrickFinished(snap, token) {
       if (snap.trick_just_finished && snap.last_completed_trick) {
         render(snap, snap.last_completed_trick, snap.last_trick_winner);
+        await table.landed();
         await sleep(pace(trickHold(snap.last_completed_trick)));
         if (token !== runToken) return false;
         render(snap);
@@ -1073,6 +1103,7 @@
       if (snap.trick_just_finished && snap.last_completed_trick) {
         busy = true;
         render(snap, snap.last_completed_trick, snap.last_trick_winner);
+        await table.landed();
         await sleep(trickHold(snap.last_completed_trick));
         if (tok !== mpSnapToken) return;
         busy = false;

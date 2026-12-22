@@ -277,7 +277,7 @@
       this.g = null;
     }
 
-    static suit(s) { return `<svg class="suit" viewBox="0 0 100 100" aria-hidden="true"><path d="${SUIT[s]}"/></svg>`; }
+    static suit(s) { return `<svg class="suit s${s}" viewBox="0 0 100 100" aria-hidden="true"><path d="${SUIT[s]}"/></svg>`; }
     static cameo(p) { return cameo(p); }
     static animal(p) { return ["You", "West", "North", "East"][p]; }
 
@@ -427,6 +427,7 @@
     card(card) { return face(card.rank, card.suit, card.rank_symbol, card.tag); }
   }
 
+  ClassicScene.DEFS = DEFS;       // the windows use its portraits whatever the look
   window.ClassicScene = ClassicScene;
 })();
 

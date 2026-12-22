@@ -1,0 +1,138 @@
+/* =====================================================================
+   The "Turf war" look (see scene-turf.js), laid over classic.css.
+   Flat hot colour, cream cut edges, heavy numbers. Windows that open over
+   the table keep the ivory card stock.
+   ===================================================================== */
+body.turf { --ink-p: #2b1158; --cream: #fff6e3; background: var(--ink-p); }
+body.turf main { background: var(--ink-p); }
+
+/* ---- header ---- */
+body.turf :is(.app-bar, .rules-strip) { background: #1d0b40; box-shadow: none; }
+body.turf .rules-strip { border-top: 1px solid rgb(255 255 255 / 0.09); }
+body.turf .brand-name { font-family: var(--font-ui); font-weight: 850; letter-spacing: -0.03em; color: var(--cream); }
+body.turf .brand-name em { color: #ffd12e; font-style: normal; }
+body.turf .brand-mark { color: #ffd12e; }
+body.turf .brand-mark .h { color: #ff6a3d; }
+body.turf .mode-switch a { color: #c9b8ee; }
+body.turf .mode-switch a[aria-current="page"] { color: var(--cream); }
+body.turf .mode-switch a[aria-current="page"]::after { background: #ffd12e; }
+body.turf :is(.app-bar, .rules-strip) button.ctrl-btn { color: #eadffc; border-color: transparent; background: rgb(255 255 255 / 0.1); box-shadow: none; font-weight: 650; }
+body.turf :is(.app-bar, .rules-strip) button.ctrl-btn:hover:not(:disabled) { background: rgb(255 255 255 / 0.2); color: #fff; }
+body.turf :is(.app-bar, .rules-strip) button.ctrl-btn svg { color: #ffd12e; }
+body.turf :is(.app-bar, .rules-strip) button.ctrl-btn.primary, body.turf #speed-toggle[aria-pressed="true"] { background: #ffd12e; color: var(--ink-p); }
+body.turf #speed-toggle[aria-pressed="true"] svg { color: var(--ink-p); }
+body.turf :is(.app-bar, .rules-strip, .sidebar) select { background-color: #2f1663; border-color: transparent; color: var(--cream); }
+body.turf .rules-strip #preset-select { background: none; font-family: var(--font-ui); font-weight: 850; letter-spacing: -0.035em; color: var(--cream); }
+body.turf .rules-pills .pill { color: #c9b8ee; }
+body.turf .rules-pills .pill + .pill::before { background: #ff6a3d; }
+body.turf #menu-btn { color: #ffd12e; }
+body.turf .sidebar { background: #1d0b40; border-left: 0; box-shadow: none; --gold-hi: #ffd12e; --field: #2f1663; --muted: #c9b8ee; --faint: #a895d6; }
+body.turf .sidebar .panel-card { border-image: none; border: 0; padding: 0.9rem 1rem; border-radius: 10px; background: #2b1158; }
+body.turf .sidebar .panel-card h2 { font-family: var(--font-ui); font-weight: 800; }
+
+/* ---- the room ---- */
+.turf .scene .cast { fill: #160636; stroke: #160636; stroke-width: 26; opacity: 0.3; transform: translate(4px, 11px); }
+.turf .scene .ply { fill: #fff6e3; stroke: #fff6e3; stroke-width: 18; stroke-linejoin: round; }
+.turf main[data-size="small"] .scene .ply { stroke-width: 9; }
+.turf main[data-size="small"] .scene .cast { stroke-width: 12; transform: translate(2px, 5px); }
+.turf .fur { opacity: 0.42; }
+.turf .scene .lead path, .turf .scene .lead.on path { opacity: 1; transform: none; transition: none; }
+.turf .scene .arrow path { fill: #4a1f96; stroke: none; opacity: 1; }
+body.turf main:has(.banner:not([hidden], .at-hand)) .arrow path { opacity: 1; }
+.turf .grain {
+  position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0.34; mix-blend-mode: multiply;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .3  0 0 0 0 .2  0 0 0 0 .4  .9 0 0 0 -.28'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>") 0 0 / 240px;
+}
+
+/* ---- faces ---- */
+.turf .breath { animation: turf-breath 3.6s ease-in-out infinite alternate; }
+.turf .head[data-p="1"] .breath { animation-duration: 4.1s; }
+.turf .head[data-p="3"] .breath { animation-duration: 4.7s; }
+@keyframes turf-breath { from { transform: translateY(-3px); } to { transform: translateY(5px); } }
+.turf .head :is(.lid, .mouth) { opacity: 0; }
+.turf .head.blinking .lid.blink,
+.turf .head[data-mood="idle"] .lid.idle,
+.turf .head[data-mood="cross"] .lid.cross,
+.turf .head[data-mood="worry"] .lid.worry,
+.turf .head[data-mood="happy"] .lid.happy,
+.turf .head:is([data-mood="idle"], [data-mood="awake"]) .mouth.flat,
+.turf .head[data-mood="happy"] .mouth.smile,
+.turf .head:is([data-mood="cross"], [data-mood="worry"]) .mouth.frown { opacity: 1; }
+.turf .jaw { transition: transform 220ms cubic-bezier(0.3, 1.5, 0.5, 1); transform-origin: -300px 60px; }
+.turf .head[data-mood="awake"] .jaw { transform: rotate(3deg); }
+.turf .brow { transition: transform 220ms cubic-bezier(0.3, 1.5, 0.5, 1); }
+.turf .head[data-mood="cross"] .brow { transform: translateY(34px); }
+.turf .head:is([data-mood="awake"], [data-mood="worry"]) .brow { transform: translateY(-16px); }
+
+/* ---- names and scores, printed on the walls ---- */
+body.turf main :is(.seat, .plaque) { min-width: 0; padding: 0; border: 0; border-image: none; line-height: 1; }
+body.turf main :is(.seat-0, .seat-2) { translate: none; text-align: left; }
+body.turf main .plaque { translate: -100% 0; text-align: right; }
+body.turf main.no-north .plaque { translate: -50% 0; text-align: center; }
+body.turf main .seat-name { display: inline-block; color: inherit; font-size: 1.12rem; font-weight: 800; letter-spacing: -0.025em; }
+body.turf main .seat-score { margin: 0; color: inherit; font-family: var(--font-ui); font-size: var(--score); font-weight: 900; letter-spacing: -0.065em; line-height: 0.98; white-space: nowrap; }
+body.turf main .seat-score small { color: inherit; font-size: 0.5em; font-weight: 850; letter-spacing: -0.03em; }
+body.turf main :is(.seat-meta, .void-tags) { color: inherit; font-weight: 700; font-size: 0.86rem; }
+body.turf main .seat.turn .seat-name { margin: -0.2rem -0.5rem; padding: 0.2rem 0.5rem; border-radius: 5px; background: var(--cream); color: var(--ink-p); }
+body.turf main .seat-0 .seat-name { justify-self: start; }
+body.turf main .seat-0.turn .seat-name { margin-left: 0; background: var(--ink-p); color: #ffd12e; }
+body.turf main .seat-score.bump { animation: turf-bump 420ms cubic-bezier(0.3, 1.6, 0.5, 1); }
+@keyframes turf-bump { 30% { transform: scale(1.24) rotate(-4deg); } }
+body.turf main:not([data-size="small"]) .seat-0 .seat-score { font-size: var(--mine); }
+body.turf main[data-size="small"] .seat-name { font-size: 0.82rem; }
+body.turf main[data-size="small"] :is(.seat-meta, .void-tags) { font-size: 0.7rem; }
+body.turf main .plaque .suit { fill: currentColor; width: 3.4rem; height: 3.4rem; margin: 0.2rem 0 0 auto; }
+body.turf main.no-north .plaque .suit { margin-inline: auto; }
+body.turf main[data-size="small"] .plaque .suit { width: 1.9rem; height: 1.9rem; }
+body.turf main .side { display: none; }
+body.turf main .dealer { position: static; display: inline-grid; float: right; margin-left: 0.4rem; background: var(--ink-p); color: #ffd12e; box-shadow: none; font-family: var(--font-ui); }
+
+body.turf main .pill, body.turf main .pill:is(.active, .broken, .passed-info), body.turf main #why-pill { color: var(--ink-p); font-weight: 650; }
+body.turf main #hearts-pill.broken { color: #c4104f; }
+body.turf main #turn-pill { color: var(--ink-p); font-family: var(--font-ui); font-weight: 900; letter-spacing: -0.045em; font-size: 1.7rem; line-height: 1; }
+body.turf main[data-size="small"] #turn-pill { font-size: 1.12rem; }
+
+/* ---- on the table ---- */
+body.turf main .trick-area { border: 4px dashed transparent; border-radius: 10%; }
+body.turf main.my-turn .trick-area { border-color: rgb(255 246 227 / 0.6); }
+body.turf main .trick-area.armed { border-color: var(--cream); box-shadow: none; background: rgb(255 246 227 / 0.16); }
+body.turf main .banner { color: var(--on-floor); font-weight: 750; text-shadow: none; letter-spacing: -0.02em; }
+body.turf main .banner.at-hand { color: var(--ink-p); }
+body.turf main .banner :is(.ask, #end-text), body.turf main #end-text { font-family: var(--font-ui); font-weight: 900; letter-spacing: -0.05em; }
+body.turf main .banner .sub, body.turf main #action-banner .sub { color: inherit; }
+body.turf main[data-size="small"] .banner:not(.at-hand) { max-width: var(--table-w); }
+body.turf main .banner button.ctrl-btn { border: 0; background: var(--cream); color: var(--ink-p); box-shadow: none; font-weight: 750; }
+body.turf main .banner button.ctrl-btn.primary { background: #ffd12e; color: var(--ink-p); }
+body.turf main .banner.at-hand button.ctrl-btn.primary { background: var(--ink-p); color: #ffd12e; }
+body.turf main .banner button.ctrl-btn:disabled, body.turf main .banner button.ctrl-btn.primary:disabled { background: rgb(255 246 227 / 0.2); color: var(--on-floor); }
+body.turf main .bid-btn { border: 0; background: var(--cream); color: var(--ink-p); box-shadow: none; font-family: var(--font-ui); font-weight: 850; }
+body.turf main .bid-btn small { color: #6a35c9; }
+body.turf main .bid-btn:hover:not(:disabled) { background: #ffd12e; color: var(--ink-p); }
+body.turf main .bid-btn:disabled { background: rgb(255 246 227 / 0.18); color: rgb(255 246 227 / 0.6); }
+
+body.turf main .pop { color: #fff; font-family: var(--font-ui); font-weight: 900; letter-spacing: -0.08em; -webkit-text-stroke: 0.1em #e6126d; filter: none; }
+body.turf main .pop.good { color: var(--ink-p); -webkit-text-stroke-color: #ffd12e; }
+
+/* ---- cards ---- */
+body.turf .tc > .tc-face { overflow: visible; background: none; border: 0; border-radius: calc(var(--cw) * 0.1); box-shadow: none; }
+body.turf .tc-face > svg:first-child { border-radius: calc(var(--cw) * 0.1); }
+body.turf .tc-face::after { content: ""; position: absolute; inset: 0; border-radius: calc(var(--cw) * 0.1); border: calc(var(--cw) * 0.045) solid var(--cream); pointer-events: none; transition: border-color 140ms ease-out; }
+body.turf .tc-face text { font-family: var(--font-ui); font-weight: 900; letter-spacing: -0.06em; }
+body.turf .tc-face .sting { position: absolute; z-index: 1; left: 48%; top: -9%; width: 42%; height: auto; overflow: visible; }
+body.turf .tc-shadow { border-radius: calc(var(--cw) * 0.1); }
+body.turf .tc-shadow.near { box-shadow: none; background: rgb(22 6 54 / 0.3); transform: translate(5%, 4%); }
+body.turf .tc-shadow.far { box-shadow: none; background: rgb(22 6 54 / 0.24); }
+body.turf .tc-back {
+  border: calc(var(--cw) * 0.045) solid var(--cream); border-radius: calc(var(--cw) * 0.1);
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 140'><rect width='100' height='140' fill='%232b1158'/><path d='M0 0H100L0 100Z' fill='%23ff6a3d'/><circle cx='50' cy='70' r='24' fill='%23ffd12e'/><circle cx='50' cy='70' r='10' fill='%232b1158'/></svg>") center / cover;
+}
+body.turf .tc.is-off > .tc-face { filter: none; }
+body.turf .tc.is-off > .tc-face::after { background: rgb(43 17 88 / 0.46); border-color: #cdbfd2; }
+body.turf .tc:is(.is-picked, .is-new) > .tc-face { box-shadow: none; }
+body.turf .tc.is-picked > .tc-face::after { border-color: #6a35c9; border-width: calc(var(--cw) * 0.08); }
+body.turf .tc.is-new > .tc-face::after { border-color: #17b384; border-width: calc(var(--cw) * 0.08); }
+body.turf .tc.is-winner > .tc-face { box-shadow: none; }
+body.turf .tc.is-winner > .tc-face::after { border-color: #ffd12e; border-width: calc(var(--cw) * 0.08); }
+body.turf .tc:focus-visible > .tc-face { box-shadow: 0 0 0 4px var(--ink-p), 0 0 0 7px var(--cream); }
+
+@media (prefers-reduced-motion: reduce) { .turf .breath { animation: none; } }

@@ -305,6 +305,10 @@ main[data-size="small"] .index { transform: scale(1.22); transform-origin: 12px 
   .classic dialog h1, .classic #match-dialog h1 { font-size: 1.45rem; }
 }
 
+/* ---- changing theme: the new one spreads out over the old ---- */
+.theme-swap::view-transition-old(root), .theme-swap::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+.theme-swap::view-transition-new(root) { z-index: 1; }
+
 /* ---- phones: one line on top, the rest behind the Menu button ---- */
 #menu-btn, #hud-game { display: none; }
 @media (max-width: 640px), (max-height: 480px) {
@@ -327,11 +331,11 @@ main[data-size="small"] .index { transform: scale(1.22); transform-origin: 12px 
     order: 0; inline-size: auto; max-inline-size: none; min-inline-size: 0; min-block-size: 46px; padding: 0 0.8rem; justify-content: center; gap: 0.5rem;
     border: 1px solid #80602d; font-size: 0.92rem; font-weight: 600;
   }
-  .classic .app-bar .controls :is(#bot-select, #new-match-btn, #mp-btn, #btn-mp) { grid-column: 1 / -1; }
+  .classic .app-bar .controls :is(#bot-select, #new-match-btn, #mp-btn), .classic .app-bar .controls:has(#bot-select) #theme-btn { grid-column: 1 / -1; }
   .classic .app-bar .controls #bot-select { max-inline-size: none; min-block-size: 46px; }
   .classic #sfx-toggle::after { content: "Sound off"; }
   .classic #sfx-toggle[aria-pressed="true"]::after { content: "Sound on"; }
   .classic #speed-toggle::after { content: "Quick play"; }
-  @media (min-width: 641px) { .classic .app-bar .controls:has(#btn-mp) { grid-template-columns: repeat(3, 1fr); } .classic .app-bar .controls #btn-mp { grid-column: auto; } }
+  @media (min-width: 641px) { .classic .app-bar .controls:has(#btn-mp) { grid-template-columns: repeat(4, 1fr); } .classic .app-bar .controls #btn-mp { grid-column: auto; } }
   main[data-size="small"] #why-pill:empty + #hud-game { display: inline; }
 }

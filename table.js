@@ -11,6 +11,11 @@
    geometry(twoRows) (optional) returns where everything goes; without it the
    anchors are read from the page. With it, cards nobody can see shrink
    away into their owner instead of lying face down.
+   carrier() (optional) returns something with carry(card, now) and rake(cards,
+   seat, now): while carry answers with a place, that is where the card is.
+   table.tell(fn, wait)  say something about the cards: now, or (wait) once every card
+                         on its way to the trick has landed; a newer call replaces it
+   await table.landed()  resolves when those cards are down
    await table.idle()    resolves once a deal or a pass has played out
    table.setFast(bool)   quick play
 
@@ -46,6 +51,8 @@
       this.timing = { first: 120, gather: 280, step: 13, flight: 200, flip: 18, tail: 60 };
       this.lastWinner = 0;
       this.trickCount = 0;
+      this.won = [0, 0, 0, 0];  // tricks taken this hand
+      this.waiting = [];        // whoever is waiting for the cards to land
       this.anchors = null;
       this.fast = false;
       this.raf = 0;
@@ -68,6 +75,45 @@
     idle() {
       const ms = Math.max(this.lockUntil, this.holdUntil) - performance.now();
       return ms > 0 ? new Promise((r) => setTimeout(r, ms)) : Promise.resolve();
+    }
+
+    get airborne() { return this.cards.some((c) => c.zone === "trick" && c.landing); }
+
+    tell(fn, wait = false) {
+      clearTimeout(this.tellTimer);
+      this.telling = null;
+      if (!wait || !this.airborne) return fn();
+      this.telling = fn;
+      this.tellTimer = setTimeout(() => this.touchdown(true), 2500);   // a hidden page never lands anything
+    }
+
+    landed() {
+      if (!this.airborne) return Promise.resolve();
+      return new Promise((r) => { this.waiting.push(r); setTimeout(r, 2500); });
+    }
+
+    // A card came down. If it was the last one up, say what there is to say.
+    touchdown(force = false) {
+      if (this.airborne && !force) return;
+      clearTimeout(this.tellTimer);
+      const fn = this.telling;
+      this.telling = null;
+      fn?.();
+      for (const r of this.waiting.splice(0)) r();
+      if (this.view && this.hushed) { this.point(); this.layout(); }
+    }
+
+    // The winning card, and the cards you can play, are only pointed out once the table is still.
+    // (Your cards do work before that.)
+    point() {
+      const { myTurn, winnerSeat } = this.view;
+      this.hushed = (myTurn || winnerSeat !== null) && this.airborne;
+      this.pointing = myTurn && !this.hushed;
+      this.crowned = this.hushed ? null : winnerSeat;
+      for (const c of this.cards) {
+        c.el.classList.toggle("is-off", this.pointing && c.zone === "hand" && !c.legal);
+        c.el.classList.toggle("is-winner", c.zone === "trick" && this.crowned === c.seat);
+      }
     }
 
     /* ---------- card objects ---------- */
@@ -108,6 +154,13 @@
       c.card = card;
       c.face.className = "tc-face card" + this.faceClass(card);
       c.face.innerHTML = this.markup(card);
+    }
+
+    // The look changed: print every face again and measure the table afresh.
+    redress() {
+      for (const c of this.cards) if (c.card) c.face.innerHTML = this.markup(c.card);
+      this.cw = 0;
+      this.layout();
     }
 
     clearIdentity(c) {
@@ -163,10 +216,8 @@
         c.picked = picked;
         c.el.classList.toggle("in-hand", inHand);
         c.el.classList.toggle("is-legal", legal);
-        c.el.classList.toggle("is-off", inHand && view.myTurn && !legal);
         c.el.classList.toggle("is-picked", picked);
         c.el.classList.toggle("is-new", Boolean(spec) && view.received.has(c.id));
-        c.el.classList.toggle("is-winner", c.zone === "trick" && view.winnerSeat === c.seat);
         c.el.tabIndex = inHand ? 0 : -1;
         if (inHand && spec) {
           c.el.removeAttribute("aria-hidden");
@@ -182,7 +233,9 @@
         }
       }
       this.orderDom();
+      this.point();
       this.layout();
+      if (this.hushed && !this.airborne) { this.point(); this.layout(); }     // reduced motion: down already
     }
 
     // Keep tab order equal to hand order without disturbing focus.
@@ -200,6 +253,7 @@
       this.drag = null;
       this.hover = -1;
       this.trickCount = 0;
+      this.won = [0, 0, 0, 0];
       const now = performance.now();
       const T = this.tempo;
       const seen = this.cards.some((c) => c.zone !== "deck");
@@ -321,6 +375,7 @@
     }
 
     sweep(leaving, now, T) {
+      this.won[this.lastWinner]++;
       leaving.forEach((c, i) => {
         this.move(c, "pile", this.lastWinner);
         c.order = this.trickCount * 4 + i;
@@ -328,6 +383,7 @@
         c.pack = T ? { x: (i - 1.5) * 3, y: (1.5 - i) * 3, r: (i - 1.5) * 3 } : null;
         c.forget = true;
       });
+      if (T) this.carrier?.()?.rake?.(leaving, this.lastWinner, now);
     }
 
     // An anonymous card from a zone (seat -1: anywhere).
@@ -421,8 +477,8 @@
           t.r = ang; t.s = 1; t.f = 1; t.rx = 0; t.ry = 0;
           t.z = 100 + start + i;
           if (c.picked) t.y -= 24;
-          else if (this.view.myTurn && c.legal) t.y -= 7;
-          else if (this.view.myTurn && this.geometry) t.y += ch * 0.05;
+          else if (this.pointing && c.legal) t.y -= 7;
+          else if (this.pointing && this.geometry) t.y += ch * 0.05;
           if (hover >= 0 && hover < n) {
             const k = i - hover;
             if (k === 0) {
@@ -468,7 +524,7 @@
           t.x = (spot ? spot.x : a.trick.cx + ux * trickS * cw) + c.jx;
           t.y = (spot ? spot.y : a.trick.cy + uy * trickS * ch) + c.jy;
           t.r = (spot ? spot.r : 0) + c.jr * (spot ? 0.5 : 1);
-          t.s = trickS * (this.view.winnerSeat === c.seat ? 1.08 : 1);
+          t.s = trickS * (this.crowned === c.seat ? 1.08 : 1);
           t.f = 1;
           const pos = this.view.trick.findIndex((e) => e.card.id === c.id);
           t.z = 40 + (pos < 0 ? 5 : pos);
@@ -512,7 +568,7 @@
           const dragging = this.drag?.live && this.drag.c === c;
           Object.assign(c, { x: c.t.x, y: c.t.y, r: c.t.r, s: c.t.s, f: c.t.f, rx: 0, ry: 0, vx: 0, vy: 0, vr: 0, vs: 0, vf: 0, vrx: 0, vry: 0, viaDeck: false });
           c.moving = false;
-          if (c.landing) { c.landing = false; this.onLand?.(c.seat); }
+          if (c.landing) { c.landing = false; this.onLand?.(c.seat); this.carrier?.()?.down?.(c); }
           this.paint(c, dragging ? 1 : 0);
         }
         return;
@@ -533,6 +589,13 @@
     step(c, dt, now) {
       const t = c.t;
       const dragging = this.drag?.live && this.drag.c === c;
+      const held = !dragging && this.carrier?.()?.carry?.(c, now);
+      if (held) {                                 // in somebody's fingers
+        c.x = held.x; c.y = held.y; c.r = held.r; c.s = held.s; c.f = 1; c.rx = c.ry = 0;
+        c.vx = c.vy = c.vr = c.vs = c.vf = c.vrx = c.vry = 0;
+        this.paint(c, held.lift, false, held.z);
+        return true;
+      }
       const waiting = c.at > now;
       let tx = t.x, ty = t.y, tr = t.r, ts = t.s, tf = c.flipAt > now ? 0 : t.f;
       let k = 230, d = 27;                       // flights
@@ -569,6 +632,8 @@
         c.vs -= 1.5;                             // presses into the felt
         this.nudge(c);
         this.onLand?.(c.seat);
+        this.carrier?.()?.down?.(c);
+        this.touchdown();
       }
       const still = !waiting && c.flipAt <= now && dist < 0.15 && speed < 2
         && Math.abs(tr - c.r) < 0.05 && Math.abs(ts - c.s) < 0.001 && Math.abs(tf - c.f) < 0.002
@@ -598,7 +663,7 @@
       }
     }
 
-    paint(c, lift, flying = false) {
+    paint(c, lift, flying = false, over = 0) {
       if (this.geometry) {
         const o = Math.round(clamp((c.s - 0.16) / 0.16, 0, 1) * 50) / 50;
         if (o !== c.o) { c.o = o; c.el.style.opacity = o; c.el.style.visibility = o ? "" : "hidden"; }
@@ -613,7 +678,7 @@
       c.el.style.transform =
         `translate3d(${(c.x - W / 2).toFixed(2)}px,${(c.y - H / 2 - lift * 5).toFixed(2)}px,0) rotate(${c.r.toFixed(2)}deg) scale(${s.toFixed(4)})${tilt}`;
       // in flight, my own card clears my hand; everyone else's clears the plates
-      const z = flying ? Math.max(c.t.z, c.zone === "trick" && c.seat === 0 ? 170 : 36) : c.t.z;
+      const z = over || (flying ? Math.max(c.t.z, c.zone === "trick" && c.seat === 0 ? 170 : 36) : c.t.z);
       if (z !== c.z) { c.z = z; c.el.style.zIndex = z; }
       if (faceUp !== c.faceUp) { c.faceUp = faceUp; c.el.classList.toggle("face-up", faceUp); }
       const l = Math.round(lift * 50) / 50;
