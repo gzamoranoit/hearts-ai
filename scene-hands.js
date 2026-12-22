@@ -332,7 +332,7 @@
         <pattern id="hands-rib" width="18" height="18" patternUnits="userSpaceOnUse"><rect width="18" height="8" fill="${P}"/></pattern></defs></svg>`);
       const each = (tag, cls, inner = "") => [1, 3, 2].map((p) => `<${tag} class="${cls}" data-p="${p}">${inner}</${tag}>`).join("");
       main.insertAdjacentHTML("afterbegin", `
-        <div class="scene room" aria-hidden="true"><svg class="full cloth"></svg><div class="flood" hidden><svg class="full wash"></svg></div>
+        <div class="scene room" aria-hidden="true"><svg class="full cloth"></svg><canvas class="full ground2" hidden></canvas><div class="flood" hidden><svg class="full wash"></svg><canvas class="full wash wash2" hidden></canvas></div>
           <svg class="limb led" viewBox="0 0 100 100"><path/></svg><svg class="limb aim" viewBox="-90 -96 180 162"><path d="M-46 24V-8H-86L0-92L86-8H46V24Q46 62 0 62Q-46 62-46 24Z"/></svg>
           <svg class="full"><g class="props"></g>${each("g", "won")}</svg></div>
         <div class="scene below" aria-hidden="true">${each("div", "low", `<div class="shade">${pic("arm")}${pic("palm")}${print("palm2")}</div>${pic("under")}${print("under2")}${pic("pack")}`)}</div>
@@ -341,7 +341,7 @@
         <div class="pop" aria-hidden="true"></div>`);
       const q = (s) => main.querySelector(s);
       this.svgs = [...main.querySelectorAll("svg.full")];
-      this.pop = q(".pop"); this.aim = q(".aim"); this.ground = q(".cloth"); this.wash = q(".wash"); this.flood = q(".flood"); this.led = q(".led"); this.props = q(".props");
+      this.pop = q(".pop"); this.aim = q(".aim"); this.ground = q(".cloth"); this.wash = q(".wash"); this.wash2 = q(".wash2"); this.ground2 = q(".ground2"); this.flood = q(".flood"); this.led = q(".led"); this.props = q(".props");
       this.who = [null, 1, 2, 3].map((p) => {
         if (!p) return null;
         const at = (c) => q(`.${c}[data-p="${p}"]`), low = at("low"), top = at("top"), fan = at("fan"), el = {};
@@ -361,9 +361,25 @@
     /* ---------- the cloth takes the colour of the suit led ---------- */
 
     lay(el, suit) {
-      const { w, S, cx, small } = this.g, C = suit === null ? BARE : CLOTH[suit], ey = S * 0.55;
+      const { w, h, S, cx, small } = this.g, C = suit === null ? BARE : CLOTH[suit], ey = S * 0.55, flat = el === this.wash ? this.wash2 : this.ground2;
+      flat.hidden = !small; el.style.display = small ? "none" : "";
+      if (small) {
+        const x = flat.getContext("2d", { alpha: false }), z = 1.5;
+        if (flat.width !== Math.round(w * z) || flat.height !== Math.round(h * z)) { flat.width = Math.round(w * z); flat.height = Math.round(h * z); }
+        x.setTransform(z, 0, 0, z, 0, 0);
+        x.fillStyle = C[0]; x.fillRect(0, 0, w + 1, h + 1);
+        [[0.8, 0.75], [0.68, 0.625], [0.55, 0.5], [0.42, 0.375]].forEach(([a, b], i) => { x.fillStyle = C[i + 1]; x.beginPath(); x.ellipse(cx, ey, w * a, S * b, 0, 0, 7); x.fill(); });
+        return;
+      }
       const lamp = (a, b, f) => `<ellipse cx="${cx}" cy="${f1(ey)}" rx="${f1(w * a)}" ry="${f1(S * b)}" fill="${f}"/>`;
       el.innerHTML = `<rect width="100%" height="100%" fill="${C[0]}"/>` + lamp(small ? 0.8 : 0.5, 0.75, C[1]) + lamp(small ? 0.68 : 0.435, 0.625, C[2]) + lamp(small ? 0.55 : 0.355, 0.5, C[3]) + lamp(small ? 0.42 : 0.27, 0.375, C[4]);
+    }
+
+    // The dark outside colour. Set on the few things that wear it: set on the table, every card would be restyled.
+    edge() {
+      const C = (this.suit === null ? BARE : CLOTH[this.suit])[0];
+      for (const el of [...this.seats, this.plaque]) el?.style.setProperty("--edge", C);
+      this.main.style.backgroundColor = C;
     }
 
     dress(suit, from = null) {
@@ -379,7 +395,7 @@
       if (suit !== this.suit) {
         if (this.spill) this.lay(this.ground, this.suit);      // the last one had not dried yet
         this.suit = suit;
-        this.main.style.setProperty("--edge", (suit === null ? BARE : CLOTH[suit])[0]);
+        this.edge();
         if (!this.g) return;
         if (calm.matches || !this.view) { this.lay(this.ground, suit); this.spill = null; this.flood.hidden = true; }
         else {
@@ -389,7 +405,7 @@
           // a round window that grows, over a picture that stays put
           const { R } = this.spill;
           Object.assign(this.flood.style, { width: `${2 * R}px`, height: `${2 * R}px` });
-          Object.assign(this.wash.style, { left: `${R - x}px`, top: `${R - y}px`, width: `${w}px`, height: `${h}px`, transformOrigin: `${x}px ${y}px` });
+          for (const el of [this.wash, this.wash2]) Object.assign(el.style, { left: `${R - x}px`, top: `${R - y}px`, width: `${w}px`, height: `${h}px`, transformOrigin: `${x}px ${y}px` });
           this.spread(0);
           this.flood.hidden = false;
         }
@@ -400,7 +416,7 @@
     spread(u) {
       const { x, y, R } = this.spill, z = Math.max(0.02, u);
       this.flood.style.transform = `translate3d(${(x - R).toFixed(1)}px,${(y - R).toFixed(1)}px,0) scale(${z.toFixed(4)})`;
-      this.wash.style.transform = `scale(${(1 / z).toFixed(4)})`;
+      this.wash.style.transform = this.wash2.style.transform = `scale(${(1 / z).toFixed(4)})`;
     }
 
     // CardTable: a card has come down on the table.
@@ -444,6 +460,7 @@
       const score = small ? 29 : clamp(78 * k, 44, 96), mine = clamp((h - S) * 0.42, 44, 92);
       for (const [name, v] of [["--cx", cx], ["--cy", cy], ["--table-w", small ? w * (sides ? 0.56 : 0.82) : w * 0.42], ["--score", score], ["--mine", mine], ["--ask", S - 44], ["--pop", Math.min(tw * (small ? 1.05 : 2.1), room * 0.62)]]) m.style.setProperty(name, px(v));
       const edge = Math.max(50, 66 * k), low = Math.min(fy + 186 * kh, S - 58), beside = small ? Math.min(132 * kh + 44, w / 2 - 40) : Math.min(400 * k, w / 2 - 60);
+      this.edge();
       put(this.seats[1], small ? { left: "12px", top: px(low) } : { left: px(edge), top: px(Y(446) - score * 0.8) });
       put(this.seats[3], small ? { right: "12px", top: px(low) } : { right: px(edge), top: px(Y(446) - score * 0.8) });
       put(this.seats[2], { left: px(cx + beside), top: small ? "8px" : "12px" });
@@ -512,21 +529,23 @@
     /* ---------- playing a card ---------- */
 
     play(p, c, now) {
-      const a = this.who[p], { k, seat } = this.g, s = seat[p], z = 1000 * this.tempo, T = this.begin(p, now, this.next), key = this.script(p, T);
+      const a = this.who[p], { k, seat, small } = this.g, s = seat[p], z = 1000 * this.tempo, T = this.begin(p, now, this.next), key = this.script(p, T);
       this.next = T + 0.3 * z;       // one after another, however fast the cards are called
       const { x: X, y: Y, r: rot } = c.t, r = this.face(p, X, Y), back = this.reach(p, ...s.behind, this.face(p, ...s.behind)), on = (dx = 0, dy = 0, q = r) => this.reach(p, X + dx * k, Y + dy * k, q);
       const f = { id: c.id, X, Y, size: c.t.s, pick: 0.22, start: { 1: -26, 2: -20, 3: 24 }[p], rot, set: 0 };
       key(0.2, back, 0.35, "carry"); key(0.25, back, 0.35, "carry");
-      if (p === 1) {                 // up high, and down hard
-        key(0.47, this.g.small ? on(-56, 14, r - 5) : on(-150, 22, r - 6), 1, "carry", "out"); key(0.56, on(), 0, "carry", "in"); key(0.61, on(), 0, "play", "out"); key(0.67, on(), 0, "play");
+      if (small && p !== 2) {        // on a phone: in with the card, and out again, without a stop to see
+        key(0.57, on(), 0, "carry"); key(0.61, on(), 0, "play"); key(1.16, s.home, 0, "rest");
+        f.free = f.land = 0.57; f.start *= 0.7;
+      } else if (p === 1) {          // up high, and down hard
+        key(0.47, on(-150, 22, r - 6), 1, "carry", "out"); key(0.56, on(), 0, "carry", "in"); key(0.61, on(), 0, "play", "out"); key(0.67, on(), 0, "play");
         const [u, v] = turn(r); key(0.84, on(-u * 96, -v * 96), 0.35, "rest", "out"); key(1.16, s.home, 0, "rest");
         f.free = f.land = 0.56; f.slam = true;
       } else if (p === 2) {          // never leaves the cloth; stops, then sets it straight
         key(0.6, on(-2, -6, r + 2), 0, "carry"); key(0.65, on(-2, -6, r + 2), 0, "carry"); key(0.76, on(), 0, "play", "out"); key(1.14, s.home, 0, "rest");
         f.free = f.land = 0.75; f.set = -8;
       } else {                       // stops short and lets it slide the rest of the way
-        const far = this.g.small ? 0.3 : 1;            // on a phone the slide is short, or the hand would hardly be seen
-        key(0.46, on(190 * far, 46 * far, r + 12 * far), 0.5, "carry", "out"); key(0.56, on(112 * far, 20 * far, r - 9 * far), 0.3, "play", "in"); key(0.72, on(122 * far, 24 * far, r - 12 * far), 0.35, "play", "out"); key(1.12, s.home, 0, "rest");
+        key(0.46, on(190, 46, r + 12), 0.5, "carry", "out"); key(0.56, on(112, 20, r - 9), 0.3, "play", "in"); key(0.72, on(122, 24, r - 12), 0.35, "play", "out"); key(1.12, s.home, 0, "rest");
         f.free = 0.55; f.land = 0.8;
       }
       for (const q of ["pick", "free", "land"]) f[q] = T + f[q] * z;

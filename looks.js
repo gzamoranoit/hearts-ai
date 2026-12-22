@@ -26,6 +26,7 @@
     now = name;
     document.body.classList.remove(...Object.keys(THEMES));
     parts.main.classList.remove("no-north", "my-turn");
+    parts.main.style.backgroundColor = "";
     for (const el of [...parts.seats, parts.hud, parts.trickArea, parts.plaque]) if (el) el.removeAttribute("style");
     const before = new Set([...parts.main.children, ...document.body.children]);
     const scene = new THEMES[name].scene(parts);
