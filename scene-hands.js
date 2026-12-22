@@ -195,10 +195,52 @@
   /* Moving pictures. Every part of an arm is its own small picture; the browser slides it about, and the
      drawing is only made again when the fingers change. Boxes are in rig units: x, y, width, height. */
   const BOX = { hand: [-62, -165, 350, 330], cuff: [-76, -48, 90, 96], fan: [-190, -190, 380, 380], pack: [-80, -100, 175, 215] };
-  const pic = (cls) => `<svg class="limb ${cls}"></svg>`;
+  const pic = (cls) => `<svg class="limb ${cls}"></svg>`, print = (cls) => `<canvas class="limb ${cls}" hidden></canvas>`;
   const fit = (el, [x, y, w, h], q) => { el.setAttribute("viewBox", `${f1(x)} ${f1(y)} ${f1(w)} ${f1(h)}`); el.style.width = `${f1(w * q)}px`; el.style.height = `${f1(h * q)}px`; };
   const shift = (el, x, y, rot, sx, sy, [bx, by], q) => { el.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) rotate(${rot.toFixed(2)}deg) scale(${sx.toFixed(4)},${sy.toFixed(4)}) translate(${(bx * q).toFixed(2)}px,${(by * q).toFixed(2)}px)`; };
   const gapOf = (A, B) => { let d = 0; for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) d = Math.max(d, Math.abs(A.f[i][j] - B.f[i][j])); for (let j = 0; j < 4; j++) d = Math.max(d, Math.abs(A.t[j] - B.t[j]) * (j === 3 ? 60 : 1)); return d; };
+
+  /* On a phone, painting is the slow part. So there the fingers are not drawn while they move: every pose the
+     hands use is painted once, in spare moments, and a moving hand shows whichever is nearest. Until the set
+     is ready (and always on larger screens) the hands are drawn live. */
+  const Poses = {
+    box: { palm: [-62, -140, 330, 280], under: [-30, -145, 200, 150], over: [-62, -140, 330, 280] },
+    ways: [["rest", "carry"], ["carry", "play"], ["play", "rest"], ["rest", "good"], ["good", "rake"], ["rest", "bad"]],
+    sets: new Map(),
+    // -> { q, list: [{ pose, palm, under, over }] }, painted for hands of this size
+    get(name, side, q) {
+      const key = `${name} ${side} ${q.toFixed(3)}`;
+      if (!this.sets.has(key)) {
+        for (const k of this.sets.keys()) if (k.startsWith(`${name} `)) this.sets.delete(k);      // the screen changed size
+        this.sets.set(key, this.make(name, side, q));
+      }
+      return this.sets.get(key);
+    },
+    async make(name, side, q) {
+      const P = Rig.POSES[name], poses = ["rest", "carry", "play", "good", "rake", "bad"].map((n) => P[n]);
+      for (const [a, b] of this.ways) poses.push(Rig.blend(P[a], P[b], 0.35), Rig.blend(P[a], P[b], 0.7));
+      const fine = Math.min(2, window.devicePixelRatio || 1), list = [];
+      const spare = () => new Promise((go) => (window.requestIdleCallback ? requestIdleCallback(go, { timeout: 400 }) : setTimeout(go, 40)));
+      const print = async (inner, [x, y, w, h], z) => {
+        const W = Math.ceil(w * q * z), H = Math.ceil(h * q * z), img = new Image();
+        img.src = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="${x} ${y} ${w} ${h}" preserveAspectRatio="none">${inner}</svg>`)}`;
+        await img.decode();
+        await spare();
+        const c = document.createElement("canvas");
+        c.width = W; c.height = H;
+        c.getContext("2d").drawImage(img, 0, 0, W, H);
+        return c;
+      };
+      for (const [i, pose] of poses.entries()) {
+        await spare();
+        const d = Rig.hand(name, pose, SKIN[name], side, `sp${i}`);
+        list.push({ pose,
+          palm: await print(`<g fill="#0b0810">${d.shape.map((t) => `<path d="${t}"/>`).join("")}</g>`, this.box.palm, 1),
+          under: await print(d.under, this.box.under, fine), over: await print(d.over, this.box.over, fine) });
+      }
+      return { list };
+    },
+  };
 
   /* ---------- things ---------- */
 
@@ -293,8 +335,8 @@
         <div class="scene room" aria-hidden="true"><svg class="full cloth"></svg><div class="flood" hidden><svg class="full wash"></svg></div>
           <svg class="limb led" viewBox="0 0 100 100"><path/></svg><svg class="limb aim" viewBox="-90 -96 180 162"><path d="M-46 24V-8H-86L0-92L86-8H46V24Q46 62 0 62Q-46 62-46 24Z"/></svg>
           <svg class="full"><g class="props"></g>${each("g", "won")}</svg></div>
-        <div class="scene below" aria-hidden="true">${each("div", "low", `<div class="shade">${pic("arm")}${pic("palm")}</div>${pic("under")}${pic("pack")}`)}</div>
-        <div class="scene above" aria-hidden="true">${each("div", "top", pic("sleeve") + pic("over") + pic("cuff"))}</div>
+        <div class="scene below" aria-hidden="true">${each("div", "low", `<div class="shade">${pic("arm")}${pic("palm")}${print("palm2")}</div>${pic("under")}${print("under2")}${pic("pack")}`)}</div>
+        <div class="scene above" aria-hidden="true">${each("div", "top", pic("sleeve") + pic("over") + print("over2") + pic("cuff"))}</div>
         <div class="scene held" aria-hidden="true">${each("div", "fan", pic("cast") + pic("back") + pic("cards") + pic("front"))}</div>
         <div class="pop" aria-hidden="true"></div>`);
       const q = (s) => main.querySelector(s);
@@ -435,9 +477,12 @@
     at(p, t, x, y, r, lift, pose, e = "io") { return { t, x, y, r, lift, pose: typeof pose === "string" ? Rig.POSES[NAME[p]][pose] : pose, e }; }
 
     // where the wrist goes so that the grip lands on X,Y
-    reach(p, X, Y, r, d = BUILD[NAME[p]].hold) { const [a, b] = turn(r), q = d * BUILD[NAME[p]].z * this.g.k; return [X - a * q, Y - b * q, r]; }
+    // how far from the wrist a card is held; on a phone West and East, half out of the picture, hold it deeper
+    hold(p) { return BUILD[NAME[p]].hold - (this.g.small ? [0, 52, 0, 62][p] : 0); }
 
-    grip(p, h, d = BUILD[NAME[p]].hold) { const [a, b] = turn(h.r), q = d * BUILD[NAME[p]].z * this.g.k * (1 + h.lift * 0.05); return [h.x + a * q, h.y + b * q]; }
+    reach(p, X, Y, r, d = this.hold(p)) { const [a, b] = turn(r), q = d * BUILD[NAME[p]].z * this.g.k; return [X - a * q, Y - b * q, r]; }
+
+    grip(p, h, d = this.hold(p)) { const [a, b] = turn(h.r), q = d * BUILD[NAME[p]].z * this.g.k * (1 + h.lift * 0.05); return [h.x + a * q, h.y + b * q]; }
 
     face(p, X, Y) { const { elbow: [ex, ey], home } = this.g.seat[p]; return near(Math.atan2(Y - ey, X - ex) / RADS, home[2]); }
 
@@ -473,14 +518,15 @@
       const f = { id: c.id, X, Y, size: c.t.s, pick: 0.22, start: { 1: -26, 2: -20, 3: 24 }[p], rot, set: 0 };
       key(0.2, back, 0.35, "carry"); key(0.25, back, 0.35, "carry");
       if (p === 1) {                 // up high, and down hard
-        key(0.47, on(-150, 22, r - 6), 1, "carry", "out"); key(0.56, on(), 0, "carry", "in"); key(0.61, on(), 0, "play", "out"); key(0.67, on(), 0, "play");
+        key(0.47, this.g.small ? on(-56, 14, r - 5) : on(-150, 22, r - 6), 1, "carry", "out"); key(0.56, on(), 0, "carry", "in"); key(0.61, on(), 0, "play", "out"); key(0.67, on(), 0, "play");
         const [u, v] = turn(r); key(0.84, on(-u * 96, -v * 96), 0.35, "rest", "out"); key(1.16, s.home, 0, "rest");
         f.free = f.land = 0.56; f.slam = true;
       } else if (p === 2) {          // never leaves the cloth; stops, then sets it straight
         key(0.6, on(-2, -6, r + 2), 0, "carry"); key(0.65, on(-2, -6, r + 2), 0, "carry"); key(0.76, on(), 0, "play", "out"); key(1.14, s.home, 0, "rest");
         f.free = f.land = 0.75; f.set = -8;
       } else {                       // stops short and lets it slide the rest of the way
-        key(0.46, on(190, 46, r + 12), 0.5, "carry", "out"); key(0.56, on(112, 20, r - 9), 0.3, "play", "in"); key(0.72, on(122, 24, r - 12), 0.35, "play", "out"); key(1.12, s.home, 0, "rest");
+        const far = this.g.small ? 0.3 : 1;            // on a phone the slide is short, or the hand would hardly be seen
+        key(0.46, on(190 * far, 46 * far, r + 12 * far), 0.5, "carry", "out"); key(0.56, on(112 * far, 20 * far, r - 9 * far), 0.3, "play", "in"); key(0.72, on(122 * far, 24 * far, r - 12 * far), 0.35, "play", "out"); key(1.12, s.home, 0, "rest");
         f.free = 0.55; f.land = 0.8;
       }
       for (const q of ["pick", "free", "land"]) f[q] = T + f[q] * z;
@@ -658,12 +704,36 @@
       fit(el.pack, BOX.pack, k);
       el.pack.innerHTML = [0, 1, 2].map((i) => `<g transform="translate(${i * 3} ${-i * 3}) rotate(${i * 2})">${BACK}</g>`).join("");
       el.pack.style.display = "none";
-      a.pose = null; a.count = -1;
+      a.pose = null; a.count = -1; a.where = "";
+      this.printed(a, null);
+      if (g.small && !calm.matches) Poses.get(a.n, b.side, q).then((set) => {
+        if (this.g !== g || !this.ground.isConnected) return;
+        this.printed(a, set);
+        this.wake();
+      }).catch(() => {});       // then they simply go on being drawn live
 
       const [x, y] = s.fan, R = 230 * kh, x0 = p === 1 ? 0 : x - R, x1 = p === 3 ? g.w : x + R * (p === 2 ? 1.6 : 1), box = [x0, 0, x1 - x0, y + R];
       for (const e of [el.back, el.front]) { fit(e, box, 1); shift(e, 0, 0, 0, 1, 1, box, 1); }
       for (const e of [el.cards, el.cast]) fit(e, BOX.fan, kh);
       a.gripped = null;
+    }
+
+    // Live drawings, or the set painted beforehand.
+    printed(a, set) {
+      a.set = set; a.frame = null; a.where = ""; a.pose = null;
+      for (const part of ["palm", "under", "over"]) {
+        const flat = a.el[`${part}2`];
+        a.el[part].style.display = set ? "none" : "";
+        flat.hidden = !set;
+        if (set) { const one = set.list[0][part]; flat.width = one.width; flat.height = one.height; fit(flat, Poses.box[part], a.q); }
+      }
+    }
+
+    // The same waiting, for painted hands: the whole hand moves, and never needs painting.
+    wait(p, h, t) {
+      const { k } = this.g, tap = p === 1 ? Math.max(0, Math.sin(t * 9)) * (Math.sin(t * 1.5) > -0.2 ? 1 : 0) : p === 2 ? Math.max(0, Math.sin(t * 5)) ** 4 : (1 + Math.sin(t * 2.1)) / 2;
+      const [a, b] = turn(h.r), reach = tap * (p === 3 ? 9 : 4) * k;
+      return { x: h.x + a * reach, y: h.y + b * reach, r: h.r + (p === 3 ? Math.sin(t * 2.1 - 0.7) * 2.2 : -tap * 1.8), lift: h.lift + tap * 0.14 };
     }
 
     paint(now) {
@@ -689,27 +759,40 @@
         if (won !== a.stack) { a.stack = won; a.won.innerHTML = [...Array(clamp(won, 0, 4))].map((_, i) => place(s.pile[0] + i * 4 * k, s.pile[1] - i * 4 * k, s.pile[2] + (i % 2 ? 5 : -4), BACK)).join(""); }
 
         // the hand that plays: the fingers a few times a second, the arm on every frame
-        const h = this.sample(p, now), pose = mine ? this.fidget(p, h.pose, now / 1000) : h.pose, off = a.pose ? gapOf(pose, a.pose) : 99;
-        if (off > (busy || mine ? 1.5 : 0.05) && (now - a.posed >= (g.small ? (mine ? 90 : 50) : 16) || !(busy || mine) || !a.pose)) {
-          a.pose = pose; a.posed = now;
-          const d = Rig.hand(a.n, pose, SKIN[a.n], b.side, `hs${p}`);
-          el.palm.innerHTML = d.shape.map((q) => `<path d="${q}"/>`).join(""); el.under.innerHTML = d.under; el.over.innerHTML = d.over;
+        let h = this.sample(p, now);
+        if (a.set) {
+          if (mine) h = { ...h, ...this.wait(p, h, now / 1000) };
+          let best = a.frame, off = best ? gapOf(h.pose, best.pose) - 0.5 : 999;
+          if (off > 0) for (const f of a.set.list) { const d = gapOf(h.pose, f.pose); if (d < off) { off = d; best = f; } }
+          if (best !== a.frame) {
+            a.frame = best;
+            for (const part of ["palm", "under", "over"]) { const flat = el[`${part}2`], x = flat.getContext("2d"); x.clearRect(0, 0, flat.width, flat.height); x.drawImage(best[part], 0, 0); }
+          }
+        } else {
+          const pose = mine ? this.fidget(p, h.pose, now / 1000) : h.pose, off = a.pose ? gapOf(pose, a.pose) : 99;
+          if (off > (busy || mine ? 1.5 : 0.05) && (now - a.posed >= (g.small ? (mine ? 90 : 50) : 16) || !(busy || mine) || !a.pose)) {
+            a.pose = pose; a.posed = now;
+            const d = Rig.hand(a.n, pose, SKIN[a.n], b.side, `hs${p}`);
+            el.palm.innerHTML = d.shape.map((q) => `<path d="${q}"/>`).join(""); el.under.innerHTML = d.under; el.over.innerHTML = d.over;
+          }
         }
-        const where = `${f1(h.x)} ${f1(h.y)} ${h.r.toFixed(2)} ${h.lift.toFixed(3)}`;
+        const where = `${f1(h.x * 10)} ${f1(h.y * 10)} ${h.r.toFixed(2)} ${h.lift.toFixed(3)}`;
         if (where !== a.where || a.at !== g) {
           a.where = where; a.at = g;
           const arm = near(Math.atan2(h.y - s.elbow[1], h.x - s.elbow[0]) / RADS, h.r), m = 1 + h.lift * 0.05, f = m * b.flip, q = a.q, dx = (10 + h.lift * 26) * k, dy = (15 + h.lift * 46) * k;
-          shift(el.arm, h.x + dx, h.y + dy, arm, m, f, a.long, q); shift(el.palm, h.x + dx, h.y + dy, h.r, m, f, BOX.hand, q);
-          shift(el.under, h.x, h.y, h.r, m, f, BOX.hand, q);
-          shift(el.sleeve, h.x, h.y, arm, m, f, a.long, q); shift(el.over, h.x, h.y, h.r, m, f, BOX.hand, q); shift(el.cuff, h.x, h.y, arm, m, f, BOX.cuff, q);
-          el.shade.style.opacity = (0.42 - h.lift * 0.1).toFixed(2);
+          const flat = a.set ? "2" : "", put = (part, X, Y) => shift(el[part + flat], X, Y, h.r, m, f, a.set ? Poses.box[part] : BOX.hand, q);
+          shift(el.arm, h.x + dx, h.y + dy, arm, m, f, a.long, q); put("palm", h.x + dx, h.y + dy);
+          put("under", h.x, h.y); put("over", h.x, h.y);
+          shift(el.sleeve, h.x, h.y, arm, m, f, a.long, q); shift(el.cuff, h.x, h.y, arm, m, f, BOX.cuff, q);
+          const dim = (0.42 - h.lift * 0.1).toFixed(2);
+          if (dim !== a.dim) { a.dim = dim; el.arm.style.opacity = el.palm.style.opacity = el.palm2.style.opacity = dim; }
         }
         const pack = Boolean(a.rk && now >= a.rk.back && now < a.rk.end);
         if (pack) { const [x, y] = this.grip(p, h); shift(el.pack, x, y, s.pile[2] + h.r - this.face(p, s.pile[0], s.pile[1]), 1, 1, BOX.pack, k); }
         if (pack !== a.packed) { a.packed = pack; el.pack.style.display = pack ? "" : "none"; }
 
         // the cards they hold: leaning, so from above foreshortened, with the shadow well clear
-        const [x, y, axis] = s.fan, count = a.cards === a.want ? a.cards : Math.round(a.cards * (g.small ? 2 : 5)) / (g.small ? 2 : 5), n = Math.ceil(count - 0.001);
+        const [x, y, axis] = s.fan, count = a.cards === a.want ? a.cards : g.small ? (a.want > a.cards ? Math.floor(a.cards / 4) * 4 : a.want) : Math.round(a.cards * 5) / 5, n = Math.ceil(count - 0.001);
         if (count !== a.count) {
           a.count = count;
           const step = Math.min(13, 82 / Math.max(1, count - 1));

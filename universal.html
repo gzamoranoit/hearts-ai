@@ -624,12 +624,12 @@
   <link rel="stylesheet" href="./table.css?v=dcae0e2734" />
   <link rel="stylesheet" href="./classic.css?v=d2fc2574ce" />
   <link rel="stylesheet" href="./turf.css?v=37235e49b8" />
-  <link rel="stylesheet" href="./hands.css?v=2d5078ad97" />
+  <link rel="stylesheet" href="./hands.css?v=73e65a7139" />
   <script src="./table.js?v=6020f75d96"></script>
   <script src="./scene-classic.js?v=8ed0f0c2ac"></script>
   <script src="./scene-paper.js?v=7ed6c462a2"></script>
   <script src="./scene-turf.js?v=e9fd2c5d16"></script>
-  <script src="./scene-hands.js?v=a08d9e534f"></script>
+  <script src="./scene-hands.js?v=3ddc36f4bc"></script>
   <script src="./looks.js?v=3885b6fc4e"></script>
 </head>
 <body class="classic">
@@ -1919,10 +1919,11 @@
           if (!isBotBid && !isBotPlay) break;
 
           await table.idle();
-          await sleep(pace(isBotBid ? 420 : 330));
+          const pause = sleep(pace(isBotBid ? 420 : 330));
+          if (innerWidth >= 640) await pause;      // a phone takes longer to think: let it, during the pause
           if (mp.mode !== 'solo' || run !== soloRun) break;
-          const res = await sendWorker({ type: 'step_bot' });
-          if (run !== soloRun) break;
+          const [res] = await Promise.all([sendWorker({ type: 'step_bot' }), pause]);
+          if (mp.mode !== 'solo' || run !== soloRun) break;
           state = res.state;
           const who = seatDisplayName(state.acted_seat);
           const solv = state.used_solver ? ' <span class="solver-tag">Max^n</span>' : '';

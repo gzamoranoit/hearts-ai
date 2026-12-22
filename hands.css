@@ -39,7 +39,8 @@ body.hands .sidebar .panel-card h2 { color: var(--cream); font-weight: 800; }
 .hands .limb, .hands .flood, .hands .full, .hands .shade { position: absolute; left: 0; top: 0; display: block; }
 .hands .limb { transform-origin: 0 0; will-change: transform; }
 .hands .full { width: 100%; height: 100%; }
-.hands .shade { fill: #0b0810; will-change: opacity; }
+.hands .shade { fill: #0b0810; }
+.hands .limb[hidden] { display: none; }
 .hands .cast { opacity: 0.34; }
 .hands .flood { border-radius: 50%; overflow: hidden; will-change: transform; }
 .hands .flood[hidden] { display: none; }
@@ -107,6 +108,8 @@ body.hands main .pop.good { color: var(--amber); -webkit-text-stroke-color: var(
 /* ---- cards ---- */
 /* every suit has one colour: its cards wear it, and the table turns to it when the suit is led (CLOTH in scene-hands.js) */
 body.hands .tc { --paper: #f4e6cb; --r: calc(var(--cw) * 0.06); will-change: transform; }
+/* a card in the air: its shadow grows without the card being painted again */
+body.hands .tc:not(.in-hand) > span { will-change: transform, opacity; }
 body.hands .tc.is-off { --paper: #b9a497; }
 body.hands .tc-face > svg { --half: var(--own); }
 body.hands .is-off > .tc-face > svg { --half: color-mix(in srgb, var(--own) 62%, #4a4048); }
@@ -146,6 +149,10 @@ body.hands main[data-size="small"] .tc.in-hand > .tc-shadow { display: none; }
 body.hands main[data-size="small"] .tc.is-under :is(.court, .big) { opacity: 0; }
 
 body.hands main[data-size="small"] .tc.in-hand .tag { left: calc(var(--cw) * 0.29); top: calc(var(--cw) * 0.53); min-width: calc(var(--cw) * 0.2); height: calc(var(--cw) * 0.2); padding: 0 0.25em; font-size: calc(var(--cw) * 0.13); }
+
+/* thirteen cards fading at once is a lot of painting for a phone */
+body.hands main[data-size="small"] .tc-face * { transition: none; }
+body.hands main[data-size="small"] .tc > .tc-face { transition: none; }
 
 /* ---- passing on a phone: the status line asks, the arrow points, one button answers ---- */
 body.hands main[data-size="small"] .banner.pass-banner { top: var(--ask); padding: 0; background: none; }

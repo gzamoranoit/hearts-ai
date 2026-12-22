@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="./classic.css?v=d2fc2574ce" id="look-classic" />
   <link rel="stylesheet" href="./paper.css?v=1b2fc777d1" id="look-paper" />
   <link rel="stylesheet" href="./turf.css?v=37235e49b8" />
-  <link rel="stylesheet" href="./hands.css?v=2d5078ad97" />
+  <link rel="stylesheet" href="./hands.css?v=73e65a7139" />
   <script>
     // The two themes people can pick are in looks.js; ?look=turf and ?look=paper show two older experiments.
     const ASKED = new URLSearchParams(location.search).get("look");
@@ -24,7 +24,7 @@
   <script src="./scene-classic.js?v=8ed0f0c2ac"></script>
   <script src="./scene-paper.js?v=7ed6c462a2"></script>
   <script src="./scene-turf.js?v=e9fd2c5d16"></script>
-  <script src="./scene-hands.js?v=a08d9e534f"></script>
+  <script src="./scene-hands.js?v=3ddc36f4bc"></script>
   <script src="./looks.js?v=3885b6fc4e"></script>
   <style>
     /* ---- Classic Hearts: page layout (shared look lives in theme.css) ---- */
@@ -1030,9 +1030,14 @@
       ) {
         render(state);
         await table.idle();
-        await sleep(pace(330));
-        if (token !== runToken) return;
-        const next = await api("/api/bot_step", {});
+        let next;
+        if (innerWidth < 640) {      // a phone takes longer to think: let it, during the pause
+          [next] = await Promise.all([api("/api/bot_step", {}), sleep(pace(330))]);
+        } else {
+          await sleep(pace(330));
+          if (token !== runToken) return;
+          next = await api("/api/bot_step", {});
+        }
         if (token !== runToken) return;
         if (next.trick_just_finished) {
           const ok = await pauseIfTrickFinished(next, token);
