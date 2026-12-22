@@ -476,6 +476,7 @@
           t.y = baseY + radius * (1 - Math.cos(ang * DEG));
           t.r = ang; t.s = 1; t.f = 1; t.rx = 0; t.ry = 0;
           t.z = 100 + start + i;
+          c.el.classList.toggle("is-under", i < n - 1 && gap < cw * 0.8 && hover !== i && this.drag?.c !== c);      // only its left edge shows
           if (c.picked) t.y -= 24;
           else if (this.pointing && c.legal) t.y -= 7;
           else if (this.pointing && this.geometry) t.y += ch * 0.05;
@@ -503,6 +504,7 @@
       for (const c of this.cards) {
         const t = c.t;
         if (c.zone === "hand") continue;
+        c.el.classList.remove("is-under");
         t.rx = t.ry = 0;
         if (a.nest && (c.zone === "opp" || c.zone === "pile")) {
           const q = a.nest[c.seat];

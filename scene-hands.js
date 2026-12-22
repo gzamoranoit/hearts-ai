@@ -346,21 +346,23 @@
 
     geometry(twoRows = this.g?.asked) {
       const w = this.main.clientWidth, h = this.main.clientHeight, small = w < 640;
-      const two = small && h >= 560 && !!twoRows;
+      const two = small && h >= 440 && !!twoRows;
       if (this.g && this.g.w === w && this.g.h === h && this.g.two === two) return this.g.cards;
       const north = this.players.includes(2), sides = this.players.includes(1);
       const cw = Math.round(small ? clamp(two ? Math.min(w * 0.235, h * 0.142) : Math.min(w * 0.205, h * 0.145), 50, 108) : clamp(Math.min(w * 0.086, h * 0.142), 58, 132));
       const ch = cw * 1.4, handW = Math.min(w - (small ? 10 : 24), cw * 8.7), side = (w - handW) / 2;
       const wide = side > 176, row = wide ? 0 : small ? 58 : 66, lift = two ? Math.round(ch * 0.5) : 0;
-      const S = Math.round(h - ch - lift - (wide ? 50 : 34) - row), cx = w / 2;
+      const off = two ? Math.round(ch * 0.24) : 0;      // the front row runs off the bottom edge: the index is what you read, and the table gets the room
+      const S = Math.round(h - ch - lift - (wide ? 50 : 34) - row + off), cx = w / 2;
       // one deck, one size: a card is as big on the table as in your hand, unless there is no room for it
       const head = north ? 0.62 : 0.12, foot = small ? 8 : 12;
       const tw = Math.min(cw, w / (small ? 4.5 : 7), (S - foot) / (1.4 * (2.08 + head))), th = tw * 1.4, k = tw / 120, gap = small ? 0.96 : 1.08;
       const top = th * head, room = S - top - foot, cy = top + room / 2 + (small ? Math.max(0, room - th * 2.08) * 0.16 : 0);
-      const Y = (v) => (v * S) / 720, L = (x) => (x - (small ? 128 : 0)) * k, M = (x) => w - (1440 - x - (small ? 128 : 0)) * k, N = (x) => cx + (x - 720) * k;
-      const g = this.g = { w, h, two, asked: twoRows, small, wide, S, cx, cy, k };
-      const keep = (fx, fy, dx, dy, r, ex, ey, flip, sd) => ({ x: fx + dx * k, y: fy + dy * k, r, elbow: [fx + ex * k, fy + ey * k], flip, side: sd });
-      const fy = Y(small ? 200 : 252), nx = N(small ? 720 : 884), ny = (small ? 18 : 62) * k;
+      const Y = (v) => (v * S) / 720, L = (x) => (small ? -10 : x * k), M = (x) => (small ? w + 10 : w - (1440 - x) * k), N = (x) => cx + (x - 720) * k;
+      const kh = small ? k * 0.56 : k;      // what the others hold: on a phone, tucked into the edges
+      const g = this.g = { w, h, two, asked: twoRows, small, wide, S, cx, cy, k, kh };
+      const keep = (fx, fy, dx, dy, r, ex, ey, flip, sd) => ({ x: fx + dx * kh, y: fy + dy * kh, r, elbow: [fx + ex * kh, fy + ey * kh], flip, side: sd });
+      const fy = Y(small ? 196 : 252), nx = N(small ? 720 : 884), ny = (small ? 0 : 62) * k;
       g.seat = [null,
         { elbow: [-560 * k, Y(790)], home: [small ? -330 * k : 236 * k, Y(600), -8], behind: [-70 * k, Y(350)], pile: [226 * k, Y(446), 84], fan: [L(104), fy, 4], keep: keep(L(104), fy, -42, -112, 52, -524, -592, -1, -1) },
         { elbow: [N(330), -620 * k], home: [N(560), (small ? -330 : 58) * k, 74], behind: [N(760), -120 * k], pile: [N(402), 80 * k, -5], fan: [nx, ny, 92], keep: keep(nx, ny, 126, -52, 143, 536, -536, -1, 1) },
@@ -374,12 +376,12 @@
       const put = (el, css) => Object.assign(el.style, { left: "", right: "", top: "", bottom: "", width: "", height: "", ...css });
       m.dataset.size = wide ? "wide" : small ? "small" : "mid";
       const score = small ? 29 : clamp(78 * k, 44, 96), mine = clamp((h - S) * 0.42, 44, 92);
-      for (const [name, v] of [["--cx", cx], ["--cy", cy], ["--table-w", small ? w * (sides ? 0.56 : 0.82) : w * 0.42], ["--score", score], ["--mine", mine], ["--pop", Math.min(tw * 2.1, room * 0.62)]]) m.style.setProperty(name, px(v));
-      const edge = Math.max(50, 66 * k), low = Math.min(fy + 190 * k, S - 58), beside = small ? w / 2 - 35 : Math.min(400 * k, w / 2 - 60);
-      put(this.seats[1], small ? { left: "0px", top: px(low) } : { left: px(edge), top: px(Y(446) - score * 0.8) });
-      put(this.seats[3], small ? { right: "0px", top: px(low) } : { right: px(edge), top: px(Y(446) - score * 0.8) });
-      put(this.seats[2], { left: px(cx + beside), top: small ? "0px" : "12px" });
-      if (this.plaque) put(this.plaque, { left: px(north ? cx - (small ? beside : 425 * k) : cx), top: small ? "0px" : "12px" });
+      for (const [name, v] of [["--cx", cx], ["--cy", cy], ["--table-w", small ? w * (sides ? 0.56 : 0.82) : w * 0.42], ["--score", score], ["--mine", mine], ["--ask", S - 44], ["--pop", Math.min(tw * 2.1, room * 0.62)]]) m.style.setProperty(name, px(v));
+      const edge = Math.max(50, 66 * k), low = Math.min(fy + 186 * kh, S - 58), beside = small ? Math.min(132 * kh + 44, w / 2 - 40) : Math.min(400 * k, w / 2 - 60);
+      put(this.seats[1], small ? { left: "12px", top: px(low) } : { left: px(edge), top: px(Y(446) - score * 0.8) });
+      put(this.seats[3], small ? { right: "12px", top: px(low) } : { right: px(edge), top: px(Y(446) - score * 0.8) });
+      put(this.seats[2], { left: px(cx + beside), top: small ? "8px" : "12px" });
+      if (this.plaque) put(this.plaque, { left: px(north ? cx - (small ? beside : 425 * k) : cx), top: small ? "8px" : "12px" });
       put(this.seats[0], wide ? { left: "30px", top: px(h - mine - 58) } : { left: px(small ? 12 : 24), top: px(S + 14) });
       put(this.hud, wide ? { left: px(w / 2 + handW / 2 + 20), bottom: "18px", width: px(side - 34) } : { right: px(small ? 12 : 24), top: px(S + (small ? 6 : 14)), width: px(small ? w - 128 : w * 0.55) });
       put(this.trickArea, { left: px(spots[0].x - tw / 2), top: px(spots[0].y - th / 2), width: px(tw), height: px(th) });
@@ -391,7 +393,7 @@
       const thing = (x, y, r, s) => `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${r}) scale(${k.toFixed(3)})">${s}</g>`;
       this.props.innerHTML = small ? "" : `<g class="glass">${thing(338 * k, Y(268), 0, GLASS)}</g>${thing(w - 330 * k, Y(286), -24, LIPSTICK)}${north ? thing(N(684), 92 * k, -6, SPECS) : ""}${side > 410 * k ? thing(350 * k, Y(702), 0, WATCH) : ""}`;
       this.glass = this.props.querySelector(".glass");
-      g.mark = Math.min(w * (small ? 0.0036 : 0.0019), S * 0.0034);
+      g.mark = Math.min(w * (small ? 0.0026 : 0.0019), S * 0.0034);
       for (const p of [1, 2, 3]) {        // a new shape of table: everybody back to their places
         const a = this.who[p];
         a.keys = [this.at(p, 0, ...g.seat[p].home, 0, "rest")];
@@ -621,7 +623,7 @@
     paint(now) {
       const { g } = this;
       if (!g) return false;
-      const { k } = g;
+      const { k, kh } = g;
       let live = false;
       const place = (x, y, r, s) => `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(r)}) scale(${k.toFixed(4)})">${s}</g>`;
       for (const p of [1, 2, 3]) {
@@ -655,9 +657,9 @@
           a.held = fk; a.gen = g;
           const n = Math.ceil(a.cards - 0.001), step = Math.min(13, 82 / Math.max(1, a.cards - 1)), [x, y, axis] = s.fan, sway = mine ? Math.sin(now / 900) * 1.4 : 0;
           const set = (inner) => [...Array(n)].map((_, i) => `<g transform="rotate(${((i - (n - 1) / 2) * (n > 1 ? Math.max(0, a.cards - 1) / (n - 1) : 0) * step).toFixed(2)}) translate(92 0) rotate(90)">${inner}</g>`).join("");
-          const fan = (X, Y, inner) => `<g transform="translate(${f1(X)} ${f1(Y)}) scale(${k.toFixed(4)}) rotate(${f1(axis + sway)}) scale(.7 1)">${inner}</g>`;
-          const h = s.keep, P0 = Rig.POSES[a.n], [low, top] = draw(`hk${p}`, a.n, coat, { ...h, k, arm: near(Math.atan2(h.y - h.elbow[1], h.x - h.elbow[0]) / RADS, h.r), pose: n ? Rig.blend(P0.wrap, P0.hold, 0.08) : P0.rest });
-          a.fan.innerHTML = `<g opacity=".34">${fan(x + 26 * k, y + 44 * k, set(SHADE))}</g>${low}${fan(x, y, set(HELD))}${top}`;
+          const fan = (X, Y, inner) => `<g transform="translate(${f1(X)} ${f1(Y)}) scale(${kh.toFixed(4)}) rotate(${f1(axis + sway)}) scale(.7 1)">${inner}</g>`;
+          const h = s.keep, P0 = Rig.POSES[a.n], [low, top] = draw(`hk${p}`, a.n, coat, { ...h, k: kh, arm: near(Math.atan2(h.y - h.elbow[1], h.x - h.elbow[0]) / RADS, h.r), pose: n ? Rig.blend(P0.wrap, P0.hold, 0.08) : P0.rest });
+          a.fan.innerHTML = `<g opacity=".34">${fan(x + 26 * kh, y + 44 * kh, set(SHADE))}</g>${low}${fan(x, y, set(HELD))}${top}`;
         }
       }
       if (this.spill) {
@@ -668,7 +670,7 @@
       const q = Math.max(0, this.ledS.x);
       this.led.setAttribute("transform", `translate(${g.cx} ${f1(g.cy)}) rotate(${f1((1 - q) * -24)}) scale(${(g.mark * 1.25 * q).toFixed(4)}) translate(-50 -50)`);
       const A = Math.max(0, this.aimS.x);
-      this.aim.setAttribute("transform", `translate(${g.cx} ${g.cy}) rotate(${{ 1: -90, 2: 0, 3: 90 }[this.aimAt] ?? 0}) scale(${(g.mark * A).toFixed(4)})`);
+      this.aim.setAttribute("transform", `translate(${g.cx} ${g.cy - (g.small ? 26 : 0)}) rotate(${{ 1: -90, 2: 0, 3: 90 }[this.aimAt] ?? 0}) scale(${(g.mark * A).toFixed(4)})`);
       return live;
     }
 
@@ -689,8 +691,8 @@
       const s = card.suit, r = card.rank_symbol, ten = r === "10";
       const tag = "tag" in card ? card.tag : s === 3 ? { text: "1" } : s === 2 && card.rank === 10 ? { text: "13" } : null;
       const face = r in COURT;
-      return `<svg viewBox="-64 -89.6 128 179.2" class="s${s}" aria-hidden="true"><rect class="paper" x="-65" y="-91" width="130" height="182"/><path class="${face ? "half ground" : "half"}" d="${face ? "M61-91H65V91H-65V57Z" : "M65-61V91H-65Z"}"/>
-        ${face ? `<g class="court">${court(r, s)}</g>` : `<path class="paper" d="${SUIT[s]}" transform="translate(22 38) scale(.64) translate(-50 -50)"/>`}
+      return `<svg viewBox="-64 -89.6 128 179.2" class="s${s}" aria-hidden="true"><rect class="paper" x="-65" y="-91" width="130" height="182"/><path class="${face ? "half slab ground" : "half slab"}" d="${face ? "M61-91H65V91H-65V57Z" : "M65-61V91H-65Z"}"/>
+        ${face ? `<g class="court">${court(r, s)}</g>` : `<path class="paper big" d="${SUIT[s]}" transform="translate(22 38) scale(.64) translate(-50 -50)"/>`}
         ${r === "J" ? `<path class="half" d="${JAY}"/>` : `<text class="half" x="-56" y="-38" font-size="${ten ? 52 : 60}">${r}</text>`}<path class="half" d="${SUIT[s]}" transform="translate(-39 -13) scale(.28) translate(-50 -50)"/><rect class="rim" x="-64" y="-89.600" width="128" height="179.200" rx="7.700"/></svg>
         ${tag ? `<b class="tag${tag.good ? " good" : ""}">${tag.text}</b>` : ""}`;
     }

@@ -52,16 +52,12 @@ body.hands main .seat-score.bump { animation: hands-bump 420ms cubic-bezier(0.3,
 @keyframes hands-bump { 30% { transform: scale(1.2) rotate(-4deg); } }
 body.hands main .seat:not(.seat-0) .seat-score:has(small) { font-size: calc(var(--score) * 0.76); }
 /* arms pass under the scores: a line of dark cloth keeps them readable */
-body.hands main:not([data-size="small"]) :is(.seat-1, .seat-2, .seat-3) :is(.seat-name, .seat-score, .seat-meta, .void-tags) { -webkit-text-stroke: 5px var(--edge); paint-order: stroke fill; }
+body.hands main :is(.seat-1, .seat-2, .seat-3) :is(.seat-name, .seat-score, .seat-meta, .void-tags) { -webkit-text-stroke: 5px var(--edge); paint-order: stroke fill; }
+body.hands main[data-size="small"] :is(.seat-1, .seat-2, .seat-3) :is(.seat-name, .seat-score, .seat-meta, .void-tags) { -webkit-text-stroke-width: 3.5px; }
 body.hands main .seat.turn .seat-name { -webkit-text-stroke: 0 !important; }
-/* on a phone, tabs on the edges: whatever lies on the table, these stay readable */
-body.hands main[data-size="small"] :is(.seat-2, .plaque) { translate: -50% 0; min-width: 4.4rem; padding: 0.55rem 0.8rem 0.5rem; box-sizing: border-box; border-radius: 0 0 5px 5px; background: var(--ink-l); text-align: center; }
-body.hands main[data-size="small"] :is(.seat-2, .plaque) { min-width: 3.9rem; padding: 0.4rem 0.4rem; }
 body.hands main .seat-name { white-space: nowrap; }
 body.hands main:not([data-size="small"]) :is(.seat-1, .seat-3) .seat-meta { max-width: 5.2rem; margin-inline: auto; line-height: 1.15; text-wrap: balance; white-space: normal; }
-body.hands main[data-size="small"] :is(.seat-1, .seat-3) { translate: none; min-width: 3.4rem; padding: 0.4rem 0.5rem; box-sizing: border-box; border-radius: 0 5px 5px 0; background: var(--ink-l); color: var(--cream); }
-body.hands main[data-size="small"] .seat-3 { border-radius: 5px 0 0 5px; }
-body.hands main[data-size="small"] .seat.seat-3.turn .seat-name { background: var(--cream); color: var(--ink-l); }
+body.hands main[data-size="small"] :is(.seat-1, .seat-3) { translate: none; }
 body.hands main:not([data-size="small"]) .seat-0 .seat-score { font-size: var(--mine); }
 body.hands main .seat-0 .seat-name { justify-self: start; }
 body.hands main[data-size="small"] .seat-name { font-size: 0.78rem; }
@@ -70,6 +66,8 @@ body.hands main .plaque .suit { stroke: var(--edge); stroke-width: 9; paint-orde
 body.hands main[data-size="small"] .plaque .suit { width: 1.7rem; height: 1.7rem; }
 body.hands main .side { display: none; }
 body.hands main .dealer { position: static; display: inline-grid; margin: 0 0.4rem 0 0; width: 1.35rem; height: 1.35rem; background: var(--amber); color: var(--ink-l); box-shadow: none; font-family: var(--font-ui); font-size: 0.75rem; vertical-align: middle; }
+
+body.hands main[data-size="small"] :is(.seat-1, .seat-3) .dealer { position: absolute; left: 50%; right: auto; top: calc(100% + 5px); translate: -50% 0; margin: 0; }
 
 body.hands main .pill, body.hands main .pill:is(.active, .passed-info), body.hands main #why-pill { color: #cfc0c4; font-weight: 600; }
 body.hands main #hearts-pill.broken { color: #ff7a63; }
@@ -128,6 +126,21 @@ body.hands .tc.is-picked > .tc-face { box-shadow: 0 0 0 calc(var(--cw) * 0.05) v
 body.hands .tc.is-new > .tc-face { box-shadow: 0 0 0 calc(var(--cw) * 0.05) #1f8a86; }
 body.hands .tc.is-winner > .tc-face { box-shadow: 0 0 0 calc(var(--cw) * 0.045) var(--amber); }
 body.hands .tc:focus-visible > .tc-face { box-shadow: 0 0 0 3px var(--ink-l), 0 0 0 6px var(--cream); }
+
+/* ---- your cards on a phone: only a strip of each shows, so only what you read is printed there ---- */
+body.hands main[data-size="small"] .tc.in-hand > .tc-face { box-shadow: 0 0 0 1.5px var(--ink-l); }
+body.hands main[data-size="small"] .tc.in-hand.is-picked > .tc-face { box-shadow: 0 0 0 1.5px var(--ink-l), 0 0 0 5px var(--amber); }
+body.hands main[data-size="small"] .tc.in-hand.is-new > .tc-face { box-shadow: 0 0 0 1.5px var(--ink-l), 0 0 0 5px #1f8a86; }
+body.hands main[data-size="small"] .tc.in-hand > .tc-shadow { display: none; }
+body.hands main[data-size="small"] .tc.is-under :is(.court, .big) { opacity: 0; }
+
+body.hands main[data-size="small"] .tc.in-hand .tag { left: calc(var(--cw) * 0.29); top: calc(var(--cw) * 0.53); min-width: calc(var(--cw) * 0.2); height: calc(var(--cw) * 0.2); padding: 0 0.25em; font-size: calc(var(--cw) * 0.13); }
+
+/* ---- passing on a phone: the status line asks, the arrow points, one button answers ---- */
+body.hands main[data-size="small"] .banner.pass-banner { top: var(--ask); padding: 0; background: none; }
+body.hands main[data-size="small"] .pass-banner :is(#pass-text, .sub) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+body.hands main[data-size="small"] .pass-banner .ctrl-btn { min-height: 44px; padding-inline: 1.1rem; }
+body.hands main[data-size="small"] .pass-banner .ctrl-btn:not(.primary):disabled { display: none; }
 
 /* ---- the players, in the windows ---- */
 body.hands .portrait::before, body.hands .portrait::after { content: none; }
