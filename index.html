@@ -881,7 +881,7 @@
       main: mainEl,
       handRow,
       trickArea: trickAreaEl,
-      geometry: () => scene.geometry(),
+      geometry: (twoRows) => scene.geometry(twoRows),
       markup: (card) => scene.card(card),
       faceClass: () => "",
       label: (card, { received, playable }) =>

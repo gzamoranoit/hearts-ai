@@ -8,7 +8,7 @@
                                  markup, faceClass, label,
                                  onPlay, onTogglePass, onLand });
    table.sync(view)      reconcile the cards with a game snapshot
-   geometry() (optional) returns where everything goes; without it the
+   geometry(twoRows) (optional) returns where everything goes; without it the
    anchors are read from the page. With it, cards nobody can see shrink
    away into their owner instead of lying face down.
    await table.idle()    resolves once a deal or a pass has played out
@@ -340,7 +340,7 @@
 
     measure() {
       if (this.geometry) {
-        const g = this.geometry();
+        const g = this.geometry(this.twoRows);
         if (g.cw !== this.cw) {
           this.cw = g.cw;
           this.main.style.setProperty("--cw", `${g.cw}px`);
@@ -361,7 +361,25 @@
       return { hand: rel(this.handRow), trick: rel(this.trickArea), plates: this.plates.map(rel), small: hand.w < 560 };
     }
 
+    // How many cards sit in the back row. Cards keep their row while the hand empties, so
+    // nothing jumps under your thumb; they are dealt out again only when it gets lopsided.
+    splitHand(hand) {
+      const n = hand.length;
+      if (n <= 7) { for (const c of hand) c.row = null; return 0; }
+      let back = hand.filter((c) => c.row === 0).length;
+      const kept = hand.every((c, i) => c.row === (i < back ? 0 : 1));
+      if (!kept || Math.abs(n - 2 * back) > 3) {
+        back = n >> 1;
+        hand.forEach((c, i) => { c.row = i < back ? 0 : 1; });
+      }
+      return back;
+    }
+
     layout() {
+      const held = this.hand().length;
+      if (held > 7) this.twoRows = true;
+      else if (held > (this.held || 0)) this.twoRows = false;   // a new, short deal
+      this.held = held;
       if (!this.view) { this.geometry?.(); return; }
       const a = this.measure();
       if (this.anchors) {
@@ -378,40 +396,49 @@
       const mini = (a.small ? 25 : 34) / cw;
       const trickS = a.trickS ?? (a.small ? 62 : 86) / cw;
 
+      // One fan, or on a phone two: the back row shows its indexes over the front row.
       const hand = this.hand();
-      const n = hand.length;
-      const gap = n > 1 ? Math.min(cw * 0.74, (a.hand.w - cw - 14) / (n - 1)) : 0;
-      const stepDeg = Math.min(1.35, 13 / Math.max(1, n - 1));
-      const radius = gap / (stepDeg * DEG) || 1;
-      const baseY = a.hand.y + 34 + ch / 2;
-      this.fan = { n, gap, baseY, x0: a.hand.cx - ((n - 1) / 2) * gap };
+      const lift = a.lift || 0;
+      const back = lift ? this.splitHand(hand) : 0;
+      const frontY = a.hand.y + 34 + ch / 2 + lift * (back ? 1 : 0.5);
+      const row = (start, n, baseY) => {
+        const gap = n > 1 ? Math.min(cw * 0.74, (a.hand.w - cw - 14) / (n - 1)) : 0;
+        return { start, n, gap, baseY, x0: a.hand.cx - ((n - 1) / 2) * gap };
+      };
+      const rows = back ? [row(0, back, frontY - lift), row(back, hand.length - back, frontY)] : [row(0, hand.length, frontY)];
+      this.fan = { rows, n: hand.length, baseY: rows[0].baseY };
 
-      hand.forEach((c, i) => {
-        const d = i - (n - 1) / 2;
-        const ang = d * stepDeg;
-        const t = c.t;
-        t.x = a.hand.cx + d * gap;
-        t.y = baseY + radius * (1 - Math.cos(ang * DEG));
-        t.r = ang; t.s = 1; t.f = 1; t.rx = 0; t.ry = 0;
-        t.z = 100 + i;
-        if (c.picked) t.y -= 24;
-        else if (this.view.myTurn && c.legal) t.y -= 7;
-        else if (this.view.myTurn && this.geometry) t.y += ch * 0.05;
-        if (this.hover >= 0 && this.hover < n) {
-          const k = i - this.hover;
-          if (k === 0) {
-            t.y = Math.min(t.y, baseY - (c.picked ? 24 : 0)) - 20;
-            t.r *= 0.25;
-            t.s = 1.1;
-            t.z = 160;
-            t.ry = clamp((this.pointer.x - t.x) / (cw / 2), -1, 1) * 11;
-            t.rx = clamp((this.pointer.y - t.y) / (ch / 2), -1, 1) * -8;
-          } else {
-            const room = Math.max(0, cw - gap) * 0.55 + 5;
-            t.x += Math.sign(k) * room * Math.exp(-(Math.abs(k) - 1) / 1.15) * (a.small ? 0.8 : 1);
+      for (const { start, n, gap, baseY } of rows) {
+        const stepDeg = Math.min(1.35, 13 / Math.max(1, n - 1));
+        const radius = gap / (stepDeg * DEG) || 1;
+        const hover = this.hover - start;
+        hand.slice(start, start + n).forEach((c, i) => {
+          const d = i - (n - 1) / 2;
+          const ang = d * stepDeg;
+          const t = c.t;
+          t.x = a.hand.cx + d * gap;
+          t.y = baseY + radius * (1 - Math.cos(ang * DEG));
+          t.r = ang; t.s = 1; t.f = 1; t.rx = 0; t.ry = 0;
+          t.z = 100 + start + i;
+          if (c.picked) t.y -= 24;
+          else if (this.view.myTurn && c.legal) t.y -= 7;
+          else if (this.view.myTurn && this.geometry) t.y += ch * 0.05;
+          if (hover >= 0 && hover < n) {
+            const k = i - hover;
+            if (k === 0) {
+              t.y = Math.min(t.y, baseY - (c.picked ? 24 : 0)) - 20;
+              t.r *= 0.25;
+              t.s = 1.1;
+              t.z = 160;
+              t.ry = clamp((this.pointer.x - t.x) / (cw / 2), -1, 1) * 11;
+              t.rx = clamp((this.pointer.y - t.y) / (ch / 2), -1, 1) * -8;
+            } else {
+              const room = Math.max(0, cw - gap) * 0.55 + 5;
+              t.x += Math.sign(k) * room * Math.exp(-(Math.abs(k) - 1) / 1.15) * (a.small ? 0.8 : 1);
+            }
           }
-        }
-      });
+        });
+      }
 
       const counts = [0, 0, 0, 0];
       for (const c of this.cards) if (c.zone === "opp") counts[c.seat]++;
@@ -646,15 +673,19 @@
 
     /* ---------- pointer: hover, drag, throw, scrub ---------- */
 
-    handIndexAt(x, y) {
+    handIndexAt(x, y, only = null) {
       const f = this.fan;
       if (!f || !f.n) return -1;
       const ch = this.cw * RATIO;
-      if (y < f.baseY - ch / 2 - 14 || y > f.baseY + ch / 2 + 34) return -1;
-      const left = f.x0 - this.cw / 2;
-      const right = f.x0 + (f.n - 1) * f.gap + this.cw / 2;
-      if (x < left || x > right) return -1;
-      return clamp(Math.floor((x - left) / (f.gap || 1)), 0, f.n - 1);
+      for (const r of only ? [only] : [...f.rows].reverse()) {       // the front row lies on top
+        const above = r === f.rows[0] ? 14 : 7;
+        if (y < r.baseY - ch / 2 - above || y > r.baseY + ch / 2 + 34) continue;
+        const left = r.x0 - this.cw / 2;
+        const right = r.x0 + (r.n - 1) * r.gap + this.cw / 2;
+        if (x < left || x > right) continue;
+        return r.start + clamp(Math.floor((x - left) / (r.gap || 1)), 0, r.n - 1);
+      }
+      return -1;
     }
 
     bindPointer() {
@@ -713,7 +744,9 @@
         // On touch, sliding sideways browses the fan; pulling up picks the card up.
         if (g.touch && !g.scrub && Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(dy)) g.scrub = true;
         if (g.scrub) {
-          const i = this.handIndexAt(p.x, Math.max(p.y, this.fan.baseY));
+          const at = this.hand().indexOf(g.c);
+          const row = this.fan.rows.find((r) => at >= r.start && at < r.start + r.n);
+          const i = row ? this.handIndexAt(p.x, row.baseY, row) : -1;
           if (i >= 0 && i !== this.hover) {
             this.hover = i;
             g.c = this.hand()[i];

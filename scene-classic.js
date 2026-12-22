@@ -281,17 +281,20 @@
     static cameo(p) { return cameo(p); }
     static animal(p) { return ["You", "West", "North", "East"][p]; }
 
-    geometry() {
+    // twoRows: a long hand on a phone is held in two rows (see table.js)
+    geometry(twoRows = this.g?.asked) {
       const w = this.main.clientWidth, h = this.main.clientHeight;
-      if (this.g && this.g.w === w && this.g.h === h) return this.g.cards;
+      const two = w < 640 && h >= 560 && !!twoRows;
+      if (this.g && this.g.w === w && this.g.h === h && this.g.two === two) return this.g.cards;
       const small = w < 640;
-      const cw = Math.round(small ? clamp(Math.min(w * 0.185, h * 0.135), 50, 84) : clamp(Math.min(w * 0.088, h * 0.145), 58, 136));
+      const cw = Math.round(small ? clamp(two ? Math.min(w * 0.235, h * 0.142) : Math.min(w * 0.205, h * 0.145), 50, 108) : clamp(Math.min(w * 0.088, h * 0.145), 58, 136));
       const ch = cw * 1.4;
       const handW = Math.min(w - (small ? 10 : 24), cw * 8.8);
       const side = (w - handW) / 2;
       const wide = side > 176;
       const row = wide ? 0 : small ? 58 : 64;
-      const S = Math.round(h - ch - (wide ? 52 : 34) - row);         // the bottom of the cloth
+      const lift = two ? Math.round(ch * 0.5) : 0;                    // how far the back row stands over the front
+      const S = Math.round(h - ch - lift - (wide ? 52 : 34) - row);         // the bottom of the cloth
       const pw = Math.round(small ? clamp(w * 0.18, 56, 82) : clamp(Math.min(w * 0.1, h * 0.158), 80, 170)), ph = pw * TALL;
       const pad = small ? 13 : clamp(w * 0.028, 18, 56);
       const north = this.players.includes(2), sides = this.players.includes(1);
@@ -301,20 +304,20 @@
       const X0 = Math.max(pad + pw / 2, sides ? 0 : cx - (S - Y0) * 0.98), X1 = w - X0;
       const fk = pw / 118;
       const top = Y0 + (north ? pw * 0.74 : small ? 32 : 46), room = S - top - (small ? 14 : 20);
-      const inner = X1 - X0 - (sides ? pw * 1.5 : small ? 40 : 80);
-      const tw = Math.min(cw * 1.02, sides ? inner / (small ? 3.4 : 3.9) : 999, room / 1.4 / 2.12), th = tw * 1.4;
+      const inner = X1 - X0 - (sides ? pw * (small ? 1.15 : 1.5) : small ? 40 : 80);
+      const tw = Math.min(cw * 1.02, sides ? inner / (small ? 3 : 3.9) : 999, room / 1.4 / 2.12), th = tw * 1.4;
       const cy = top + room / 2;
       const sideY = (Y0 + S) / 2 - (small ? 14 : 30);
       const at = { 1: [X0, sideY], 2: [cx, Y0], 3: [X1, sideY] };
-      const g = this.g = { w, h, small, S, cx, cy, tw, th, X0, X1, Y0, pw, ph, fk, at };
-      const gap = small ? 1.1 : 1.26;
+      const g = this.g = { w, h, two, asked: twoRows, small, S, cx, cy, tw, th, X0, X1, Y0, pw, ph, fk, at };
+      const gap = small ? 0.96 : 1.26;
       const spots = [
         { x: cx, y: cy + th * 0.53, r: -2 }, { x: cx - tw * gap, y: cy, r: -6 },
         { x: cx, y: cy - th * 0.53, r: 2 }, { x: cx + tw * gap, y: cy, r: 6 },
       ];
       if (!north) { spots[1].y -= th * 0.28; spots[3].y -= th * 0.28; }
       const nest = [{ x: wide ? side * 0.45 : 46, y: wide ? h - ch * 0.6 : S + 40 }, ...[1, 2, 3].map((p) => ({ x: at[p][0], y: at[p][1] }))];
-      g.cards = { cw, small, spots, nest, trickS: tw / cw, hand: { x: side, y: S + row + (wide ? 26 : 12) - 34, w: handW, cx }, trick: { cx, cy } };
+      g.cards = { cw, small, lift, spots, nest, trickS: tw / cw, hand: { x: side, y: S + row + (wide ? 26 : 12) - 34, w: handW, cx }, trick: { cx, cy } };
 
       const px = (v) => `${Math.round(v)}px`;
       const put = (el, css) => Object.assign(el.style, { left: "", right: "", top: "", bottom: "", width: "", height: "", ...css });
@@ -331,7 +334,7 @@
       put(this.seats[3], { left: px(X1), top: px(under) });
       put(this.seats[2], { left: px(cx + pw / 2 + (small ? 0 : 2)), top: px(Y0) });
       put(this.seats[0], wide ? { left: px(18 + mine - 8), top: px(mineY) } : { left: px(small ? 8 : 20), top: px(S + (small ? 13 : 16)) });
-      put(this.hud, wide ? { left: px(w / 2 + handW / 2 + 18), top: px(S + 28), width: px(side - 34) } : { right: px(small ? 14 : 26), top: px(S + (small ? 18 : 30)), width: px(w * 0.55) });
+      put(this.hud, wide ? { left: px(w / 2 + handW / 2 + 18), top: px(S + 28), width: px(side - 34) } : { right: px(small ? 12 : 26), top: px(S + (small ? 13 : 30)), width: px(small ? w - 152 : w * 0.55) });
       const m = this.main;
       m.dataset.size = wide ? "wide" : small ? "small" : "mid";
       m.style.setProperty("--cx", px(cx));
@@ -352,7 +355,7 @@
         const [a, b, c, d] = [X0 + o, Y0 + o, X1 - o, S - o];
         return `M${a + n} ${b}H${c - n}Q${c - n} ${b + n} ${c} ${b + n}V${d - n}Q${c - n} ${d - n} ${c - n} ${d}H${a + n}Q${a + n} ${d - n} ${a} ${d - n}V${b + n}Q${a + n} ${b + n} ${a + n} ${b}Z`;
       };
-      const r = Math.min(tw * (small ? 1.6 : 1.85), S - cy - (small ? 12 : 24));
+      const r = Math.max(8, Math.min(tw * (small ? 1.6 : 1.85), S - cy - (small ? 12 : 24)));
       const f = small ? 0.34 : clamp((S - Y0) / 620, 0.5, 1);
       this.cloth.innerHTML = `<clipPath id="cloth-edge"><path d="${edge(0)}"/></clipPath>
         <path d="${edge(0)}" fill="#000" opacity=".5" stroke="#000" stroke-width="${30 * k}"/>
@@ -426,3 +429,27 @@
 
   window.ClassicScene = ClassicScene;
 })();
+
+// On a phone the header is one line, and everything else waits behind this button.
+addEventListener("DOMContentLoaded", () => {
+  const body = document.body, bar = document.querySelector(".app-bar");
+  if (!bar || !body.classList.contains("classic")) return;
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.id = "menu-btn";
+  btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7H20M4 12H20M4 17H20"/></svg>Menu';
+  const set = (open) => { body.classList.toggle("menu-open", open); btn.setAttribute("aria-expanded", String(open)); };
+  set(false);
+  bar.append(btn);
+  btn.addEventListener("click", () => set(!body.classList.contains("menu-open")));
+  const inMenu = (el) => el.closest?.(".app-bar .controls, .rules-strip");
+  document.addEventListener("pointerdown", (e) => { if (!inMenu(e.target) && !btn.contains(e.target)) set(false); });
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest?.("button");
+    if (b && inMenu(b) && !b.matches("#sfx-toggle, #speed-toggle")) set(false);
+  });
+  document.addEventListener("change", (e) => { if (inMenu(e.target)) set(false); });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && body.classList.contains("menu-open")) { set(false); btn.focus(); }
+  });
+});

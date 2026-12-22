@@ -77,8 +77,22 @@
       .game-tools { order: 3; width: 100%; margin: 0; justify-content: space-between; }
       .classic .game-tools button.ctrl-btn { flex: 1; gap: 0.35rem; padding: 0.3rem 0.1rem; font-size: 0.8rem; }
       .classic .game-tools button.ctrl-btn svg { width: 17px; height: 17px; }
+    }
+    @media (min-width: 641px) and (min-height: 481px) and (max-width: 860px) {
       .classic #btn-mp span { display: none; }
       .classic #btn-mp:not(.mp-live) { inline-size: 40px; padding: 0; border-color: transparent; background: none; color: #e6cf9b; }
+    }
+    /* On a phone this whole strip drops from the Menu button, under the sound and friends row */
+    @media (max-width: 640px), (max-height: 480px) {
+      .rules-strip { position: absolute; z-index: 39; inset: calc(var(--bar) + 125px) 0 auto; display: grid; gap: 0.6rem; padding: 0.75rem 0.75rem 0.9rem; }
+      .classic .rules-strip #preset-select { order: -1; min-block-size: 48px; align-items: center; padding: 0 0.8rem; border: 1px solid #80602d; border-radius: 6px; background: #210f0a; font-size: 1.15rem; }
+      .game-tools { order: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+      .classic .game-tools button.ctrl-btn { min-block-size: 46px; gap: 0.5rem; border-color: #80602d; background: #210f0a; font-size: 0.92rem; }
+      .classic .rules-strip #btn-new-hand { min-block-size: 48px; }
+    }
+    @media (max-height: 480px) and (min-width: 641px) {    /* a phone on its side */
+      .rules-strip { top: calc(var(--bar) + 71px); }
+      .game-tools { grid-template-columns: repeat(4, 1fr); }
     }
     .solver-row { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.6rem; font-size: 0.8rem; color: var(--muted); cursor: pointer; }
     .solver-row input { accent-color: #d9b46a; margin: 0; }
@@ -658,6 +672,7 @@
         <span class="pill" id="turn-pill" aria-live="polite"></span>
         <span class="pill" id="trick-pill"></span>
         <span class="pill" id="why-pill"></span>
+        <span class="pill" id="hud-game"></span>
       </div>
     </div>
     <div class="banner" id="action-banner" aria-live="polite"><span class="sub">Setting the table…</span></div>
@@ -1451,7 +1466,7 @@
       main: mainEl,
       handRow: $('hand-row'),
       trickArea: trickAreaEl,
-      geometry: () => scene.geometry(),
+      geometry: (twoRows) => scene.geometry(twoRows),
       markup: (card) => scene.card(card),
       faceClass: () => '',
       label: (card, { received, playable }) => {
@@ -1656,6 +1671,7 @@
 
       /* What is going on, in words */
       const say2 = (turn, why = '') => { $('turn-pill').textContent = turn; $('why-pill').textContent = why; };
+      $('hud-game').textContent = currentRules.title;
       $('trick-pill').textContent = state.done || passing || bidding
         ? `Hand ${handNumber}` : `Hand ${handNumber} · trick ${Math.min(state.trick_index + 1, state.hand_size)} of ${state.hand_size}`;
       if (state.done) {
