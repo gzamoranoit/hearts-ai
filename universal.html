@@ -48,44 +48,40 @@
       transition: width 160ms ease-out;
     }
 
-    /* ---- Rules strip ---- */
+    /* ---- Game strip: which game, its rules in brief, and the tools ---- */
+    .classic .app-bar { box-shadow: none; padding-block: 0.3rem; }
     .rules-strip {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.4rem 0.85rem;
-      max-width: 1480px;
-      width: 100%;
-      margin: 0 auto;
-      padding: 0.45rem clamp(0.75rem, 1.6vw, 1.1rem) 0;
+      position: relative; z-index: 30; display: flex; align-items: center; gap: 0.4rem 1.2rem; padding: 0.45rem clamp(0.75rem, 2vw, 1.4rem) 0.6rem;
+      background: linear-gradient(rgb(14 6 4 / 0.8), rgb(14 6 4 / 0.7)), var(--grain) 0 -180px / 900px 420px #1d0d08;
+      box-shadow: inset 0 1px 0 rgb(217 180 106 / 0.22), 0 1px 0 #140805, 0 2px 0 #b98a3c, 0 3px 0 #140805, 0 5px 14px rgb(0 0 0 / 0.5);
     }
-    .rules-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.3rem;
-      align-items: center;
+    .classic .rules-strip #preset-select {
+      max-width: 420px; min-block-size: 42px; padding: 0 0.7rem 0 0; border: 0; background: none; box-shadow: none;
+      font-family: var(--font-display); font-size: 1.62rem; font-weight: 650; letter-spacing: -0.02em; color: #f8dfa6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer;
     }
-    .rules-pills .pill { color: #d9ddd2; font-size: 0.72rem; padding: 0.14rem 0.52rem; }
-    .pill.title-pill {
-      padding: 0;
-      margin-right: 0.4rem;
-      border: 0;
-      background: none;
-      color: var(--text);
-      font-family: var(--font-display);
-      font-size: clamp(1.15rem, 2vw, 1.42rem);
-      font-weight: 520;
-      letter-spacing: -0.015em;
-      font-variation-settings: "opsz" 96;
+    .classic .rules-strip #preset-select:hover:not(:disabled) { color: #fff0c9; }
+    #preset-select::picker-icon { color: #b98a3c; font-size: 0.8rem; align-self: center; }
+    .rules-pills { flex: 1; min-width: 0; display: flex; overflow: hidden; white-space: nowrap; mask-image: linear-gradient(90deg, #000 94%, transparent); }
+    .classic .rules-pills .pill { flex: none; color: #d3c4a0; font-size: 0.92rem; font-weight: 500; white-space: nowrap; }
+    .rules-pills .pill + .pill::before { content: ""; width: 5px; height: 5px; margin: 0 0.4rem 0 0.75rem; rotate: 45deg; background: #b98a3c; }
+    .game-tools { display: flex; align-items: center; gap: 0.1rem; }
+    .classic .rules-strip button.ctrl-btn { white-space: nowrap; }
+    .classic .game-tools button.ctrl-btn { padding: 0.35rem 0.7rem; border-color: transparent; background: none; color: #e6d6b0; }
+    .classic .game-tools button.ctrl-btn:hover:not(:disabled) { background: rgb(241 215 156 / 0.12); color: #fff0c9; }
+    .classic .game-tools button.ctrl-btn svg { color: #d9b46a; }
+    .classic .game-tools button[aria-expanded="true"] { color: #f8dfa6; }
+    @media (max-width: 1360px) { .rules-pills { display: none; } .game-tools { margin-left: auto; } }
+    @media (max-width: 860px) {
+      .rules-strip { flex-wrap: wrap; padding: 0.1rem 0.6rem 0.4rem; gap: 0 0.6rem; }
+      .classic .rules-strip #preset-select { flex: 1; min-width: 0; max-width: none; font-size: 1.3rem; }
+      .game-tools { order: 3; width: 100%; margin: 0; justify-content: space-between; }
+      .classic .game-tools button.ctrl-btn { flex: 1; gap: 0.35rem; padding: 0.3rem 0.1rem; font-size: 0.8rem; }
+      .classic .game-tools button.ctrl-btn svg { width: 17px; height: 17px; }
+      .classic #btn-mp span { display: none; }
+      .classic #btn-mp:not(.mp-live) { inline-size: 40px; padding: 0; border-color: transparent; background: none; color: #e6cf9b; }
     }
-    .game-tools {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.35rem;
-    }
-    .game-tools select { max-width: min(240px, 100%); }
+    .solver-row { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.6rem; font-size: 0.8rem; color: var(--muted); cursor: pointer; }
+    .solver-row input { accent-color: #d9b46a; margin: 0; }
     #perf-badge {
       color: var(--faint);
       font-size: 0.66rem;
@@ -95,82 +91,10 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* ---- Main grid ---- */
-    main {
-      flex: 1;
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 308px;
-      gap: 0.9rem;
-      padding: 0.5rem clamp(0.5rem, 1.6vw, 1.1rem) 0.75rem;
-      max-width: 1480px;
-      width: 100%;
-      margin: 0 auto;
-    }
-    @media (max-width: 1020px) {
-      main { grid-template-columns: 1fr; }
-    }
+    /* ---- The table fills the page; scores and rules sit beside it ---- */
+    .arena { position: relative; flex: 1; min-height: 0; display: flex; overflow: hidden; }
+    .arena > main { min-width: 0; }
 
-    /* ---- Table ---- */
-    .table-wrap {
-      padding: clamp(0.6rem, 1.3vw, 0.85rem);
-      display: grid;
-      grid-template-rows: auto 1fr auto auto;
-      gap: 0.42rem;
-      min-height: min(530px, calc(100dvh - 128px));
-      min-width: 0;
-    }
-
-    .seat-top { display: flex; justify-content: center; z-index: 2; }
-
-    .table-middle {
-      display: grid;
-      grid-template-columns: minmax(115px, 175px) minmax(0, 1fr) minmax(115px, 175px);
-      align-items: center;
-      gap: 0.45rem;
-      z-index: 2;
-    }
-    @media (max-width: 680px) {
-      .table-middle {
-        grid-template-columns: 1fr 1fr;
-        grid-template-areas: "left right" "trick trick";
-        gap: 0.4rem;
-      }
-      #seat-left { grid-area: left; }
-      #seat-right { grid-area: right; }
-      .trick-zone { grid-area: trick; }
-      .table-wrap { min-height: 0; }
-      .game-tools {
-        flex-wrap: nowrap;
-        overflow-x: auto;
-        width: 100%;
-        padding-bottom: 2px;
-        scrollbar-width: none;
-      }
-      .game-tools > * { flex-shrink: 0; }
-      .trick-center-info { padding: 0.3rem 0.55rem; gap: 0.4rem; }
-    }
-
-    /* ---- Seat plates ---- */
-    .seat-box {
-      padding: 0.5rem 0.7rem;
-      text-align: center;
-      min-width: 120px;
-    }
-    @media (max-width: 680px) {
-      .seat-box { min-width: 0; padding: 0.4rem 0.45rem; }
-      .seat-name { font-size: 0.8rem; max-width: 100%; }
-      .avatar { width: 22px; height: 22px; font-size: 0.58rem; }
-    }
-    .seat-box.hidden { visibility: hidden; pointer-events: none; }
-    .seat-box.partner:not(.turn) { border-color: rgb(103 199 224 / 0.5); }
-
-    .seat-head {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.45rem;
-      min-width: 0;
-    }
     .avatar {
       width: 26px;
       height: 26px;
@@ -192,14 +116,6 @@
       background: linear-gradient(160deg, var(--gold-hi), #b48a43);
       color: #2a1c06;
     }
-    .seat-name {
-      font-weight: 650;
-      font-size: 0.86rem;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 135px;
-    }
     .team-tag {
       font-size: 0.62rem;
       padding: 0.06rem 0.4rem;
@@ -210,232 +126,68 @@
     }
     .team-tag.t0 { background: rgb(103 199 224 / 0.14); color: #b4e6f3; border: 1px solid rgb(103 199 224 / 0.45); }
     .team-tag.t1 { background: rgb(239 138 154 / 0.14); color: #f8c3cb; border: 1px solid rgb(239 138 154 / 0.45); }
-    .role-tag {
-      font-size: 0.6rem;
-      padding: 0.06rem 0.4rem;
-      border-radius: 999px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      background: rgb(217 180 106 / 0.14);
-      color: var(--gold-hi);
-      border: 1px solid rgb(217 180 106 / 0.45);
-      white-space: nowrap;
-    }
-    .role-tag.lead {
-      background: rgb(95 211 160 / 0.14);
-      color: #a9ecce;
-      border-color: rgb(95 211 160 / 0.42);
-    }
-
-    .seat-meta {
-      margin-top: 0.3rem;
-      font-size: 0.73rem;
-      color: var(--faint);
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 0.2rem 0.55rem;
-      font-variant-numeric: tabular-nums;
-    }
-    .seat-meta strong { color: var(--text); font-weight: 650; }
-    .bid-badge { color: var(--gold-hi); font-weight: 700; }
-    .status-chip {
-      font-size: 0.66rem;
-      padding: 0.05rem 0.42rem;
-      border-radius: 999px;
-      background: rgb(95 211 160 / 0.12);
-      color: #a9ecce;
-      border: 1px solid rgb(95 211 160 / 0.35);
-    }
-    .status-chip.wait {
-      background: rgb(217 180 106 / 0.12);
-      color: var(--gold-hi);
-      border-color: rgb(217 180 106 / 0.35);
-    }
-    .status-chip.off {
-      background: rgb(239 138 154 / 0.12);
-      color: #f8c3cb;
-      border-color: rgb(239 138 154 / 0.35);
-    }
-
-    /* ---- Trick zone ---- */
-    .trick-zone {
-      --card-w: 60px;
-      position: relative;
-      min-height: 205px;
-      display: grid;
-      grid-template-areas:
-        ". top ."
-        "left center right"
-        ". bottom .";
-      grid-template-columns: 1fr auto 1fr;
-      grid-template-rows: auto auto auto;
-      place-items: center;
-      gap: 0.35rem;
-    }
-    @media (max-width: 680px) {
-      .trick-zone { --card-w: 50px; min-height: 0; gap: 0.25rem; }
-    }
-    .trick-slot {
-      min-width: var(--card-w);
-      min-height: calc(var(--card-w) * 1.4);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .slot-top    { grid-area: top; }
-    .slot-left   { grid-area: left; justify-self: end; }
-    .slot-right  { grid-area: right; justify-self: start; }
-    .slot-bottom { grid-area: bottom; }
-
-    .trick-center-info {
-      grid-area: center;
-      display: flex;
-      align-items: center;
-      gap: 0.6rem;
-      padding: 0.4rem 0.85rem;
-      border-radius: var(--r-md);
-      background: rgb(6 13 10 / 0.6);
-      border: 1px solid rgb(217 180 106 / 0.25);
-      font-size: 0.74rem;
-      color: var(--muted);
-      text-align: center;
-      font-variant-numeric: tabular-nums;
-      box-shadow: 0 6px 16px rgb(0 0 0 / 0.3);
-    }
-    .trump-big {
-      font-family: var(--font-display);
-      font-size: 1.05rem;
-      font-weight: 600;
-      color: var(--text);
-      line-height: 1.2;
-      white-space: nowrap;
-    }
-    .trump-big.red { color: #f4a3ab; }
-    .trick-winner-pill {
-      margin-top: 0.22rem;
-      padding: 0.12rem 0.5rem;
-      border-radius: 999px;
-      background: rgb(217 180 106 / 0.18);
-      border: 1px solid rgb(217 180 106 / 0.52);
-      color: var(--gold-hi);
-      font-size: 0.72rem;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-
-    /* ---- Action banner ---- */
-    .action-banner {
-      z-index: 2;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: center;
-      gap: 0.55rem;
-      padding: 0.5rem 0.9rem;
-      min-height: 50px;
-      font-size: 0.88rem;
-    }
-    .bid-banner-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 0.4rem;
-      width: 100%;
-    }
-    .bid-banner-top {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: center;
-      gap: 0.35rem 0.65rem;
-      font-size: 0.84rem;
-    }
-    .constraint-hint {
-      font-size: 0.76rem;
-      padding: 0.16rem 0.6rem;
-      border-radius: 999px;
-      background: rgb(217 180 106 / 0.12);
-      border: 1px solid rgb(217 180 106 / 0.38);
-      color: var(--gold-hi);
-      line-height: 1.3;
-    }
-    .bid-grid {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.3rem;
-      justify-content: center;
-    }
+    /* ---- What the table is asking you ---- */
+    #action-banner { gap: 0.55rem; }
+    #action-banner .ask { font-family: var(--font-display); font-size: 1.45em; font-weight: 650; letter-spacing: -0.015em; line-height: 1.1; text-wrap: balance; }
+    #action-banner .sub { font-size: 0.84em; font-weight: 550; color: #d5d3b8; text-wrap: balance; }
+    #why-pill { color: #f1d79c; }
+    #why-pill:empty { display: none; }
+    main[data-size="small"] #trick-pill:has(+ #why-pill:not(:empty)) { display: none; }
+    .bid-grid { display: flex; flex-wrap: wrap; gap: 0.35rem; justify-content: center; }
     .bid-btn {
-      min-width: 38px;
-      min-height: 36px;
+      min-width: 42px;
+      min-height: 42px;
       padding: 0 0.6rem;
-      border-radius: var(--r-sm);
-      border: 1px solid rgb(217 180 106 / 0.6);
-      background: linear-gradient(180deg, rgb(217 180 106 / 0.16), rgb(217 180 106 / 0.05)), var(--panel-2);
-      color: var(--gold-hi);
-      font: inherit;
+      border-radius: 8px;
+      border: 1.5px solid #d9b46a;
+      background: linear-gradient(#2c1710, #1a0c08);
+      box-shadow: inset 0 0 0 2px #1a0c08, inset 0 0 0 3px rgb(217 180 106 / 0.35), 0 2px 5px rgb(0 0 0 / 0.4);
+      color: #fbeecb;
+      font-family: var(--font-display);
+      font-size: 1.12rem;
       font-weight: 700;
-      font-size: 0.84rem;
-      font-variant-numeric: tabular-nums;
+      font-variant-numeric: lining-nums;
       cursor: pointer;
-      transition: transform 120ms var(--ease-out), background-color 150ms ease-out, border-color 150ms ease-out;
+      transition: transform 120ms var(--ease-out), background 150ms ease-out, color 150ms ease-out;
     }
-    .bid-btn:hover:not(:disabled) {
-      border-color: var(--gold-hi);
-      background-color: #2a2414;
-      transform: translateY(-1px);
-    }
-    .bid-btn:disabled { opacity: 0.25; cursor: not-allowed; border-color: var(--border); color: var(--faint); }
-
-    /* ---- Hand fan ---- */
-    .hand-zone {
-      z-index: 3;
-      min-width: 0;
-      width: 100%;
-      container-type: inline-size;
-    }
-
-    .hand-row {
-      --cw: clamp(42px, 6.9cqi, 66px);
-      display: flex;
-      justify-content: center;
-      align-items: flex-end;
-      padding: 0.85rem 0.4rem 0.15rem;
-      min-height: calc(var(--cw) * 1.4 + 20px);
-      width: 100%;
-      min-width: 0;
-    }
-
-    .hand-row .card { --card-w: var(--cw); }
-
-    .hand-row .card + .card {
-      margin-left: clamp(calc(var(--cw) * -0.62), calc((100cqi - 0.8rem - var(--cw) * 13) / 12), 6px);
-    }
-
-    .hand-row .card.legal:not(:hover):not(.selected) { transform: translateY(-5px); }
-
-    .card.played { --card-w: inherit; }
-
-    .card-val-tag {
-      position: absolute;
-      top: 4cqi;
-      right: 5cqi;
-      font-size: max(0.56rem, 15cqi);
-      padding: 1px 4px;
-      border-radius: 999px;
-      font-weight: 750;
-      line-height: 1.15;
-      z-index: 2;
-      font-variant-numeric: tabular-nums;
-    }
-    .card-val-tag.pos { background: #dcf5e8; color: #135a3a; border: 1px solid #9fdcbf; }
-    .card-val-tag.neg { background: #fbe1e4; color: #8c1d2a; border: 1px solid #f1a9b3; }
-    .card-val-tag.target { background: #f6ecd3; color: #7a5716; border: 1px solid #e3c98c; }
+    .bid-btn small { font-family: var(--font-ui); font-size: 0.7rem; font-weight: 600; color: #d9b46a; }
+    .bid-btn:hover:not(:disabled) { background: linear-gradient(#f3dba4, #cfa24f); color: #2a1605; transform: translateY(-2px); }
+    .bid-btn:hover:not(:disabled) small { color: #5a3c0c; }
+    .classic .bid-btn:disabled { opacity: 1; cursor: not-allowed; background: #10382a; border-color: rgb(217 180 106 / 0.3); color: #7f8f79; text-decoration: line-through; }
+    main[data-size="small"] .bid-btn { min-width: 38px; min-height: 40px; padding: 0 0.4rem; }
 
     /* ---- Sidebar ---- */
-    .sidebar { display: flex; flex-direction: column; gap: 0.65rem; min-width: 0; }
+    .sidebar {
+      flex: none;
+      width: 316px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      padding: 0.7rem;
+      overflow-y: auto;
+      background: linear-gradient(#170b07, #100705);
+      border-left: 1px solid #6d4f22;
+      box-shadow: -6px 0 20px rgb(0 0 0 / 0.4);
+      z-index: 20;
+    }
+    body:not(.panel-open) .sidebar { display: none; }
+    @media (max-width: 1199px) {
+      .sidebar { position: absolute; inset: 0 0 0 auto; width: min(330px, 90vw); box-shadow: -14px 0 50px rgb(0 0 0 / 0.75); z-index: 110; }
+    }
+    .sidebar .panel-card {
+      flex: none;
+      padding: 0.2rem 0.3rem;
+      background: none;
+      border: 14px solid transparent;
+      border-radius: 0;
+      box-shadow: none;
+      border-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48'><path d='M10 1H38A9 9 0 0 0 47 10V38A9 9 0 0 0 38 47H10A9 9 0 0 0 1 38V10A9 9 0 0 0 10 1Z' fill='%23241109' stroke='%23b98a3c' stroke-width='1.6'/><path d='M13 5H35A11 11 0 0 0 43 13V35A11 11 0 0 0 35 43H13A11 11 0 0 0 5 35V13A11 11 0 0 0 13 5Z' fill='none' stroke='%23b98a3c' stroke-width='.7'/></svg>") 16 fill / 16px;
+    }
+    .sidebar .panel-card h2 { font-family: var(--font-display); font-size: 1.08rem; font-weight: 650; letter-spacing: -0.005em; text-transform: none; color: var(--gold-hi); }
+    .sidebar .log-card { flex: 1 0 150px; display: flex; flex-direction: column; min-height: 150px; }
+    .sidebar .log-box { flex: 1 1 0; min-height: 0; max-height: none; }
+    .sidebar { --faint: #a8987a; --muted: #bfb08f; --field: #180b06; }
+
     .panel-card h2 {
       display: flex;
       align-items: center;
@@ -520,20 +272,6 @@
       white-space: nowrap;
     }
     .quick-rules dd { margin: 0; }
-    .match-win-banner {
-      padding: 0.75rem 0.9rem;
-      border-radius: var(--r-md);
-      background: linear-gradient(145deg, rgb(217 180 106 / 0.18), rgb(95 211 160 / 0.08)), var(--field);
-      border: 1px solid rgb(217 180 106 / 0.55);
-      color: var(--text);
-    }
-    .match-win-banner strong {
-      display: block;
-      font-size: 0.96rem;
-      color: var(--gold-hi);
-      margin-bottom: 0.18rem;
-    }
-    .match-win-banner span { font-size: 0.8rem; color: var(--muted); }
     .link-btn {
       border: 1px solid rgb(217 180 106 / 0.4);
       background: rgb(217 180 106 / 0.1);
@@ -552,44 +290,13 @@
 
     /* ---- Rules Guide Modal ---- */
     dialog.rules-guide { width: min(740px, 95vw); }
-    .rg-live-strip {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.35rem;
-      padding: 0.55rem 0.75rem;
-      border-radius: var(--r-md);
-      background: var(--field);
-      border: 1px solid var(--border);
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
+    .rg-live-strip { font-size: 0.95rem; color: var(--muted); }
     .rg-live-strip strong { color: var(--text); }
-    .rg-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 0.75rem;
-    }
-    .rg-card {
-      padding: 0.8rem 0.9rem;
-      border-radius: var(--r-md);
-      background: var(--field);
-      border: 1px solid var(--border);
-    }
-    .rg-card.goal {
-      grid-column: 1 / -1;
-      background: linear-gradient(150deg, rgb(217 180 106 / 0.12), transparent 65%), var(--field);
-      border-color: rgb(217 180 106 / 0.45);
-    }
-    .rg-card h2 {
-      margin: 0 0 0.4rem;
-      font-size: 0.7rem;
-      font-weight: 750;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--gold);
-    }
-    .rg-card p { margin: 0; font-size: 0.85rem; line-height: 1.5; color: #eceae2; }
-    .rg-card .rg-sub { margin-top: 0.3rem; font-size: 0.78rem; color: var(--muted); }
+    .rg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 1.4rem 2.2rem; }
+    .rg-card.goal { grid-column: 1 / -1; padding-block: 1rem; border-block: 1px solid var(--border); }
+    .rg-card p { margin: 0; font-size: 1rem; line-height: 1.55; }
+    .rg-card .rg-sub { margin-top: 0.3rem; font-size: 0.9rem; color: var(--muted); }
+    .rg-card .rules-list { font-size: 0.93rem; line-height: 1.55; color: var(--text); }
 
     .log-box {
       max-height: 200px;
@@ -617,60 +324,17 @@
       width: min(760px, 94vw);
       max-height: 88vh;
     }
-    dialog.compact { width: min(560px, 94vw); }
-    .dlg-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-      padding: 1rem 1.25rem 0.9rem;
-      border-bottom: 1px solid var(--hairline);
-    }
-    .dlg-header h1 { font-size: 1.25rem; }
-    .dlg-body {
-      padding: 1.05rem 1.25rem;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 0.85rem;
-    }
-    .dlg-footer {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-      gap: 0.5rem;
-      padding: 0.8rem 1.25rem;
-      border-top: 1px solid var(--hairline);
-      background: rgb(0 0 0 / 0.18);
-    }
+    dialog.compact { width: min(600px, 96vw); }
+    .dlg-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.5rem 0.7rem 0.8rem; }
+    .dlg-body { padding: 0.2rem 0.7rem 0.9rem; overflow-y: auto; display: flex; flex-direction: column; gap: 1rem; scrollbar-width: thin; scrollbar-color: #c9ab70 transparent; }
+    .dlg-footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.5rem; padding: 0.8rem 0.7rem 0.3rem; }
+    .dlg-body p { line-height: 1.5; }
 
     /* ---- Multiplayer lobby ---- */
-    .mp-tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 3px;
-      background: var(--field);
-      padding: 3px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-    }
-    .mp-tab {
-      padding: 0.45rem;
-      border: none;
-      border-radius: 999px;
-      background: transparent;
-      color: var(--muted);
-      font: inherit;
-      font-size: 0.84rem;
-      font-weight: 650;
-      cursor: pointer;
-      transition: background-color 150ms ease-out, color 150ms ease-out;
-    }
+    .mp-tabs { display: flex; gap: 1.6rem; border-bottom: 1px solid var(--border); }
+    .mp-tab { margin-bottom: -1px; padding: 0.4rem 0 0.5rem; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--muted); font: inherit; font-size: 1rem; font-weight: 650; cursor: pointer; }
     .mp-tab:hover { color: var(--text); }
-    .mp-tab.active {
-      color: #1a1206;
-      background: linear-gradient(180deg, var(--gold-hi), var(--gold));
-    }
+    .mp-tab.active { color: var(--text); border-bottom-color: var(--felt); }
     .room-code-card {
       display: flex;
       align-items: center;
@@ -679,15 +343,16 @@
       flex-wrap: wrap;
       padding: 0.85rem 1rem;
       border-radius: var(--r-md);
-      background: linear-gradient(160deg, rgb(217 180 106 / 0.1), transparent 70%), var(--field);
-      border: 1px solid rgb(217 180 106 / 0.45);
+      background: #f3e2b6;
     }
     .room-code-big {
-      font-family: var(--font-mono);
-      font-size: 1.6rem;
+      font-family: var(--font-display);
+      font-size: 2.1rem;
       font-weight: 700;
-      letter-spacing: 0.16em;
-      color: var(--gold-hi);
+      font-variant-numeric: lining-nums;
+      letter-spacing: 0.1em;
+      line-height: 1.1;
+      color: var(--text);
     }
     .lobby-seats {
       display: flex;
@@ -727,442 +392,234 @@
       padding: 0.15rem 0.55rem;
     }
 
-    /* ---- Custom Game Builder ---- */
-    dialog.builder {
-      width: min(1100px, 96vw);
-      max-height: min(900px, 92vh);
-      overflow: hidden;
+    /* ---- Custom game builder ---- */
+    dialog.builder { width: min(1180px, 97vw); height: min(760px, 94dvh); max-width: none; }
+    .builder-head { align-items: flex-end; }
+    .builder-head h1 { font-size: 1rem !important; font-family: var(--font-ui); font-weight: 600; letter-spacing: 0; color: var(--muted) !important; }
+    .title-field { flex: 1; min-width: 0; }
+    .title-field input#f-title {
+      width: 100%; min-block-size: 0; padding: 0 0 0.1rem; border: 0; border-bottom: 1.5px dashed #cdb684; border-radius: 0; background: none;
+      font-family: var(--font-display); font-size: 2.1rem; font-weight: 650; letter-spacing: -0.02em; line-height: 1.15; color: var(--text); text-overflow: ellipsis;
     }
-    .builder-head .eyebrow { margin: 0 0 0.15rem; }
-    .builder-head h1 { font-size: 1.45rem; }
+    .title-field input#f-title:hover { border-bottom-color: #8a6220; }
+    .title-field input#f-title:focus { outline: 0; border-bottom: 1.5px solid #24497f; }
 
-    .builder-layout {
-      flex: 1;
-      min-height: 0;
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 310px;
-    }
-    .builder-form {
-      min-height: 0;
-      overflow-y: auto;
-      padding: 1rem 1.25rem 1.4rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.9rem;
-      scrollbar-width: thin;
-      scrollbar-color: var(--panel-3) transparent;
-    }
+    .builder-layout { flex: 1; min-height: 0; display: grid; grid-template-columns: 196px minmax(0, 1fr) 286px; border-block: 1px solid var(--border); margin: 0 0.7rem; }
+    .b-tabs { display: flex; flex-direction: column; gap: 2px; padding: 0.8rem 0.8rem 0.8rem 0; border-right: 1px solid var(--border); overflow-y: auto; }
+    .b-tab { display: block; padding: 0.6rem 0.75rem; border: 0; border-radius: 6px; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+    .b-tab strong { display: block; font-family: var(--font-display); font-size: 1.12rem; font-weight: 650; letter-spacing: -0.01em; }
+    .b-tab small { display: block; margin-top: 0.12rem; font-size: 0.8rem; line-height: 1.35; color: var(--muted); }
+    .b-tab:hover { background: #f3e8cc; }
+    .b-tab[aria-selected="true"] { background: var(--felt); color: #fdf3d8; }
+    .b-tab[aria-selected="true"] small { color: #cfe0c9; }
 
-    .b-sec {
-      display: flex;
-      flex-direction: column;
-      gap: 0.8rem;
-      padding: 1rem 1.05rem 1.1rem;
-      border-radius: var(--r-lg);
-      background: linear-gradient(180deg, rgb(255 255 255 / 0.025), transparent 60%), var(--panel-2);
-      border: 1px solid var(--hairline);
-    }
-    .b-sec-head {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-    }
-    .b-step {
-      flex-shrink: 0;
-      inline-size: 30px;
-      block-size: 30px;
-      border-radius: 50%;
-      display: grid;
-      place-items: center;
-      font-family: var(--font-display);
-      font-size: 0.95rem;
-      font-weight: 600;
-      color: #1d1406;
-      background: linear-gradient(180deg, var(--gold-hi), var(--gold));
-      box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4), 0 2px 8px rgb(217 180 106 / 0.2);
-    }
-    .b-sec-head h2 {
-      margin: 0;
-      font-family: var(--font-display);
-      font-size: 1.08rem;
-      font-weight: 560;
-      letter-spacing: -0.005em;
-      color: var(--text);
-    }
-    .b-sec-head p { margin: 0.1rem 0 0; font-size: 0.78rem; color: var(--muted); }
+    .builder-form { min-height: 0; overflow-y: auto; padding: 1.1rem 1.4rem 1.4rem; scrollbar-width: thin; scrollbar-color: #c9ab70 transparent; }
+    .b-sec { display: flex; flex-direction: column; gap: 1.45rem; }
+    .field { display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; font-size: 0.95rem; font-weight: 650; color: var(--text); }
+    .field .hint, .note { margin: -0.35rem 0 0; font-size: 0.84rem; font-weight: 450; line-height: 1.45; color: var(--muted); }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.8rem; }
+    .b-pair { display: flex; flex-wrap: wrap; gap: 1.2rem 2rem; }
 
-    .b-row {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 0.8rem 1rem;
-      align-items: start;
-    }
-
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 0.7rem;
-    }
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 0.35rem;
-      font-size: 0.74rem;
-      font-weight: 600;
-      letter-spacing: 0.02em;
-      color: var(--muted);
-    }
-    .field .hint { margin-top: -0.3rem; font-weight: 400; color: var(--faint); letter-spacing: 0; }
-    .field-wide input { font-size: 0.95rem; min-block-size: 40px; }
-
-    /* Segmented control (built from a <select class="seg-source">) */
+    /* choices: each <select class="seg-source"> becomes a row of these */
     .seg-source { display: none; }
-    .seg {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 3px;
-      padding: 3px;
-      border-radius: 10px;
-      background: var(--field);
-      border: 1px solid var(--border);
-      box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.45);
-    }
+    .seg { display: flex; flex-wrap: wrap; gap: 0.4rem; }
     .seg button {
-      flex: 1 1 0;
-      min-width: max-content;
-      min-block-size: 32px;
-      padding: 0.25rem 0.7rem;
-      border: 0;
-      border-radius: 7px;
-      background: transparent;
-      color: var(--muted);
-      font: inherit;
-      font-size: 0.82rem;
-      font-weight: 600;
-      white-space: nowrap;
-      cursor: pointer;
-      transition: background-color 150ms ease-out, color 150ms ease-out, box-shadow 150ms ease-out;
+      min-inline-size: 42px; min-block-size: 42px; padding: 0.3rem 0.8rem; border: 1px solid #c9b27f; border-radius: 6px; background: var(--field); color: var(--text);
+      font: inherit; font-size: 0.95rem; font-weight: 600; font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; cursor: pointer;
+      transition: background-color 120ms ease-out, border-color 120ms ease-out, transform 140ms var(--ease-out);
     }
-    .seg button.suit { font-size: 1.05rem; min-inline-size: 40px; }
-    .seg button.suit.red { color: #e58b92; }
-    .seg button:hover:not(:disabled) { color: var(--text); background: rgb(255 255 255 / 0.04); }
-    .seg button[aria-checked="true"] {
-      color: #1d1406;
-      background: linear-gradient(180deg, var(--gold-hi), var(--gold));
-      box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4), 0 1px 4px rgb(0 0 0 / 0.35);
-    }
-    .seg button.suit.red[aria-checked="true"] { color: #8d1820; }
-    .seg button:disabled { opacity: 0.32; cursor: not-allowed; }
+    .seg button:hover:not(:disabled) { border-color: #8a6220; background: #f5ebd2; }
+    .seg button[aria-checked="true"] { border-color: #0e3a26; background: var(--felt); color: #fdf3d8; box-shadow: inset 0 0 0 2px var(--felt), inset 0 0 0 3px rgb(241 215 156 / 0.55); }
+    .seg button:disabled { opacity: 0.4; cursor: not-allowed; }
+    .seg .suit { display: block; width: 20px; height: 20px; margin: auto; fill: #16181d; }
+    .seg .suit.red { fill: #c4212f; }
+    .seg button[aria-checked="true"] .suit { fill: #fdf3d8; }
+    .seg.numbers { gap: 0; }
+    .seg.numbers button { min-inline-size: 41px; padding: 0.3rem 0.5rem; border-radius: 0; margin-left: -1px; }
+    .seg.numbers button:first-child { border-radius: 6px 0 0 6px; margin-left: 0; }
+    .seg.numbers button:last-child { border-radius: 0 6px 6px 0; }
+    .seg.numbers button:is(:hover, [aria-checked="true"]) { position: relative; z-index: 1; }
 
-    /* Stepper */
-    .stepper {
-      display: grid;
-      grid-template-columns: 38px minmax(0, 1fr) 38px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--field);
-      overflow: hidden;
-      max-width: 220px;
-    }
-    .stepper input {
-      border: 0;
-      border-radius: 0;
-      background: transparent;
-      box-shadow: none;
-      text-align: center;
-      font-size: 1rem;
-      font-weight: 650;
-      font-variant-numeric: tabular-nums;
-      min-block-size: 38px;
-      -moz-appearance: textfield;
-      appearance: textfield;
-    }
-    .stepper input::-webkit-inner-spin-button,
-    .stepper input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
-    .stepper button {
-      border: 0;
-      background: var(--panel-3);
-      color: var(--gold-hi);
-      font: inherit;
-      font-size: 1.1rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background-color 150ms ease-out;
-    }
-    .stepper button:hover { background: #22372d; }
-    .stepper button:active { background: #2a4236; }
+    .seg.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 0.6rem; }
+    .seg.tiles button { display: flex; flex-direction: column; align-items: center; gap: 0.45rem; padding: 0.7rem 0.5rem 0.6rem; white-space: normal; line-height: 1.2; }
+    .seg.tiles button > svg { display: block; width: 100%; height: 58px; }
+    .seg.tiles small { font-size: 0.78rem; font-weight: 500; color: var(--muted); }
+    .seg.tiles button[aria-checked="true"] small { color: #cfe0c9; }
+    .seg.trumps { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 
-    /* Toggle tiles with a switch */
-    .toggle-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 0.5rem;
+    /* yes / no rules */
+    .checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0.9rem 1.6rem; }
+    .check { display: grid; grid-template-columns: 24px 1fr; gap: 0.1rem 0.7rem; align-items: start; cursor: pointer; }
+    .check input {
+      appearance: none; -webkit-appearance: none; width: 24px; height: 24px; margin: 0; border: 1.5px solid #a98544; border-radius: 5px; background: var(--field) center / 17px no-repeat; cursor: inherit;
     }
-    .toggle-tile {
-      display: flex;
-      align-items: center;
-      gap: 0.7rem;
-      padding: 0.6rem 0.75rem;
-      border-radius: var(--r-md);
-      background: var(--field);
-      border: 1px solid var(--border);
-      cursor: pointer;
-      transition: border-color 150ms ease-out, background-color 150ms ease-out, opacity 150ms ease-out;
-    }
-    .toggle-tile:hover { border-color: var(--border-hi); }
-    .toggle-tile:has(input:checked) {
-      border-color: rgb(217 180 106 / 0.55);
-      background: linear-gradient(180deg, rgb(217 180 106 / 0.08), transparent), var(--field);
-    }
-    .toggle-tile:has(input:disabled) { opacity: 0.4; cursor: not-allowed; }
-    .toggle-tile strong { display: block; font-size: 0.84rem; font-weight: 650; color: var(--text); }
-    .toggle-tile small { display: block; margin-top: 0.1rem; font-size: 0.72rem; color: var(--faint); line-height: 1.35; }
-    .toggle-tile input[type="checkbox"] {
-      appearance: none;
-      -webkit-appearance: none;
-      flex-shrink: 0;
-      position: relative;
-      inline-size: 36px;
-      block-size: 21px;
-      margin: 0;
-      border-radius: 999px;
-      background: #26342d;
-      border: 1px solid rgb(255 255 255 / 0.08);
-      box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.5);
-      cursor: inherit;
-      transition: background-color 180ms ease-out;
-    }
-    .toggle-tile input[type="checkbox"]::before {
-      content: "";
-      position: absolute;
-      top: 2px;
-      left: 2px;
-      inline-size: 15px;
-      block-size: 15px;
-      border-radius: 50%;
-      background: #c9cfc6;
-      box-shadow: 0 1px 3px rgb(0 0 0 / 0.5);
-      transition: transform 200ms var(--ease-out), background-color 180ms ease-out;
-    }
-    .toggle-tile input[type="checkbox"]:checked { background: linear-gradient(180deg, var(--gold), #b8914a); }
-    .toggle-tile input[type="checkbox"]:checked::before { transform: translateX(15px); background: #fffaf0; }
+    .check input:checked { border-color: #0e3a26; background-color: var(--felt); background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fdf3d8' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'><path d='M5 12.5l4.5 4.5L19 7.5'/></svg>"); }
+    .check strong { display: block; font-size: 0.95rem; font-weight: 650; line-height: 24px; }
+    .check small { display: block; font-size: 0.84rem; line-height: 1.4; color: var(--muted); }
+    .check:has(input:disabled) { opacity: 0.45; cursor: not-allowed; }
 
-    /* Card-point painter */
-    .b-row:has(.brush-row) { grid-template-columns: 200px minmax(0, 1fr); }
-    @media (max-width: 640px) { .b-row:has(.brush-row) { grid-template-columns: 1fr; } }
-    .brush-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
-    .brush-chips { display: flex; flex-wrap: wrap; gap: 0.3rem; }
-    .brush-chip {
-      min-inline-size: 40px;
-      min-block-size: 32px;
-      padding: 0 0.5rem;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--field);
-      color: var(--text);
-      font: inherit;
-      font-size: 0.8rem;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      cursor: pointer;
-      transition: transform 120ms var(--ease-out), border-color 150ms ease-out, background-color 150ms ease-out;
+    /* painting points onto the deck */
+    .brush-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; }
+    .brush-chips { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+    .brush-chip, .coin {
+      display: inline-grid; place-items: center; border-radius: 999px; border: 2px solid #7c1420; background: #c4212f; color: #fff7e6; box-shadow: inset 0 0 0 1.5px rgb(255 247 230 / 0.55);
+      font-family: var(--font-display); font-weight: 750; font-variant-numeric: lining-nums; line-height: 1;
     }
-    .brush-chip.neg { color: #f4a9b3; }
-    .brush-chip.pos { color: #9fe3c3; }
-    .brush-chip:hover { transform: translateY(-1px); border-color: var(--border-hi); }
-    .brush-chip[aria-pressed="true"] {
-      border-color: var(--gold);
-      background: rgb(217 180 106 / 0.14);
-      box-shadow: 0 0 0 1px var(--gold);
-    }
-    #f-paint-val { inline-size: 70px; text-align: center; font-weight: 650; font-variant-numeric: tabular-nums; }
-
-    .painter-tools { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-    .painter-tools .ctrl-btn { min-block-size: 32px; font-size: 0.78rem; }
-
+    .brush-chip.pos, .coin.pos { border-color: #7a5212; background: #ecc465; color: #331f04; }
+    .brush-chip.zero { border-color: #a98544; background: var(--field); color: var(--muted); }
+    .brush-chip { min-inline-size: 44px; block-size: 44px; padding: 0 0.35rem; font-size: 1.05rem; cursor: pointer; transition: transform 140ms var(--ease-out); }
+    .brush-chip:hover { transform: translateY(-2px); }
+    .brush-chip[aria-pressed="true"] { outline: 2.5px solid #24497f; outline-offset: 2px; }
+    .coin { min-width: 2.1rem; height: 1.55rem; padding: 0 0.45rem; border-width: 1.5px; font-size: 0.88rem; }
+    #f-paint-val { inline-size: 74px; min-block-size: 42px; text-align: center; font-weight: 650; }
+    .brush-row label { display: inline-flex; align-items: center; gap: 0.45rem; margin-left: 0.4rem; font-size: 0.86rem; font-weight: 500; color: var(--muted); }
     .painter-grid {
-      display: grid;
-      grid-template-columns: 40px repeat(13, minmax(0, 1fr));
-      gap: 4px;
-      padding: 0.7rem;
-      border-radius: var(--r-md);
-      background:
-        radial-gradient(120% 120% at 50% 40%, var(--felt-hi), var(--felt-lo));
-      box-shadow: inset 0 0 30px rgb(0 0 0 / 0.45);
-      border: 1px solid rgb(217 180 106 / 0.3);
+      display: grid; grid-template-columns: 34px repeat(13, minmax(0, 1fr)); gap: 9px 5px; padding: 0.8rem 0.8rem 1rem 0.6rem; border-radius: 6px;
+      background: radial-gradient(120% 120% at 50% 40%, #23704c, #14442f); box-shadow: inset 0 0 0 2px #14442f, inset 0 0 0 3px #d9b46a;
     }
-    .paint-suit {
-      border: 0;
-      border-radius: 8px;
-      background: rgb(6 13 10 / 0.55);
-      color: #e8e4da;
-      font-size: 1.15rem;
-      cursor: pointer;
-      transition: background-color 150ms ease-out, transform 120ms var(--ease-out);
-    }
-    .paint-suit.red { color: #f19aa2; }
-    .paint-suit:hover { background: rgb(6 13 10 / 0.8); transform: scale(1.05); }
+    .paint-suit { display: grid; place-items: center; padding: 0; border: 0; border-radius: 5px; background: none; cursor: pointer; }
+    .paint-suit .suit { width: 22px; height: 22px; fill: #f1e6c8; }
+    .paint-suit.red .suit { fill: #f08478; }
+    .paint-suit:hover { background: rgb(0 0 0 / 0.28); }
     .paint-cell {
-      position: relative;
-      aspect-ratio: 5 / 7;
-      padding: 0;
-      border-radius: 5px;
-      border: 1px solid var(--card-edge);
-      background: linear-gradient(160deg, #fff, var(--card-bg));
-      color: var(--ink);
-      font: inherit;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 1px;
-      line-height: 1;
-      box-shadow: 0 2px 4px rgb(0 0 0 / 0.35);
-      transition: transform 140ms var(--ease-out), box-shadow 140ms ease-out;
+      position: relative; aspect-ratio: 5 / 7; min-width: 0; padding: 0; border: 1px solid #cfc5ad; border-radius: 4px; background: #fbf6e9; color: #16181d; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-family: var(--font-display); line-height: 1; box-shadow: 0 1px 3px rgb(0 0 0 / 0.4);
+      transition: transform 130ms var(--ease-out);
     }
-    .paint-cell .pc-rank { font-size: 0.74rem; font-weight: 700; }
-    .paint-cell .pc-suit { font-size: 0.7rem; }
-    .paint-cell .pc-val {
-      position: absolute;
-      bottom: -6px;
-      left: 50%;
-      translate: -50% 0;
-      min-inline-size: 20px;
-      padding: 1px 4px;
-      border-radius: 999px;
-      font-size: 0.6rem;
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
-      line-height: 1.2;
-      box-shadow: 0 1px 3px rgb(0 0 0 / 0.4);
-    }
-    .paint-cell.v-pos .pc-val { background: #1f8a5b; color: #eafff5; }
-    .paint-cell.v-neg .pc-val { background: #b8323f; color: #fff0f2; }
-    .paint-cell:hover { transform: translateY(-2px); box-shadow: 0 6px 10px rgb(0 0 0 / 0.4); z-index: 1; }
-    .paint-cell.red { color: var(--red); }
-    .paint-cell.v-pos { box-shadow: 0 0 0 2px #3fbf86, 0 2px 4px rgb(0 0 0 / 0.35); }
-    .paint-cell.v-neg { box-shadow: 0 0 0 2px #e0566a, 0 2px 4px rgb(0 0 0 / 0.35); }
-    .paint-cell:not(.v-pos):not(.v-neg) { opacity: 0.78; }
+    .paint-cell.red { color: #c4212f; }
+    .paint-cell .pc-rank { font-size: 0.98rem; font-weight: 750; letter-spacing: -0.04em; }
+    .paint-cell .suit { width: 11px; height: 11px; fill: currentColor; }
+    .paint-cell .coin { position: absolute; bottom: -10px; left: 50%; translate: -50% 0; min-width: 0; height: 18px; padding: 0 5px; font-size: 0.7rem; letter-spacing: -0.02em; }
+    .paint-cell:has(.coin) { justify-content: flex-start; padding-top: 5px; }
+    .paint-cell:hover { transform: translateY(-3px); z-index: 1; }
+    .painter-tools { display: flex; flex-wrap: wrap; gap: 0.5rem; }
     @media (prefers-reduced-motion: no-preference) {
-      .paint-cell.just-painted { animation: paint-pop 260ms var(--ease-out); }
+      .paint-cell.just-painted { animation: paint-pop 240ms var(--ease-out); }
       @keyframes paint-pop { 40% { transform: scale(1.14); } }
     }
+    .stepper { display: inline-grid; grid-template-columns: 42px 66px 42px; align-self: start; }
+    .stepper button { min-block-size: 42px; border: 1px solid #c9b27f; background: var(--field); color: var(--text); font: inherit; font-size: 1.15rem; cursor: pointer; }
+    .stepper button:first-child { border-radius: 6px 0 0 6px; }
+    .stepper button:last-child { border-radius: 0 6px 6px 0; }
+    .stepper button:hover { background: #f5ebd2; }
+    .stepper input[type="number"] { width: 100%; min-width: 0; border-inline: 0; border-radius: 0; text-align: center; font-weight: 650; appearance: textfield; -moz-appearance: textfield; }
+    .stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 
-    /* Clauses */
-    .clause-list { display: flex; flex-direction: column; gap: 0.5rem; }
-    .clause-row {
-      display: grid;
-      grid-template-columns: 210px 1fr;
-      gap: 0.7rem;
-      align-items: center;
-      padding: 0.65rem 0.75rem;
-      border-radius: var(--r-md);
-      background: var(--field);
-      border: 1px solid var(--border);
-      transition: border-color 150ms ease-out, opacity 150ms ease-out;
-    }
-    .clause-row:not(.off) { border-color: rgb(217 180 106 / 0.45); }
-    .clause-row.off .clause-params { opacity: 0.55; }
-    .clause-head { display: flex; align-items: center; gap: 0.5rem; }
-    .clause-num {
-      flex-shrink: 0;
-      font-size: 0.66rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--gold);
-    }
-    .clause-head select { flex: 1; min-width: 0; }
-    @media (max-width: 640px) {
-      .clause-row { grid-template-columns: 1fr; }
-    }
-    .clause-params {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.45rem 0.7rem;
-      align-items: center;
-      font-size: 0.76rem;
-      color: var(--muted);
-    }
-    .clause-params label { display: inline-flex; align-items: center; gap: 0.35rem; }
-    .clause-params input[type="number"] { width: 66px; min-block-size: 30px; padding: 0.18rem 0.4rem; text-align: center; }
-    .clause-params select { min-block-size: 30px; padding: 0.18rem 0.4rem; }
+    /* bonuses, written as sentences */
+    .clause-list { display: flex; flex-direction: column; }
+    .clause-list:empty { display: none; }
+    .clause-row { display: flex; align-items: center; gap: 0.6rem; padding: 0.7rem 0; border-bottom: 1px solid var(--hairline); }
+    .clause-params { flex: 1; font-size: 0.95rem; font-weight: 550; line-height: 2.75; }
+    .clause-params input[type="number"] { width: 62px; min-block-size: 36px; padding: 0.1rem 0.3rem; text-align: center; font-weight: 700; }
+    .clause-params select { min-block-size: 36px; padding: 0.1rem 0.35rem; font-weight: 650; field-sizing: content; }
+    .add-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .classic dialog .add-row button.ctrl-btn { border-style: dashed; background: none; }
 
-    /* Live preview */
-    .builder-preview {
-      min-height: 0;
-      overflow-y: auto;
-      padding: 1rem 1.1rem 1.2rem 0;
-    }
-    .rule-card {
-      position: sticky;
-      top: 0;
-      padding: 1.1rem 1.1rem 1rem;
-      border-radius: var(--r-lg);
-      background:
-        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='.3'/></svg>"),
-        radial-gradient(130% 100% at 50% 0%, var(--felt-hi), var(--felt-lo));
-      border: 1px solid rgb(217 180 106 / 0.45);
-      box-shadow: inset 0 0 50px rgb(0 0 0 / 0.45), 0 0 0 4px var(--rail), 0 0 0 5px rgb(217 180 106 / 0.25), var(--shadow-2);
-      margin: 5px;
-    }
-    .rule-card .eyebrow { margin-bottom: 0.3rem; }
-    .rule-card h2 {
-      margin: 0 0 0.7rem;
-      font-family: var(--font-display);
-      font-size: 1.45rem;
-      font-weight: 560;
-      line-height: 1.15;
-      letter-spacing: -0.01em;
-      overflow-wrap: anywhere;
-    }
-    .bp-pills { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-bottom: 0.9rem; }
-    .bp-pills .pill { background: rgb(6 13 10 / 0.5); color: #e4e1d6; font-size: 0.72rem; padding: 0.16rem 0.55rem; }
-    .bp-block { padding-top: 0.75rem; border-top: 1px solid rgb(242 238 228 / 0.1); margin-top: 0.75rem; }
-    .bp-block h3 {
-      margin: 0 0 0.4rem;
-      font-size: 0.64rem;
-      font-weight: 700;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--gold);
-    }
-    .bp-block .rules-list { font-size: 0.78rem; }
-    .bp-total {
-      font-family: var(--font-display);
-      font-size: 1.7rem;
-      font-weight: 560;
-      font-variant-numeric: tabular-nums;
-    }
-    .bp-total small { font-family: var(--font-ui); font-size: 0.74rem; color: var(--muted); font-weight: 500; margin-left: 0.3rem; }
-    .bp-total.neg { color: #f4a9b3; }
-    .bp-total.pos { color: #9fe3c3; }
-    .bp-foot { margin: 0.9rem 0 0; font-size: 0.72rem; color: var(--muted); font-style: italic; }
-
+    /* the game so far */
+    .builder-preview { min-height: 0; overflow-y: auto; padding: 1.1rem 0 1rem 1.1rem; border-left: 1px solid var(--border); scrollbar-width: thin; scrollbar-color: #c9ab70 transparent; }
+    .mini-table { position: relative; height: 168px; margin: 16px 28px 34px; border-radius: 6px; background: radial-gradient(90% 90% at 50% 45%, #2a7a54, #15472f); box-shadow: 0 0 0 5px #2a140c, 0 0 0 6.5px #b98a3c, inset 0 0 0 5px #15472f, inset 0 0 0 6px #d9b46a; }
+    .mini-table .portrait { width: 58px; aspect-ratio: 248 / 290; translate: -50% -58%; }
+    .mini-table .portrait::before { box-shadow: 0 2px 5px rgb(0 0 0 / 0.5); }
+    .mini-table .portrait[data-p="0"] { left: 50%; top: 97%; }
+    .mini-table .portrait[data-p="1"] { left: 2%; top: 52%; }
+    .mini-table .portrait[data-p="2"] { left: 50%; top: 5%; }
+    .mini-table .portrait[data-p="3"] { left: 98%; top: 52%; }
+    .mini-table > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+    .mini-mid { position: absolute; left: 50%; top: 51%; translate: -50% -50%; display: grid; justify-items: center; gap: 4px; color: #f6eed9; font-size: 0.78rem; font-weight: 600; text-align: center; line-height: 1.15; }
+    .mini-mid .suit { width: 34px; height: 34px; fill: #0b2a1b; }
+    .mini-mid .suit.red { fill: #e0574c; }
+    .bp-facts { margin: 0 0 1rem; font-size: 0.88rem; line-height: 1.5; color: var(--muted); }
+    .builder-preview h2, .rg-card h2 { margin: 0 0 0.5rem; font-family: var(--font-display); font-size: 1.15rem; font-weight: 650; letter-spacing: -0.01em; color: var(--text); }
+    .worth { display: grid; grid-template-columns: auto 1fr; gap: 0.5rem 0.65rem; align-items: start; margin: 0; font-size: 0.9rem; line-height: 1.45; }
+    .worth dt { display: grid; justify-items: end; }
+    .worth dd { margin: 0; padding-top: 0.08rem; }
+    .worth .r { color: #b3202c; }
+    .bp-foot { margin: 1.1rem 0 0; font-size: 0.84rem; line-height: 1.45; color: var(--muted); }
     .dlg-footer-spacer { flex: 1; }
 
-    @media (max-width: 860px) {
-      dialog.builder { max-height: 94vh; }
-      .builder-layout { grid-template-columns: 1fr; overflow-y: auto; }
-      .builder-form { overflow: visible; order: 2; }
-      .builder-preview { overflow: visible; padding: 0.9rem 1rem 0; order: 1; }
-      .rule-card { position: static; }
-      .bp-block, .bp-foot { display: none; }
-      .rule-card h2 { margin-bottom: 0.5rem; }
-      .bp-pills { margin-bottom: 0; }
+    @media (max-width: 960px) {
+      .builder-layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); margin: 0 0.2rem; }
+      .b-tabs { flex-direction: row; gap: 0.2rem; padding: 0.5rem 0; border: 0; border-bottom: 1px solid var(--border); overflow: visible; }
+      .b-tab { flex: 1 1 0; padding: 0.55rem 0.2rem; text-align: center; }
+      .b-tab strong { font-size: 0.98rem; }
+      .b-tab small { display: none; }
+      .builder-form { padding: 1rem 0.3rem 1.2rem; }
+      .builder-preview { display: none; }
     }
-    @media (max-width: 520px) {
-      .painter-grid { grid-template-columns: 26px repeat(13, minmax(0, 1fr)); gap: 2px; padding: 0.45rem; }
-      .paint-cell .pc-rank { font-size: 0.6rem; }
-      .paint-cell .pc-suit { font-size: 0.56rem; }
-      .paint-cell .pc-val { font-size: 0.5rem; min-inline-size: 0; padding: 0 2px; }
-      .builder-form { padding: 0.8rem 0.75rem 1.2rem; }
-      .b-sec { padding: 0.85rem 0.75rem 0.95rem; }
+    @media (max-width: 640px) {
+      .title-field input#f-title { font-size: 1.5rem; }
+      .seg.numbers { width: 100%; }
+      .seg.numbers button { flex: 1 1 0; min-inline-size: 0; padding: 0.3rem 0; }
+      .seg.numbers button[data-value="0"] { flex: 0 0 4rem; }
+      #btn-builder-cancel { display: none; }
+      .seg.tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .seg.tiles:not(.trumps):has(button:nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .seg.trumps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .seg.tiles button > svg { height: 48px; }
+      .painter-grid { grid-template-columns: 20px repeat(13, minmax(0, 1fr)); gap: 9px 2px; padding: 0.6rem 0.4rem 0.9rem 0.2rem; }
+      .paint-suit .suit { width: 15px; height: 15px; }
+      .paint-cell { border-radius: 3px; }
+      .paint-cell .pc-rank { font-size: 0.78rem; }
+      .paint-cell .suit { width: 8px; height: 8px; }
+      .paint-cell .coin { height: 14px; padding: 0 2px; border-width: 1px; font-size: 0.56rem; }
+      .brush-chip { min-inline-size: 40px; block-size: 40px; font-size: 0.95rem; }
+    }
+
+    /* ---- The score sheet at the end of a hand ---- */
+    #summary-dialog { width: auto; min-width: min(560px, 94vw); max-width: min(860px, 96vw); }
+    #summary-dialog .dlg-header { padding-bottom: 0.2rem; }
+    .match-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.9rem; margin: 0; font-size: 0.95rem; color: var(--muted); }
+    .pips { display: inline-flex; gap: 4px; }
+    .pips i { width: 11px; height: 11px; rotate: 45deg; scale: 0.8; border: 1.5px solid #b3202c; }
+    .pips i.on { background: #b3202c; }
+    table.score-sheet { width: 100%; border-collapse: collapse; font-size: 1rem; font-variant-numeric: lining-nums tabular-nums; }
+    .score-sheet :is(th, td) { padding: 0.5rem 0.7rem; text-align: center; font-weight: 550; }
+    .score-sheet tbody tr { border-top: 1px solid var(--hairline); }
+    .score-sheet tbody th { text-align: left; font-weight: 600; line-height: 1.3; }
+    .score-sheet tbody th small { display: block; max-width: 17rem; font-size: 0.82rem; font-weight: 450; color: var(--muted); }
+    .score-sheet td { min-width: 5.2rem; font-size: 1.12rem; }
+    .score-sheet tr:not(.total) td.nil { color: #857250; }
+    .score-sheet td.minus { color: var(--rose); }
+    .score-sheet thead th { padding: 0 0.5rem 0.55rem; font-size: 0.98rem; font-weight: 650; vertical-align: bottom; }
+    .score-sheet .portrait { position: relative; width: 74px; aspect-ratio: 248 / 290; margin: 0 auto 0.3rem; z-index: 0; }
+    .score-sheet .portrait::before { box-shadow: 0 2px 5px rgb(60 30 0 / 0.35); }
+    .score-sheet .who { display: inline-block; max-width: 9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
+    .score-sheet .side { font-size: 0.74rem; margin-left: 0.3rem; }
+    .score-sheet .best { background: #f3e2b6; }
+    .score-sheet tr.sum { border-top: 2px solid var(--text); }
+    .score-sheet tr.total { border-top: 1px solid var(--text); border-bottom: 3px double var(--text); }
+    .score-sheet tr:is(.sum, .total) th { font-family: var(--font-display); font-size: 1.12rem; font-weight: 650; }
+    .score-sheet tr.sum td { font-weight: 700; }
+    .score-sheet tr.total td { font-family: var(--font-display); font-size: 2rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1; }
+    .moon-line { margin: 0; font-weight: 650; color: #24497f; }
+    @media (max-width: 640px) {
+      #summary-dialog { min-width: 0; width: 97vw; }
+      .score-sheet :is(th, td) { padding: 0.45rem 0.2rem; }
+      .score-sheet tbody th { font-size: 0.86rem; }
+      .score-sheet tbody th small { display: none; }
+      .score-sheet td { min-width: 0; font-size: 1rem; }
+      .score-sheet tr.total td { font-size: 1.5rem; }
+      .score-sheet .portrait { width: 50px; }
+      .score-sheet thead th { font-size: 0.82rem; }
+      .score-sheet .who { max-width: 4.2rem; }
+      .score-sheet .side { display: table; margin: 0.15rem auto 0; }
     }
   </style>
+  <link rel="stylesheet" href="./table.css" />
+  <link rel="stylesheet" href="./classic.css" />
+  <script src="./table.js"></script>
+  <script src="./scene-classic.js"></script>
 </head>
-<body>
+<body class="classic">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="i-score" viewBox="0 0 24 24"><path d="M5 3.5h14v17H5zM8.5 8h7M8.5 12h7M8.5 16h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-build" viewBox="0 0 24 24"><path d="M3.5 7h9M18 7h2.5M3.5 17H6M11.5 17h9M12.5 7a2.75 2.75 0 1 0 5.5 0a2.75 2.75 0 1 0-5.5 0ZM6 17a2.75 2.75 0 1 0 5.5 0a2.75 2.75 0 1 0-5.5 0Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-dice" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 8.5h0M15.5 8.5h0M12 12h0M8.5 15.5h0M15.5 15.5h0" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.7 5.7l1-1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-friends" viewBox="0 0 24 24"><path d="M5.5 8.5a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0ZM2.5 19.5c.5-4 3-6 6.5-6s6 2 6.5 6M15 5.3a3.5 3.5 0 0 1 0 6.4M17.5 13.9c2.3.7 3.7 2.6 4 5.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-fast" viewBox="0 0 24 24"><path d="M4 6l7.5 6L4 18zM12.5 6l7.5 6l-7.5 6z" fill="currentColor"/></symbol>
+  </defs></svg>
   <header class="app-bar">
     <h1 class="brand"><span class="brand-mark" aria-hidden="true">♠<span class="h">♥</span></span><span class="brand-name">Trick-Taking <em>Arena</em></span></h1>
     <nav class="mode-switch" aria-label="Game mode">
@@ -1172,63 +629,48 @@
 
     <div class="controls">
       <button type="button" id="sfx-toggle" class="ctrl-btn icon-btn" aria-pressed="true" aria-label="Sound on"></button>
-      <button type="button" id="btn-mp" class="ctrl-btn accent">Play With Friends</button>
-      <button type="button" id="btn-new-hand" class="ctrl-btn primary" disabled>New Hand</button>
+      <button type="button" id="speed-toggle" class="ctrl-btn icon-btn" aria-pressed="false" aria-label="Quick play"><svg><use href="#i-fast" /></svg></button>
+      <button type="button" id="btn-mp" class="ctrl-btn" aria-label="Play with friends"><svg><use href="#i-friends" /></svg><span>Play with friends</span></button>
     </div>
   </header>
 
   <div id="loader-bar" role="status" aria-live="polite">
-    <span id="loader-text">Initializing UTT v6 R16 WebAssembly engine...</span>
+    <span id="loader-text">Waking up the players…</span>
     <div class="progress-track"><div class="progress-fill" id="loader-fill"></div></div>
   </div>
 
   <div class="rules-strip">
+    <select id="preset-select" aria-label="Choose a game"></select>
     <div class="rules-pills" id="rules-pills"></div>
     <div class="game-tools" role="toolbar" aria-label="Game setup">
-      <select id="preset-select" aria-label="Select established game"></select>
-      <button type="button" id="btn-builder" class="ctrl-btn">Custom Builder</button>
-      <button type="button" id="btn-random" class="ctrl-btn wild">Random Wild</button>
-      <button type="button" id="btn-share" class="ctrl-btn">Share Rule</button>
-      <label class="toggle-pill" title="Use exact 4-trick belief-guided Max^n solver on the final 4 tricks">
-        <input type="checkbox" id="chk-endgame" checked />
-        <span>4-Trick Solver</span>
-      </label>
+      <button type="button" id="btn-panel" class="ctrl-btn" aria-expanded="false" aria-controls="side-panel"><svg><use href="#i-score" /></svg>Scores</button>
+      <button type="button" id="btn-builder" class="ctrl-btn"><svg><use href="#i-build" /></svg>Build a game</button>
+      <button type="button" id="btn-random" class="ctrl-btn"><svg><use href="#i-dice" /></svg>Random</button>
+      <button type="button" id="btn-share" class="ctrl-btn"><svg><use href="#i-share" /></svg>Share</button>
     </div>
+    <button type="button" id="btn-new-hand" class="ctrl-btn primary" disabled>New hand</button>
   </div>
 
-  <main>
-    <section class="table-wrap felt-table" aria-label="Card Table">
-      <div class="seat-top">
-        <div class="seat-box plate" id="seat-top"></div>
+  <div class="arena">
+  <main aria-label="Card table">
+    <div class="hud">
+      <div class="status-bar">
+        <span class="pill" id="turn-pill" aria-live="polite"></span>
+        <span class="pill" id="trick-pill"></span>
+        <span class="pill" id="why-pill"></span>
       </div>
+    </div>
+    <div class="banner" id="action-banner" aria-live="polite"><span class="sub">Setting the table…</span></div>
+    <div class="plaque" id="trump-plaque"></div>
+    <div class="seat seat-2" id="seat-2"></div>
+    <div class="seat seat-1" id="seat-1"></div>
+    <div class="seat seat-3" id="seat-3"></div>
+    <div class="seat seat-0" id="seat-0"></div>
+    <div class="trick-area"><div class="sr-only" id="trick-words"></div></div>
+    <div class="hand-row" id="hand-row" aria-label="Your hand"></div>
+  </main>
 
-      <div class="table-middle">
-        <div class="seat-box plate" id="seat-left"></div>
-
-        <div class="trick-zone">
-          <div class="trick-slot slot-top" id="trick-top"></div>
-          <div class="trick-slot slot-left" id="trick-left"></div>
-          <div class="trick-center-info" id="trick-center">
-            <div>Trick 1</div>
-          </div>
-          <div class="trick-slot slot-right" id="trick-right"></div>
-          <div class="trick-slot slot-bottom" id="trick-bottom"></div>
-        </div>
-
-        <div class="seat-box plate" id="seat-right"></div>
-      </div>
-
-      <div class="action-banner felt-banner" id="action-banner">
-        Loading R16 neural network...
-      </div>
-
-      <div class="hand-zone">
-        <div class="seat-box plate" id="seat-bottom" style="max-width: 460px; margin: 0 auto 0.25rem;"></div>
-        <div class="hand-row" id="human-hand" aria-label="Your Hand"></div>
-      </div>
-    </section>
-
-    <aside class="sidebar">
+    <aside class="sidebar" id="side-panel" aria-label="Scores and rules">
       <div class="panel-card">
         <h2>
           <span>Standings</span>
@@ -1253,45 +695,46 @@
         <dl class="quick-rules" id="quick-rules"></dl>
       </div>
 
-      <div class="panel-card" style="flex:1;min-height:110px;display:flex;flex-direction:column;">
+      <div class="panel-card log-card">
         <h2><span>Play Log</span><span id="perf-badge"></span></h2>
         <div class="log-box" id="play-log"></div>
+        <label class="solver-row"><input type="checkbox" id="chk-endgame" checked /><span>Bots play the last four tricks perfectly</span></label>
       </div>
     </aside>
-  </main>
+  </div>
 
   <!-- Play With Friends + Bots Modal -->
   <dialog id="mp-dialog" class="compact" closedby="any" aria-labelledby="mp-title">
     <div class="dlg-header">
-      <h1 id="mp-title">Play With Friends &amp; R16 Bots</h1>
-      <button type="button" class="ctrl-btn" id="btn-mp-close">Close</button>
+      <h1 id="mp-title">Play with friends</h1>
+      <button type="button" class="ctrl-btn icon-btn" id="btn-mp-close" aria-label="Close"><svg><use href="#i-x" /></svg></button>
     </div>
     <div class="dlg-body">
       <div id="mp-setup-view">
         <div class="mp-tabs" role="tablist">
-          <button type="button" class="mp-tab active" id="tab-host" role="tab" aria-selected="true">Host a Table</button>
-          <button type="button" class="mp-tab" id="tab-join" role="tab" aria-selected="false">Join a Room</button>
+          <button type="button" class="mp-tab active" id="tab-host" role="tab" aria-selected="true">Host a table</button>
+          <button type="button" class="mp-tab" id="tab-join" role="tab" aria-selected="false">Join a table</button>
         </div>
         <div id="panel-host" style="display:flex; flex-direction:column; gap:0.7rem; margin-top:0.8rem;">
-          <p style="margin:0; font-size:0.83rem; color:var(--muted);">
-            Play any preset or custom game with <strong>1–4 friends + R16 bots</strong> filling any open seats.
-            Friends join instantly in their browser without downloading the AI model.
+          <p style="margin:0; font-size:0.95rem; color:var(--muted);">
+            Play any preset or custom game with <strong>one to three friends</strong>. Bots fill any open seats.
+            Friends join from a link, right in their browser.
           </p>
-          <label class="field">Your Display Name
-            <input type="text" id="mp-host-name" maxlength="22" placeholder="Gaspar" value="Host" autofocus />
+          <label class="field">Your name
+            <input type="text" id="mp-host-name" maxlength="22" placeholder="Your name" value="Host" autofocus />
           </label>
-          <button type="button" class="ctrl-btn primary" id="btn-create-room" style="justify-content:center;">Create Room &amp; Get Invite Link</button>
+          <button type="button" class="ctrl-btn primary" id="btn-create-room" style="justify-content:center;">Create a room and get the invite link</button>
         </div>
         <div id="panel-join" style="display:none; flex-direction:column; gap:0.7rem; margin-top:0.8rem;">
-          <p style="margin:0; font-size:0.83rem; color:var(--muted);">
+          <p style="margin:0; font-size:0.95rem; color:var(--muted);">
             Enter the 6-letter room code shared by the host. You'll take an open seat automatically.
           </p>
           <div class="form-grid">
-            <label class="field">Your Display Name
+            <label class="field">Your name
               <input type="text" id="mp-guest-name" maxlength="22" placeholder="Friend" value="Friend" />
             </label>
             <label class="field">Room Code
-              <input type="text" id="mp-join-code" maxlength="8" placeholder="ABC234" style="text-transform:uppercase; font-family:ui-monospace,monospace; letter-spacing:0.12em;" />
+              <input type="text" id="mp-join-code" maxlength="8" placeholder="ABC234" style="text-transform:uppercase; letter-spacing:0.12em;" />
             </label>
           </div>
           <button type="button" class="ctrl-btn primary" id="btn-join-room" style="justify-content:center;">Join Table</button>
@@ -1302,7 +745,7 @@
       <div id="mp-lobby-view" style="display:none; flex-direction:column; gap:0.8rem;">
         <div class="room-code-card">
           <div>
-            <div style="font-size:0.72rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.06em;">Room Code</div>
+            <div style="font-size:0.88rem; color:var(--muted);">Room code</div>
             <div class="room-code-big" id="mp-room-code">------</div>
           </div>
           <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
@@ -1328,168 +771,142 @@
   <!-- Custom Game Builder Modal -->
   <dialog id="builder-dialog" class="builder" closedby="any" aria-labelledby="builder-title">
     <div class="dlg-header builder-head">
-      <div>
-        <p class="eyebrow">Rules workshop</p>
-        <h1 id="builder-title">Custom Game Builder</h1>
+      <div class="title-field">
+        <h1 id="builder-title">Custom game builder</h1>
+        <input type="text" id="f-title" maxlength="48" value="My Custom Game" aria-label="Game name" spellcheck="false" />
       </div>
-      <button type="button" class="ctrl-btn" id="btn-builder-close">Close</button>
+      <button type="button" class="ctrl-btn icon-btn" id="btn-builder-close" aria-label="Close"><svg><use href="#i-x" /></svg></button>
     </div>
 
     <div class="builder-layout">
-      <div class="builder-form">
+      <div class="b-tabs" role="tablist" aria-label="Parts of the game" id="b-tabs">
+        <button type="button" class="b-tab" role="tab" id="tab-deal" aria-controls="pane-deal" aria-selected="true" autofocus><strong>Deal</strong><small></small></button>
+        <button type="button" class="b-tab" role="tab" id="tab-play" aria-controls="pane-play" aria-selected="false"><strong>Play</strong><small></small></button>
+        <button type="button" class="b-tab" role="tab" id="tab-points" aria-controls="pane-points" aria-selected="false"><strong>Points</strong><small></small></button>
+        <button type="button" class="b-tab" role="tab" id="tab-bonus" aria-controls="pane-bonus" aria-selected="false"><strong>Bonuses</strong><small></small></button>
+      </div>
 
-        <section class="b-sec" aria-labelledby="b-sec-1">
-          <header class="b-sec-head">
-            <span class="b-step">1</span>
-            <div><h2 id="b-sec-1">Table</h2><p>Who sits down, and how long a hand lasts.</p></div>
-          </header>
-          <label class="field field-wide">Game name
-            <input type="text" id="f-title" maxlength="48" value="My Custom Game" />
-          </label>
-          <div class="b-row">
-            <div class="field">Players
-              <select id="f-np" class="seg-source" aria-label="Players">
-                <option value="2">2 Players</option>
-                <option value="3">3 Players</option>
-                <option value="4">4 Players</option>
-              </select>
-            </div>
-            <div class="field">Tricks per hand
-              <div class="stepper">
-                <button type="button" data-step="-1" aria-label="Fewer tricks">−</button>
-                <input type="number" id="f-hs" min="4" max="13" value="10" aria-label="Tricks per hand" />
-                <button type="button" data-step="1" aria-label="More tricks">+</button>
-              </div>
-            </div>
-          </div>
-          <div class="field">Card ranking
-            <select id="f-power" class="seg-source" aria-label="Card ranking">
-              <option value="standard" data-short="Ace high">Standard (A High)</option>
-              <option value="seven_high" data-short="Seven high">Seven-High (7 &gt; A &gt; K...)</option>
-              <option value="reversed" data-short="Two high">Reversed (2 High)</option>
+      <div class="builder-form" id="builder-form">
+        <section class="b-sec" role="tabpanel" id="pane-deal" aria-labelledby="tab-deal">
+          <div class="field">Who plays
+            <select id="f-np" class="seg-source" data-kind="tiles" data-art="seats" aria-label="Who plays">
+              <option value="2" data-short="Two">Two players</option>
+              <option value="3" data-short="Three">Three players</option>
+              <option value="4" data-short="Four">Four players, everyone for themselves</option>
+              <option value="4t" data-short="Two pairs">Four players, partners sit across</option>
             </select>
           </div>
-          <div class="toggle-grid">
-            <label class="toggle-tile"><input type="checkbox" id="f-team" role="switch" /><span><strong>2v2 partnership</strong><small>4 players only · partners sit across</small></span></label>
-            <label class="toggle-tile"><input type="checkbox" id="f-moon" role="switch" /><span><strong>Shoot the moon</strong><small>Take every penalty to flip it on the others</small></span></label>
+          <div class="field">Cards each
+            <select id="f-hs" class="seg-source" data-kind="numbers" aria-label="Cards each">
+              <option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option selected>10</option><option>11</option><option>12</option><option>13</option>
+            </select>
+          </div>
+          <div class="b-pair">
+            <div class="field">Cards to pass before play
+              <select id="f-pass-count" class="seg-source" data-kind="numbers" aria-label="Cards to pass before play">
+                <option value="0" data-short="None">None</option><option>1</option><option>2</option><option>3</option><option>4</option>
+              </select>
+            </div>
+            <div class="field" id="pass-dir-field">Pass them
+              <select id="f-pass-dir" class="seg-source" aria-label="Pass direction">
+                <option value="1" data-short="← Left">To the left</option>
+                <option value="2" data-short="↑ Across">Across the table</option>
+                <option value="3" data-short="Right →">To the right</option>
+              </select>
+            </div>
           </div>
         </section>
 
-        <section class="b-sec" aria-labelledby="b-sec-2">
-          <header class="b-sec-head">
-            <span class="b-step">2</span>
-            <div><h2 id="b-sec-2">Trump &amp; restrictions</h2><p>Which suit rules, and what players are forced to do.</p></div>
-          </header>
+        <section class="b-sec" role="tabpanel" id="pane-play" aria-labelledby="tab-play" hidden>
           <div class="field">Trump suit
-            <select id="f-trump" class="seg-source" aria-label="Trump suit">
-              <option value="-1" data-short="None">No Trump</option>
-              <option value="-2" data-short="Random card">Random Indicator Card</option>
-              <option value="0" data-short="♣">♣ Clubs</option>
-              <option value="1" data-short="♦">♦ Diamonds</option>
-              <option value="2" data-short="♠">♠ Spades</option>
-              <option value="3" data-short="♥">♥ Hearts</option>
+            <span class="hint" id="turn-hint">With every card dealt there is none left to turn up.</span>
+            <select id="f-trump" class="seg-source" data-kind="tiles" data-art="trump" aria-label="Trump suit">
+              <option value="-1" data-short="None">No trump</option>
+              <option value="-2" data-short="Turn a card">Turn up a card: its suit is trump this hand</option>
+              <option value="0" data-short="Clubs">Clubs</option>
+              <option value="1" data-short="Diamonds">Diamonds</option>
+              <option value="2" data-short="Spades">Spades</option>
+              <option value="3" data-short="Hearts">Hearts</option>
             </select>
           </div>
-          <div class="field">Locked suit <span class="hint">can't be led until it's been played</span>
+          <div class="field">Which card beats which
+            <select id="f-power" class="seg-source" data-kind="tiles" data-art="power" aria-label="Which card beats which">
+              <option value="standard" data-short="Ace high" data-sub="A, K, Q down to 2">Ace high</option>
+              <option value="seven_high" data-short="Seven high" data-sub="7, then A, K, Q">Seven high</option>
+              <option value="reversed" data-short="Two high" data-sub="2, 3, 4 up to A">Two high</option>
+            </select>
+          </div>
+          <div class="field">Locked suit
+            <span class="hint">Nobody can lead it until it has been played.</span>
             <select id="f-broken" class="seg-source" aria-label="Locked suit">
               <option value="-1" data-short="None">None</option>
-              <option value="0" data-short="♣">♣ Clubs</option>
-              <option value="1" data-short="♦">♦ Diamonds</option>
-              <option value="2" data-short="♠">♠ Spades</option>
-              <option value="3" data-short="♥">♥ Hearts</option>
+              <option value="0" data-suit="0">Clubs</option>
+              <option value="1" data-suit="1">Diamonds</option>
+              <option value="2" data-suit="2">Spades</option>
+              <option value="3" data-suit="3">Hearts</option>
             </select>
           </div>
-          <div class="toggle-grid">
-            <label class="toggle-tile"><input type="checkbox" id="f-must-trump" role="switch" /><span><strong>Must trump if void</strong><small>Out of the led suit? Play a trump</small></span></label>
-            <label class="toggle-tile"><input type="checkbox" id="f-must-over" role="switch" /><span><strong>Must overtrump</strong><small>Beat a trump already on the table</small></span></label>
-            <label class="toggle-tile"><input type="checkbox" id="f-first-safe" role="switch" /><span><strong>Safe first trick</strong><small>No penalty cards on trick 1</small></span></label>
-            <label class="toggle-tile"><input type="checkbox" id="f-screw" role="switch" /><span><strong>Screw the dealer</strong><small>Bids can't add up to the trick count</small></span></label>
+          <div class="checks">
+            <label class="check"><input type="checkbox" id="f-must-trump" /><span><strong>Must trump</strong><small>If you can't follow suit, you have to play a trump.</small></span></label>
+            <label class="check"><input type="checkbox" id="f-must-over" /><span><strong>Must overtrump</strong><small>And it has to beat any trump already played.</small></span></label>
+            <label class="check"><input type="checkbox" id="f-open" /><span><strong>Two of clubs leads</strong><small>Whoever holds it starts. Needs all 52 cards dealt.</small></span></label>
+            <label class="check"><input type="checkbox" id="f-first-safe" /><span><strong>Safe first trick</strong><small>No penalty cards on the first trick.</small></span></label>
           </div>
         </section>
 
-        <section class="b-sec" aria-labelledby="b-sec-3">
-          <header class="b-sec-head">
-            <span class="b-step">3</span>
-            <div><h2 id="b-sec-3">Passing</h2><p>Cards swapped before the first lead.</p></div>
-          </header>
-          <div class="b-row">
-            <div class="field">Cards to pass
-              <div class="stepper">
-                <button type="button" data-step="-1" aria-label="Pass fewer cards">−</button>
-                <input type="number" id="f-pass-count" min="0" max="4" value="0" aria-label="Cards to pass" />
-                <button type="button" data-step="1" aria-label="Pass more cards">+</button>
-              </div>
+        <section class="b-sec" role="tabpanel" id="pane-points" aria-labelledby="tab-points" hidden>
+          <div class="field">Points for winning a trick
+            <div class="stepper">
+              <button type="button" data-step="-1" aria-label="Lower">−</button>
+              <input type="number" id="f-trick-val" step="0.5" value="1" aria-label="Points for winning a trick" />
+              <button type="button" data-step="1" aria-label="Raise">+</button>
             </div>
-            <div class="field">Direction
-              <select id="f-pass-dir" class="seg-source" aria-label="Pass direction">
-                <option value="0" data-short="Hold">Hold (None)</option>
-                <option value="1" data-short="Left">Left</option>
-                <option value="2" data-short="Across">Across (4P)</option>
-                <option value="3" data-short="Right">Right</option>
-              </select>
+          </div>
+          <div class="field">Points for winning certain cards
+            <span class="hint">Pick a value, then tap cards. Tap a suit to fill its whole row.</span>
+            <div class="brush-row">
+              <div class="brush-chips" id="brush-chips"></div>
+              <label>Other <input type="number" id="f-paint-val" step="1" value="-1" /></label>
             </div>
+            <div class="painter-grid" id="card-painter"></div>
+            <div class="painter-tools">
+              <button type="button" class="ctrl-btn" id="btn-paint-hearts">Score like Hearts</button>
+              <button type="button" class="ctrl-btn" id="btn-paint-clear">Clear all cards</button>
+            </div>
+          </div>
+          <div class="checks">
+            <label class="check"><input type="checkbox" id="f-moon" /><span><strong>Shoot the moon</strong><small>Take every penalty card and the others pay instead.</small></span></label>
           </div>
         </section>
 
-        <section class="b-sec" aria-labelledby="b-sec-4">
-          <header class="b-sec-head">
-            <span class="b-step">4</span>
-            <div><h2 id="b-sec-4">Card points</h2><p>Pick a brush, then click cards — or a suit to paint the whole row.</p></div>
-          </header>
-          <div class="b-row">
-            <div class="field">Points per trick won
-              <div class="stepper">
-                <button type="button" data-step="-1" aria-label="Lower trick value">−</button>
-                <input type="number" id="f-trick-val" step="0.5" value="1" aria-label="Points per trick won" />
-                <button type="button" data-step="1" aria-label="Raise trick value">+</button>
-              </div>
-            </div>
-            <div class="field">Brush
-              <div class="brush-row">
-                <div class="brush-chips" id="brush-chips"></div>
-                <input type="number" id="f-paint-val" step="1" value="-1" aria-label="Custom brush value" title="Custom brush value" />
-              </div>
-            </div>
+        <section class="b-sec" role="tabpanel" id="pane-bonus" aria-labelledby="tab-bonus" hidden>
+          <div class="field" id="clause-field">Extra ways to score
+            <div id="clause-editor" class="clause-list"></div>
           </div>
-          <div class="painter-tools">
-            <button type="button" class="ctrl-btn" id="btn-paint-hearts">Hearts preset · ♥ −1, Q♠ −13</button>
-            <button type="button" class="ctrl-btn" id="btn-paint-clear">Clear all</button>
+          <div class="field">Add one
+            <span class="hint" id="clause-room"></span>
+            <div class="add-row" id="clause-add"></div>
           </div>
-          <div class="painter-grid" id="card-painter"></div>
-        </section>
-
-        <section class="b-sec" aria-labelledby="b-sec-5">
-          <header class="b-sec-head">
-            <span class="b-step">5</span>
-            <div><h2 id="b-sec-5">Bonus clauses</h2><p>Up to four extra scoring rules, stacked on top.</p></div>
-          </header>
-          <div id="clause-editor" class="clause-list"></div>
+          <div class="checks">
+            <label class="check"><input type="checkbox" id="f-screw" /><span><strong>Dealer's trap</strong><small>The last bidder can't make the bids add up, so someone always misses. Needs a bidding rule.</small></span></label>
+          </div>
         </section>
       </div>
 
-      <aside class="builder-preview" aria-label="Rule preview" aria-live="polite">
-        <div class="rule-card">
-          <p class="eyebrow">Preview</p>
-          <h2 id="bp-title">My Custom Game</h2>
-          <div class="bp-pills" id="bp-pills"></div>
-          <div class="bp-block">
-            <h3>Scoring</h3>
-            <ul class="rules-list" id="bp-notes"></ul>
-          </div>
-          <div class="bp-block">
-            <h3>Points in the deck</h3>
-            <div class="bp-total" id="bp-total">0</div>
-          </div>
-          <p class="bp-foot">R16 has never seen this game. It plays it zero-shot.</p>
-        </div>
+      <aside class="builder-preview" aria-label="The game so far">
+        <div class="mini-table" id="bp-table"></div>
+        <p class="bp-facts" id="bp-facts"></p>
+        <h2>What scores</h2>
+        <dl class="worth" id="bp-notes"></dl>
+        <p class="bp-foot">The bots have never seen this game. They'll work it out from the rules.</p>
       </aside>
     </div>
 
     <div class="dlg-footer">
-      <button type="button" class="ctrl-btn wild" id="btn-builder-random">🎲 Roll random rules</button>
+      <button type="button" class="ctrl-btn" id="btn-builder-random"><svg><use href="#i-dice" /></svg>Roll random rules</button>
       <span class="dlg-footer-spacer"></span>
       <button type="button" class="ctrl-btn" id="btn-builder-cancel">Cancel</button>
-      <button type="button" class="ctrl-btn primary" id="btn-builder-apply">Apply &amp; deal</button>
+      <button type="button" class="ctrl-btn primary" id="btn-builder-apply">Deal this game</button>
     </div>
   </dialog>
 
@@ -1497,14 +914,13 @@
   <dialog id="rules-dialog" class="rules-guide" closedby="any" aria-labelledby="rules-dlg-title">
     <div class="dlg-header">
       <div>
-        <p class="eyebrow" style="margin:0 0 0.12rem;">Complete rule reference</p>
         <h1 id="rules-dlg-title">Game Rules &amp; Scoring</h1>
       </div>
-      <button type="button" class="ctrl-btn" id="btn-rules-close">Close</button>
+      <button type="button" class="ctrl-btn icon-btn" id="btn-rules-close" aria-label="Close"><svg><use href="#i-x" /></svg></button>
     </div>
     <div class="dlg-body" id="rules-dlg-body"></div>
     <div class="dlg-footer">
-      <button type="button" class="ctrl-btn primary" id="btn-rules-ok" autofocus>Got It</button>
+      <button type="button" class="ctrl-btn primary" id="btn-rules-ok" autofocus>Back to the table</button>
     </div>
   </dialog>
 
@@ -1512,11 +928,11 @@
   <dialog id="summary-dialog" closedby="any" aria-labelledby="summary-title">
     <div class="dlg-header">
       <h1 id="summary-title">Hand Complete — Score Breakdown</h1>
-      <button type="button" class="ctrl-btn" id="btn-summary-close">Close</button>
+      <button type="button" class="ctrl-btn icon-btn" id="btn-summary-close" aria-label="Close"><svg><use href="#i-x" /></svg></button>
     </div>
     <div class="dlg-body" id="summary-body"></div>
     <div class="dlg-footer">
-      <button type="button" class="ctrl-btn" id="btn-summary-inspect">Inspect Table</button>
+      <button type="button" class="ctrl-btn" id="btn-summary-inspect">Look at the table</button>
       <button type="button" class="ctrl-btn primary" id="btn-summary-next" autofocus>Deal Next Hand</button>
     </div>
   </dialog>
@@ -1619,17 +1035,17 @@
       if (currentRules.team_mode && np === 4) {
         const myTeam = viewerSeat() % 2;
         const winTeams = new Set(winners.map((p) => p % 2));
-        if (winTeams.size > 1) winnerLabel = 'Tie Match!';
-        else winnerLabel = winTeams.has(myTeam) ? 'Your Team Wins!' : 'Opponents Win!';
+        if (winTeams.size > 1) winnerLabel = 'The match is a tie';
+        else winnerLabel = winTeams.has(myTeam) ? 'Your side wins the match!' : 'Their side wins the match';
       } else if (winners.length > 1) {
         winnerLabel = `Tie (${winners.map(seatDisplayName).join(' & ')})`;
       } else if (winners.length === 1) {
         const w = winners[0];
-        winnerLabel = w === viewerSeat() ? 'You Win!' : `${seatDisplayName(w)} Wins!`;
+        winnerLabel = w === viewerSeat() ? 'You win the match!' : `${seatDisplayName(w)} wins the match`;
       }
       return { over, winners, winnerLabel, reason, bestDisp: formatScore(bestRaw, currentRules) };
     }
-    let seatNames = ['You', 'R16 West', 'R16 North', 'R16 East'];
+    let seatNames = ['You', 'West', 'North', 'East'];
     let seatMeta = [];
     let selectedPass = new Set();
     let soloBotLoop = false;
@@ -1747,7 +1163,7 @@
           $('perf-badge').textContent = `${meta.ms} ms${snap.used_solver ? ' · Max^n' : ''}`;
         }
         if (meta.lastEvent) {
-          const formatted = meta.lastEvent.replace(/card:(\d+)/g, (_, c) => cardLabel(Number(c)));
+          const formatted = meta.lastEvent.replace(/[<>&"]/g, '').replace(/card:(\d+)/g, (_, c) => cardLabel(Number(c)));
           addLog(formatted);
         }
         if (snap.phase !== 1) selectedPass.clear();
@@ -1775,24 +1191,24 @@
       return state ? (state.viewer_seat ?? 0) : (mp.mode === 'guest' ? mp.mySeat : 0);
     }
 
+    // Names can come from other people's browsers, so nothing in them may read as markup.
+    const cleanName = (n) => String(n).replace(/[<>&"]/g, '').replace(/^R16 /, '');
+
     function seatDisplayName(absSeat) {
       if (mp.mode !== 'solo' && seatNames[absSeat]) {
-        return absSeat === viewerSeat() ? `${seatNames[absSeat]} (You)` : seatNames[absSeat];
+        const name = cleanName(seatNames[absSeat]);
+        return absSeat === viewerSeat() ? `${name} (You)` : name;
       }
       const np = currentRules.num_players;
       if (absSeat === 0) return 'You';
-      if (np === 2) return 'R16 North';
-      if (np === 3) return absSeat === 1 ? 'R16 West' : 'R16 East';
-      return currentRules.team_mode && absSeat === 2 ? 'R16 Partner' : ['You', 'R16 West', 'R16 North', 'R16 East'][absSeat];
+      if (np === 2) return 'North';
+      if (np === 3) return absSeat === 1 ? 'West' : 'East';
+      return currentRules.team_mode && absSeat === 2 ? 'Partner' : ['You', 'West', 'North', 'East'][absSeat];
     }
 
-    function seatToPosition(absSeat, np) {
-      const rel = (absSeat - viewerSeat() + np) % np;
-      if (rel === 0) return 'bottom';
-      if (np === 2) return 'top';
-      if (np === 3) return rel === 1 ? 'left' : 'right';
-      return ['bottom', 'left', 'top', 'right'][rel];
-    }
+    // Where a seat sits on my table: 0 me, 1 west, 2 north, 3 east.
+    const PLACES = { 2: [0, 2], 3: [0, 1, 3], 4: [0, 1, 2, 3] };
+    const placeOf = (absSeat, np) => PLACES[np][(absSeat - viewerSeat() + np) % np];
 
     function initials(name) {
       return String(name || 'P').replace(/[^A-Za-z0-9]/g, '').slice(0, 2).toUpperCase() || 'P';
@@ -1817,12 +1233,12 @@
 
       const mpBtn = $('btn-mp');
       if (mp.mode === 'solo') {
-        mpBtn.className = 'ctrl-btn accent';
-        mpBtn.innerHTML = 'Play With Friends';
+        mpBtn.className = 'ctrl-btn';
+        mpBtn.innerHTML = '<svg><use href="#i-friends" /></svg><span>Play with friends</span>';
         $('room-pill-mini').textContent = '';
       } else {
         mpBtn.className = 'ctrl-btn mp-live';
-        mpBtn.innerHTML = `<span class="live-dot"></span> Room ${mp.roomCode}`;
+        mpBtn.innerHTML = `<i class="live-dot"></i> Room ${mp.roomCode}`;
         $('room-pill-mini').textContent = `${mp.mode === 'host' ? 'Host' : 'Guest'} · ${mp.roomCode}`;
       }
     }
@@ -1834,10 +1250,6 @@
       const detail = describeRulesDetailed(currentRules, state, matchConfig);
       const wrap = $('rules-pills');
       wrap.innerHTML = '';
-      const tp = document.createElement('span');
-      tp.className = 'pill title-pill';
-      tp.textContent = currentRules.title;
-      wrap.appendChild(tp);
       for (const p of info.pills) {
         const el = document.createElement('span');
         el.className = 'pill';
@@ -1864,7 +1276,7 @@
 
     function openRulesDialog() {
       const detail = describeRulesDetailed(currentRules, state, matchConfig);
-      $('rules-dlg-title').textContent = `${currentRules.title} — Rules & Scoring`;
+      $('rules-dlg-title').textContent = `How to play ${currentRules.title}`;
 
       let liveStrip = '';
       if (state) {
@@ -1892,20 +1304,20 @@
         ${liveStrip}
         <div class="rg-grid">
           <section class="rg-card goal">
-            <h2>Victory &amp; Match End · ${detail.victorySummary.headline}</h2>
+            <h2>${detail.victorySummary.headline}</h2>
             <p>${detail.victorySummary.goalText}</p>
             <p class="rg-sub"><strong>Match end:</strong> ${detail.victorySummary.endCondition} · ${detail.victorySummary.modeLabel}</p>
           </section>
           <section class="rg-card">
-            <h2>Scoring &amp; Clauses</h2>
+            <h2>Scoring</h2>
             ${listHtml(detail.scoringRules)}
           </section>
           <section class="rg-card">
-            <h2>Turn &amp; Bidding Order</h2>
+            <h2>Order of play</h2>
             ${listHtml(detail.turnFlow)}
           </section>
           <section class="rg-card" style="grid-column: 1 / -1;">
-            <h2>Card Ranking, Trump &amp; Legal Play</h2>
+            <h2>What you can play</h2>
             ${listHtml(detail.playRules)}
           </section>
         </div>
@@ -1914,54 +1326,26 @@
       if (!dlg.open) dlg.showModal();
     }
 
-    function makeCardElement(card, { interactive = false, legal = false, selected = false, received = false, winner = false } = {}) {
-      const su = cardSuit(card);
-      const rk = cardRank(card);
-      const el = document.createElement(interactive ? 'button' : 'div');
-      if (interactive) el.type = 'button';
-      el.className = 'card'
-        + (SUIT_IS_RED[su] ? ' red' : '')
-        + (RANKS[rk] && 'JQKA'.includes(RANKS[rk]) ? ' court' : '')
-        + (interactive ? '' : ' played')
-        + (legal ? ' legal' : '')
-        + (selected ? ' selected' : '')
-        + (received ? ' received' : '')
-        + (winner ? ' winner-card' : '');
-      if (interactive) {
-        el.disabled = !legal;
-        el.setAttribute('aria-label', `${RANKS[rk]} of ${['Clubs','Diamonds','Spades','Hearts'][su]}`);
-      }
-
+    /* What a card is worth in this game, shown as a coin on the card. */
+    function cardTag(card) {
       const val = currentRules.card_val[card] || 0;
-      let setTargetKind = null; // 'pos' | 'neg'
-      for (const cl of currentRules.clauses) {
-        if (cl.type === CLAUSE_SET_BONUS) {
-          const hit = card < 32 ? ((cl.mask_lo >>> card) & 1) : ((cl.mask_hi >>> (card - 32)) & 1);
-          if (hit) {
-            const neg = cl.is_mult ? Number(cl.value || 1) < 1 : Number(cl.value || 0) < 0;
-            setTargetKind = neg ? 'neg' : 'pos';
-          }
-        }
-      }
-      let badge = '';
       if (val !== 0) {
-        const pen = isPenaltyScoring(currentRules);
-        const txt = pen ? String(Math.abs(val)) : `${val > 0 ? '+' : ''}${val}`;
-        badge = `<span class="card-val-tag ${val > 0 ? 'pos' : 'neg'}">${txt}</span>`;
-      } else if (setTargetKind === 'neg') {
-        badge = `<span class="card-val-tag neg" title="Part of Set Penalty">★</span>`;
-      } else if (setTargetKind === 'pos') {
-        badge = `<span class="card-val-tag target" title="Part of Set Bonus">★</span>`;
+        const text = isPenaltyScoring(currentRules) ? String(Math.abs(val)) : `${val > 0 ? '+' : '−'}${Math.abs(val)}`;
+        return { text, good: val > 0 };
       }
-
-      el.innerHTML = `
-        <div class="card-corner"><span class="card-rank">${RANKS[rk]}</span><span class="card-suit">${SUIT_SYMBOLS[su]}</span></div>
-        <div class="card-mid" aria-hidden="true">${SUIT_SYMBOLS[su]}</div>
-        <div class="card-corner bot" aria-hidden="true"><span class="card-rank">${RANKS[rk]}</span><span class="card-suit">${SUIT_SYMBOLS[su]}</span></div>
-        ${badge}
-      `;
-      return el;
+      let tag = null;
+      for (const cl of currentRules.clauses) {
+        if (cl.type !== CLAUSE_SET_BONUS) continue;
+        const hit = card < 32 ? ((cl.mask_lo >>> card) & 1) : ((cl.mask_hi >>> (card - 32)) & 1);
+        if (hit) tag = { text: '★', good: !(cl.is_mult ? Number(cl.value || 1) < 1 : Number(cl.value || 0) < 0) };
+      }
+      return tag;
     }
+
+    const SUIT_NAMES = ['Clubs', 'Diamonds', 'Spades', 'Hearts'];
+    const RANK_NAMES = { J: 'Jack', Q: 'Queen', K: 'King', A: 'Ace' };
+    const cardFor = (id) => ({ id, rank: cardRank(id), suit: cardSuit(id), rank_symbol: RANKS[cardRank(id)], tag: cardTag(id) });
+    const cardWords = (id) => `${RANK_NAMES[RANKS[cardRank(id)]] || RANKS[cardRank(id)]} of ${SUIT_NAMES[cardSuit(id)]}`;
 
     function renderStandings() {
       const tbody = $('standings-tbl').querySelector('tbody');
@@ -2004,13 +1388,14 @@
 
     /* ---- Sound effects: diff each render against the last one ---- */
     let sfxPrev = null;
+    let dealCount = 0;
 
     function playRenderSounds(trick, vSeat) {
       const plays = trick ? trick.plays : [];
       const cur = {
         fresh: !state.done && state.trick_index === 0 && state.current_trick.length === 0
           && state.human_hand.length === state.hand_size,
-        handKey: `${handNumber}:${state.hand_size}`,
+        handKey: `${dealCount}:${handNumber}:${state.hand_size}:${currentRules.title}`,
         trickCards: new Set(plays.map((pl) => pl.card)),
         winnerKey: trick && trick.winner >= 0 ? `${handNumber}:${state.trick_index}:${trick.winner}` : null,
         bids: state.has_contract ? state.bids.filter((b) => b >= 0).length : 0,
@@ -2024,16 +1409,18 @@
       };
       const prev = sfxPrev;
       sfxPrev = cur;
-      if (!prev) return;
+      if (!prev) {
+        if (cur.fresh) sfx('deal');
+        return cur.fresh;
+      }
 
       if (cur.fresh && (!prev.fresh || cur.handKey !== prev.handKey)) {
         sfx('deal');
         if (cur.myTurn) sfx('turn', { delay: 0.55 });
-        return;
+        return true;
       }
       if (cur.passed && !prev.passed) sfx('pass');
       if (cur.bids > prev.bids) sfx('bid');
-      if ([...cur.trickCards].some((c) => !prev.trickCards.has(c))) sfx('card');
       if (cur.winnerKey && cur.winnerKey !== prev.winnerKey) {
         sfx(trick.winner === vSeat ? 'trickMine' : 'trick', { delay: 0.28 });
       }
@@ -2042,6 +1429,191 @@
       } else if (cur.myTurn && !prev.myTurn) {
         sfx('turn', { delay: 0.15 });
       }
+      return false;
+    }
+
+    /* ---- The table: draws itself and says where cards go ---- */
+    const mainEl = document.querySelector('main');
+    const trickAreaEl = document.querySelector('.trick-area');
+    const banner = $('action-banner');
+    let quick = false;
+    const pace = (ms) => (quick ? ms * 0.4 : ms);
+
+    const scene = new ClassicScene({
+      main: mainEl,
+      seats: [0, 1, 2, 3].map((p) => $(`seat-${p}`)),
+      trickArea: trickAreaEl,
+      hud: document.querySelector('.hud'),
+      plaque: $('trump-plaque'),
+    });
+
+    const table = new CardTable({
+      main: mainEl,
+      handRow: $('hand-row'),
+      trickArea: trickAreaEl,
+      geometry: () => scene.geometry(),
+      markup: (card) => scene.card(card),
+      faceClass: () => '',
+      label: (card, { received, playable }) => {
+        const worth = card.tag ? `, worth ${card.tag.text === '★' ? 'part of a set' : card.tag.text}` : '';
+        return `${cardWords(card.id)}${worth}${received ? ' (newly received)' : ''}${playable ? '' : ' (not playable now)'}`;
+      },
+      onPlay: (id) => handleHumanPlay(id),
+      onTogglePass: (id) => {
+        if (!state || state.phase !== 1 || state.pass_submitted?.[viewerSeat()]) return;
+        sfx('select');
+        if (selectedPass.has(id)) selectedPass.delete(id);
+        else if (selectedPass.size < state.pass_count) selectedPass.add(id);
+        renderState();
+      },
+      onLand: () => sfx('card'),
+    });
+    window.arenaTable = table;
+
+    /* The points riding on a trick's cards (tricks themselves are counted on the plaques). */
+    const trickWorth = (plays) => plays.reduce((sum, pl) => sum + (currentRules.card_val[pl.card] || 0), 0);
+
+    /* The table's one message: words, then anything to press. */
+    function say(parts, atHand = false) {
+      banner.hidden = !parts.length;
+      banner.classList.toggle('at-hand', atHand);
+      banner.replaceChildren(...parts);
+    }
+    function words(cls, text) {
+      const el = document.createElement('span');
+      el.className = cls;
+      el.textContent = text;
+      return el;
+    }
+    const tell = (text) => say([words('sub', text)]);
+    function press(text, cls, fn, disabled = false) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = `ctrl-btn ${cls}`;
+      b.textContent = text;
+      b.disabled = disabled;
+      b.addEventListener('click', fn);
+      return b;
+    }
+    function row(...buttons) {
+      const el = document.createElement('span');
+      el.className = 'banner-actions';
+      el.append(...buttons);
+      return el;
+    }
+
+    const nilClause = () => (currentRules.clauses || []).find(
+      (cl) => cl && cl.type === CLAUSE_CONTRACT_MIN && Number(cl.bag_or_nil) > 0);
+
+    function askBid(np) {
+      const done = typeof state.bids_done === 'number' ? state.bids_done : state.bids.filter((x) => x >= 0).length;
+      const sum = state.bids.reduce((acc, x) => acc + (x >= 0 ? x : 0), 0);
+      const legal = new Set(state.legal_actions);
+      const nil = nilClause();
+      const grid = document.createElement('div');
+      grid.className = 'bid-grid';
+      const blocked = [];
+      for (let b = 0; b <= state.hand_size; b++) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'bid-btn';
+        if (b === 0 && nil) btn.innerHTML = `Nil <small>±${Math.round(Number(nil.bag_or_nil))}</small>`;
+        else btn.textContent = String(b);
+        btn.disabled = !legal.has(b);
+        if (btn.disabled) {
+          blocked.push(b);
+          btn.title = currentRules.screw_dealer ? `Bids cannot add up to ${state.hand_size}` : 'Not a legal bid';
+        }
+        btn.addEventListener('click', () => {
+          grid.querySelectorAll('button').forEach((x) => { x.disabled = true; });
+          handleHumanBid(b);
+        });
+        grid.append(btn);
+      }
+      const facts = done === 0 ? 'You bid first' : `${sum} bid so far, out of ${state.hand_size}${done === np - 1 ? '. You bid last' : ''}`;
+      const lock = blocked.length && currentRules.screw_dealer
+        ? `. Not ${blocked.join(' or ')}: bids can't add up to ${state.hand_size}` : '';
+      say([words('ask', 'How many tricks will you win?'), words('sub', facts + lock), grid]);
+    }
+
+    function askPass(target) {
+      const need = state.pass_count, n = selectedPass.size;
+      say([
+        words('sub', `Pick ${need} card${need > 1 ? 's' : ''} to give ${target}`),
+        row(
+          press(n === need ? `Give ${need > 1 ? 'them' : 'it'} to ${target}` : `${n} of ${need} picked`, 'primary', handleHumanPass, n !== need),
+          press('Clear', '', () => { selectedPass.clear(); renderState(); }, n === 0),
+        ),
+      ]);
+    }
+
+    function showEnd() {
+      if (handRevealPending) {
+        say([row(
+          press('See the results', 'primary', () => { clearPendingSummary(); renderState(); openSummaryDialog(); }),
+          press('Stay at the table', '', () => { clearPendingSummary(); renderState(); }),
+        )], true);
+        return;
+      }
+      const res = evaluateMatchResult();
+      const head = res.over ? res.winnerLabel
+        : state.moon_shooter >= 0 ? `${seatDisplayName(state.moon_shooter)} shot the moon!` : `Hand ${handNumber} complete`;
+      const buttons = [press(res.over ? 'Final standings' : 'Score breakdown', '', openSummaryDialog)];
+      if (mp.mode !== 'guest') buttons.unshift(press(res.over ? 'Play a new match' : 'Deal the next hand', 'primary', triggerNewHand));
+      say([words('ask', head), ...(mp.mode === 'guest' ? [words('sub', 'Waiting for the host to deal the next hand')] : []), row(...buttons)], true);
+    }
+
+    /* One plaque: a name, the number that matters in this game, and what it means. */
+    function plaque(p, np) {
+      const el = $(`seat-${placeOf(p, np)}`);
+      const human = state.is_human ? state.is_human[p] : p === viewerSeat();
+      const total = (sessionTotals[p] || 0) + (state.done ? 0 : liveScore(p));
+      const pts = `${formatScore(total, currentRules)} ${Math.abs(total) === 1 ? 'pt' : 'pts'}`;
+      const tricks = state.tricks_won[p], bid = state.bids[p];
+      const bidText = bid < 0 ? '–' : bid === 0 && nilClause() ? 'Nil' : String(bid);
+      let big, meta;
+      if (state.has_contract && state.phase >= 1 && state.phase <= 2) {
+        big = bidText; meta = bid < 0 ? 'no bid yet' : 'bid';
+      } else if (state.has_contract) {
+        big = `${tricks}<small>/${bidText}</small>`; meta = pts;
+      } else if (currentRules.card_val.some(Boolean)) {
+        const now = liveScore(p);
+        big = formatScore(total, currentRules);
+        meta = now ? `${formatScore(now, currentRules, { showPlus: true })} this hand` : '';
+      } else {
+        big = String(tricks); meta = `trick${tricks === 1 ? '' : 's'} · ${pts}`;
+      }
+      if (state.phase === 1 && human && p !== viewerSeat()) meta = state.pass_submitted?.[p] ? 'passed' : 'choosing…';
+      const sm = seatMeta[p];
+      if (mp.mode !== 'solo' && sm && sm.is_human && !sm.connected) meta = 'offline';
+
+      const us = p % 2 === viewerSeat() % 2;
+      const side = state.team_mode ? `<i class="side ${us ? 'us' : 'them'}">${us ? 'Us' : 'Them'}</i>` : '';
+      const first = typeof state.bid_start === 'number' ? state.bid_start : (state.starter ?? 0);
+      const dealer = typeof state.dealer === 'number' ? state.dealer : (first + np - 1) % np;
+      const chip = state.has_contract && p === dealer ? '<span class="dealer" title="Dealer: bids last">D</span>' : '';
+      const full = seatDisplayName(p).replace(/ \(You\)$/, '');
+      const name = full.length > 11 ? `${full.slice(0, 10)}…` : full;
+      const html = `${chip}<div class="seat-name" title="${full}">${name}${side}</div><div class="seat-score">${big}</div><div class="seat-meta">${meta}</div>`;
+      if (el.dataset.html === html) return;
+      const bump = el.dataset.big !== undefined && el.dataset.big !== big;
+      el.innerHTML = html;
+      if (bump) el.querySelector('.seat-score').classList.add('bump');
+      el.dataset.html = html;
+      el.dataset.big = big;
+    }
+    const liveScore = (p) => (state.card_scores[p] || 0) + state.tricks_won[p] * Number(currentRules.trick_val || 0);
+
+    let heldTrick = null;      // the finished trick on show, until its winner takes it
+
+    function settle() {
+      if (!heldTrick) return;
+      const { place, worth } = heldTrick;
+      heldTrick = null;
+      const pen = isPenaltyScoring(currentRules);
+      const good = worth > 0;
+      const text = pen && !good ? `+${Math.abs(worth)}` : `${good ? '+' : '−'}${Math.abs(worth)}`;
+      scene.took(place, Math.abs(worth), { good, text });
     }
 
     function renderState() {
@@ -2051,300 +1623,118 @@
 
       const np = state.num_players;
       const vSeat = viewerSeat();
-      const myTeam = vSeat % 2;
+      const place = (p) => placeOf(p, np);
 
-      for (const pos of ['top', 'left', 'right', 'bottom']) {
-        const box = $(`seat-${pos}`);
-        box.className = 'seat-box plate hidden';
-        box.innerHTML = '';
-        $(`trick-${pos}`).innerHTML = '';
-      }
-
-      for (let p = 0; p < np; p++) {
-        const pos = seatToPosition(p, np);
-        const box = $(`seat-${pos}`);
-        const isHumanSeat = state.is_human ? state.is_human[p] : (p === 0);
-        const isPartner = state.team_mode && p !== vSeat && (p % 2 === myTeam);
-        const isTurn = !state.done && (
-          (state.phase === 1 && isHumanSeat && !state.pass_submitted?.[p]) ||
-          (state.phase === 2 && state.bid_turn === p) ||
-          (state.phase === 0 && state.current_player === p)
-        );
-        box.className = 'seat-box plate' + (isTurn ? ' turn' : '') + (isPartner ? ' partner' : '');
-
-        const dName = seatDisplayName(p);
-        const sm = seatMeta[p];
-        const teamBadge = state.team_mode
-          ? `<span class="team-tag ${p % 2 === myTeam ? 't0' : 't1'}">${p % 2 === myTeam ? 'Us' : 'Them'}</span>`
-          : '';
-        const bidStartSeat = typeof state.bid_start === 'number' ? state.bid_start : (state.starter ?? 0);
-        const dealerSeat = typeof state.dealer === 'number'
-          ? state.dealer
-          : (bidStartSeat + np - 1) % np;
-        let roleBadge = '';
-        if (state.has_contract) {
-          if (p === dealerSeat) {
-            roleBadge = `<span class="role-tag" title="Bids last this hand${currentRules.screw_dealer ? ' (Screw the Dealer applies)' : ''}">Dealer</span>`;
-          } else if (state.phase === 2 && p === bidStartSeat) {
-            roleBadge = `<span class="role-tag lead" title="Bids first & leads Trick 1 this hand">1st Bid</span>`;
-          }
-        } else if (state.phase === 0 && state.trick_index === 0 && state.current_trick.length === 0 && p === state.current_player && !state.done) {
-          roleBadge = `<span class="role-tag lead" title="Leads Trick 1">Leads</span>`;
-        }
-        const hasNil = (currentRules.clauses || []).some(
-          (cl) => cl && cl.type === CLAUSE_CONTRACT_MIN && Number(cl.bag_or_nil) > 0
-        );
-        const bidVal = state.bids[p] >= 0 ? (state.bids[p] === 0 && hasNil ? 'NIL' : String(state.bids[p])) : '?';
-        const bidStr = state.has_contract
-          ? `<span class="bid-badge">Bid ${bidVal}</span>`
-          : '';
-        const ptsStr = state.card_scores[p] !== 0
-          ? `<span>Pts <strong>${formatScore(state.card_scores[p], currentRules, { showPlus: true })}</strong></span>`
-          : '';
-
-        let statusChip = '';
-        if (state.phase === 1 && isHumanSeat) {
-          statusChip = state.pass_submitted?.[p]
-            ? `<span class="status-chip">Passed</span>`
-            : `<span class="status-chip wait">Passing...</span>`;
-        } else if (sm && sm.is_human && !sm.connected) {
-          statusChip = `<span class="status-chip off">Offline</span>`;
-        }
-
-        box.innerHTML = `
-          <div class="seat-head">
-            <span class="avatar ${isHumanSeat ? 'human' : 'bot'}">${isHumanSeat ? initials(dName) : 'AI'}</span>
-            <span class="seat-name">${dName}</span>
-            ${teamBadge}
-            ${roleBadge}
-          </div>
-          <div class="seat-meta">
-            <span>Cards <strong>${state.hand_sizes[p]}</strong></span>
-            <span>Tricks <strong>${state.tricks_won[p]}</strong></span>
-            ${bidStr}
-            ${ptsStr}
-            ${statusChip}
-          </div>
-        `;
-      }
-
-      /* Center Trick Display + Mini Face-Up Trump Indicator Card */
-      const trickToShow = (state.current_trick.length > 0)
+      const shown = state.current_trick.length > 0
         ? { plays: state.current_trick, winner: -1 }
         : (lastTrickHold || (state.done && state.last_trick ? state.last_trick : null));
-      if (trickToShow) {
-        for (const pl of trickToShow.plays) {
-          const pos = seatToPosition(pl.seat, np);
-          $(`trick-${pos}`).appendChild(makeCardElement(pl.card, { winner: pl.seat === trickToShow.winner }));
-        }
+      const plays = shown ? shown.plays : [];
+      const winner = shown && shown.winner >= 0 ? shown.winner : null;
+      const passing = state.phase === 1 && !state.done;
+      const passed = Boolean(state.pass_submitted?.[vSeat]);
+      const bidding = state.phase === 2 && !state.done;
+      const playing = state.phase === 0 && !state.done;
+      const passSeat = state.pass_count > 0 ? (vSeat + [0, 1, 2, np - 1][state.pass_direction]) % np : -1;
+      const passTo = passSeat >= 0 && passSeat !== vSeat ? place(passSeat) : null;
+
+      for (const el of document.querySelectorAll('main .seat')) {
+        if (!PLACES[np].includes(Number(el.id.slice(-1)))) { el.innerHTML = ''; delete el.dataset.html; delete el.dataset.big; }
+      }
+      for (let p = 0; p < np; p++) plaque(p, np);
+
+      const tr = state.trump_suit;
+      const from = state.trump_indicator >= 0 ? `<div class="seat-meta">from ${cardLabel(state.trump_indicator)}</div>` : '';
+      const trumpHtml = tr >= 0
+        ? `<div class="seat-name">Trump</div>${ClassicScene.suit(tr)}${from}`
+        : '<div class="seat-name">No trump</div>';
+      const tp = $('trump-plaque');
+      if (tp.dataset.html !== trumpHtml) {
+        tp.dataset.html = trumpHtml;
+        tp.innerHTML = trumpHtml;
+        tp.querySelector('.suit')?.classList.toggle('red', SUIT_IS_RED[tr]);
       }
 
-      const center = $('trick-center');
-      const trSuit = state.trump_suit;
-      let indHtml = '';
-      if (state.trump_indicator >= 0) {
-        const isu = cardSuit(state.trump_indicator);
-        const irk = cardRank(state.trump_indicator);
-        indHtml = `<div class="mini-ind-card ${SUIT_IS_RED[isu] ? 'red' : ''}" title="Trump Indicator Card"><span>${RANKS[irk]}</span><span>${SUIT_SYMBOLS[isu]}</span></div>`;
-      }
-      const trHtml = trSuit >= 0
-        ? `<div class="trump-big ${SUIT_IS_RED[trSuit] ? 'red' : ''}">Trump ${SUIT_SYMBOLS[trSuit]}</div>`
-        : `<div class="trump-big">No Trump</div>`;
-      const trkLine = state.done
-        ? `Hand #${handNumber} Complete`
-        : `Trick ${Math.min(state.trick_index + 1, state.hand_size)} / ${state.hand_size}`;
-      const winPill = (trickToShow && trickToShow.winner >= 0)
-        ? `<div class="trick-winner-pill">${state.done ? 'Final trick · ' : ''}${seatDisplayName(trickToShow.winner)} won</div>`
-        : '';
-      center.innerHTML = `${indHtml}<div>${trHtml}<div>${trkLine}</div>${winPill}</div>`;
-
-      /* Action Banner */
-      const banner = $('action-banner');
-      banner.innerHTML = '';
-      if (state.phase === 1) {
-        const mySubmitted = Boolean(state.pass_submitted?.[vSeat]);
-        if (mySubmitted) {
+      /* What is going on, in words */
+      const say2 = (turn, why = '') => { $('turn-pill').textContent = turn; $('why-pill').textContent = why; };
+      $('trick-pill').textContent = state.done || passing || bidding
+        ? `Hand ${handNumber}` : `Hand ${handNumber} · trick ${Math.min(state.trick_index + 1, state.hand_size)} of ${state.hand_size}`;
+      if (state.done) {
+        const w = state.last_trick ? state.last_trick.winner : -1;
+        say2('Hand finished', w >= 0 ? `${w === vSeat ? 'You' : seatDisplayName(w)} won the last trick` : '');
+        showEnd();
+      } else if (passing) {
+        if (passed) {
           const waiting = [];
-          for (let p = 0; p < np; p++) {
-            if (state.is_human?.[p] && !state.pass_submitted?.[p]) waiting.push(seatDisplayName(p));
-          }
-          banner.textContent = `Pass locked in — waiting for ${waiting.join(', ')}...`;
+          for (let p = 0; p < np; p++) if (state.is_human?.[p] && !state.pass_submitted?.[p]) waiting.push(seatDisplayName(p));
+          say2(`Waiting for ${waiting.join(', ') || 'the swap'}`);
+          say([]);
         } else {
-          const need = state.pass_count;
-          const dir = ['Hold', 'Left', 'Across', 'Right'][state.pass_direction];
-          const msg = document.createElement('span');
-          msg.textContent = `Pass ${need} card${need > 1 ? 's' : ''} (${dir}): ${selectedPass.size}/${need} selected`;
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'ctrl-btn primary';
-          btn.textContent = `Confirm Pass (${selectedPass.size}/${need})`;
-          btn.disabled = selectedPass.size !== need;
-          btn.addEventListener('click', handleHumanPass);
-          banner.append(msg, btn);
+          say2(`Pick ${state.pass_count} for ${seatDisplayName(passSeat)}`);
+          askPass(seatDisplayName(passSeat));
         }
-      } else if (state.phase === 2) {
-        if (state.bid_turn === vSeat) {
-          const wrap = document.createElement('div');
-          wrap.className = 'bid-banner-wrap';
-
-          const top = document.createElement('div');
-          top.className = 'bid-banner-top';
-          const bidsDone = typeof state.bids_done === 'number'
-            ? state.bids_done
-            : state.bids.filter((x) => x >= 0).length;
-          const sumSoFar = state.bids.reduce((acc, x) => acc + (x >= 0 ? x : 0), 0);
-          const posLabel = bidsDone === 0
-            ? '1st to bid'
-            : (bidsDone === np - 1 ? 'Dealer · last to bid' : `Bid #${bidsDone + 1} of ${np}`);
-          const lbl = document.createElement('span');
-          lbl.innerHTML = `<strong>Your Bid</strong> (${posLabel}${bidsDone > 0 ? ` · bids so far: ${sumSoFar}/${state.hand_size}` : ''}):`;
-          top.appendChild(lbl);
-
-          const grid = document.createElement('div');
-          grid.className = 'bid-grid';
-          const legalSet = new Set(state.legal_actions);
-          const nilClause = (currentRules.clauses || []).find(
-            (cl) => cl && cl.type === CLAUSE_CONTRACT_MIN && Number(cl.bag_or_nil) > 0
-          );
-          const zeroLabel = nilClause ? `0 (NIL ±${Math.round(Number(nilClause.bag_or_nil))})` : '0';
-          const blockedBids = [];
-          for (let b = 0; b <= state.hand_size; b++) {
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'bid-btn';
-            btn.textContent = b === 0 ? zeroLabel : String(b);
-            const isAllowed = legalSet.has(b);
-            btn.disabled = !isAllowed;
-            if (!isAllowed) {
-              blockedBids.push(b);
-              btn.title = currentRules.screw_dealer
-                ? `Forbidden by Screw the Dealer (total bids cannot equal ${state.hand_size})`
-                : 'Not a legal bid';
-            }
-            btn.addEventListener('click', () => handleHumanBid(b));
-            grid.appendChild(btn);
-          }
-          wrap.append(top, grid);
-
-          if (blockedBids.length > 0 && currentRules.screw_dealer) {
-            const hint = document.createElement('span');
-            hint.className = 'constraint-hint';
-            hint.textContent = `Bid ${blockedBids.join(', ')} locked — Screw the Dealer: total bids cannot equal ${state.hand_size}`;
-            wrap.appendChild(hint);
-          }
-          banner.appendChild(wrap);
-        } else {
-          const bidStartSeat = typeof state.bid_start === 'number' ? state.bid_start : (state.starter ?? 0);
-          const isFirstBidder = state.bid_turn === bidStartSeat && state.bids.every((x) => x < 0);
-          banner.textContent = `Waiting for ${seatDisplayName(state.bid_turn)} to bid${isFirstBidder ? ' (1st to bid this hand)' : ''}...`;
-        }
-      } else if (state.phase === 0) {
-        if (state.current_player === vSeat) {
-          const msg = document.createElement('span');
-          msg.textContent = 'Your turn — play a highlighted card.';
-          banner.appendChild(msg);
-          const why = explainPlayConstraint(state, currentRules);
-          if (why) {
-            const hint = document.createElement('span');
-            hint.className = 'constraint-hint';
-            hint.textContent = why;
-            banner.appendChild(hint);
-          }
-        } else {
-          banner.textContent = `${seatDisplayName(state.current_player)} is thinking...`;
-        }
+      } else if (bidding) {
+        if (state.bid_turn === vSeat) { say2('Your bid'); askBid(np); }
+        else { say2(`${seatDisplayName(state.bid_turn)} is bidding`); say([]); }
       } else {
-        if (handRevealPending) {
-          const winName = state.last_trick ? seatDisplayName(state.last_trick.winner) : '';
-          const msg = document.createElement('span');
-          msg.textContent = winName
-            ? `Final trick won by ${winName} — tallying scores...`
-            : `Hand #${handNumber} complete — tallying scores...`;
-          const btnNow = document.createElement('button');
-          btnNow.type = 'button';
-          btnNow.className = 'ctrl-btn primary';
-          btnNow.textContent = 'View Results Now';
-          btnNow.addEventListener('click', () => {
-            clearPendingSummary();
-            renderState();
-            openSummaryDialog();
-          });
-          const btnStay = document.createElement('button');
-          btnStay.type = 'button';
-          btnStay.className = 'ctrl-btn';
-          btnStay.textContent = 'Stay on Table';
-          btnStay.addEventListener('click', () => {
-            clearPendingSummary();
-            renderState();
-          });
-          banner.append(msg, btnNow, btnStay);
-        } else {
-          const mRes = evaluateMatchResult();
-          const msg = document.createElement('span');
-          if (mRes.over) {
-            msg.textContent = `Match complete — ${mRes.winnerLabel}`;
-          } else {
-            msg.textContent = state.moon_shooter >= 0
-              ? `Moon shot by ${seatDisplayName(state.moon_shooter)}!`
-              : `Hand #${handNumber} complete — final trick shown above.`;
-          }
-          const btnBd = document.createElement('button');
-          btnBd.type = 'button';
-          btnBd.className = 'ctrl-btn accent';
-          btnBd.textContent = mRes.over ? 'Final Standings' : 'Score Breakdown';
-          btnBd.addEventListener('click', openSummaryDialog);
-          banner.append(msg, btnBd);
-          if (mp.mode !== 'guest') {
-            const btnNext = document.createElement('button');
-            btnNext.type = 'button';
-            btnNext.className = 'ctrl-btn primary';
-            btnNext.textContent = mRes.over ? 'Play New Match' : 'Deal Next Hand';
-            btnNext.addEventListener('click', triggerNewHand);
-            banner.append(btnNext);
-          } else {
-            const waitSpan = document.createElement('span');
-            waitSpan.style.color = 'var(--muted)';
-            waitSpan.textContent = 'Waiting for host to deal next hand...';
-            banner.append(waitSpan);
-          }
-        }
+        if (winner !== null) say2(winner === vSeat ? 'You take the trick' : `${seatDisplayName(winner)} takes the trick`);
+        else if (state.current_player === vSeat) say2('Your turn', explainPlayConstraint(state, currentRules));
+        else say2(`${seatDisplayName(state.current_player)} is thinking`);
+        say([]);
       }
+      $('trick-words').textContent = plays.map((pl) => `${seatDisplayName(pl.seat)} played ${cardWords(pl.card)}`).join('. ');
 
-      playRenderSounds(trickToShow, vSeat);
+      const handSizes = [0, 0, 0, 0];
+      const teams = [null, null, null, null];
+      for (let p = 0; p < np; p++) {
+        handSizes[place(p)] = state.hand_sizes[p];
+        if (state.team_mode) teams[place(p)] = p % 2 === vSeat % 2 ? 'us' : 'them';
+      }
+      const active = bidding ? state.bid_turn : playing && winner === null ? state.current_player : null;
+      const trick = plays.map((pl) => ({ player: place(pl.seat), card: cardFor(pl.card) }));
+      const isDeal = playRenderSounds(shown, vSeat);
+      if (isDeal) heldTrick = null;
 
-      /* Human Hand */
-      const handWrap = $('human-hand');
-      handWrap.innerHTML = '';
-      const legalSet = new Set(state.legal_actions);
-      const recvSet = new Set(state.received_cards || []);
-      const sortedHand = [...state.human_hand].sort((a, b) => {
-        const sa = cardSuit(a), sb = cardSuit(b);
-        if (sa !== sb) return sa - sb;
-        return currentRules.card_power[a] - currentRules.card_power[b];
+      scene.update({
+        players: PLACES[np],
+        trump: tr,
+        teams,
+        handSizes,
+        trick,
+        turn: active === null ? null : place(active),
+        passing: passing && !passed,
+        passTo,
       });
-      const canPassPick = state.phase === 1 && !state.pass_submitted?.[vSeat];
-
-      for (const c of sortedHand) {
-        const canClick = canPassPick || (state.phase === 0 && state.current_player === vSeat && legalSet.has(c));
-        const el = makeCardElement(c, {
-          interactive: true,
-          legal: canClick,
-          selected: canPassPick && selectedPass.has(c),
-          received: state.trick_index === 0 && recvSet.has(c),
-        });
-        if (canPassPick) {
-          el.addEventListener('click', () => {
-            sfx('select');
-            if (selectedPass.has(c)) selectedPass.delete(c);
-            else if (selectedPass.size < state.pass_count) selectedPass.add(c);
-            renderState();
-          });
-        } else if (canClick) {
-          el.addEventListener('click', () => handleHumanPlay(c));
-        }
-        handWrap.appendChild(el);
+      if (winner === null) settle();
+      else if (!heldTrick && !(state.done && settledHand === dealKey())) {
+        heldTrick = { place: place(winner), worth: trickWorth(plays) };
+        if (state.done) { settledHand = dealKey(); setTimeout(settle, pace(800)); }
       }
+
+      const hand = [...state.human_hand].sort((a, b) => cardSuit(a) - cardSuit(b)
+        || currentRules.card_power[a] - currentRules.card_power[b]);
+      const received = state.received_cards || [];
+      const early = !passing && state.trick_index === 0;
+      const myTurn = playing && winner === null && state.current_player === vSeat;
+      table.sync({
+        deal: isDeal,
+        seats: PLACES[np],
+        handSize: state.hand_size,
+        hand: hand.map(cardFor),
+        trick,
+        winnerSeat: winner === null ? null : place(winner),
+        handSizes,
+        passing,
+        passSubmitted: passed,
+        selected: selectedPass,
+        legal: new Set(myTurn ? state.legal_actions : []),
+        received: new Set(early ? received : []),
+        justSwapped: early && received.length > 0 && !plays.length,
+        passTo,
+        myTurn,
+      });
     }
+    let settledHand = '';
+    const dealKey = () => `${dealCount}:${handNumber}`;
 
     /* ---- Solo + Multiplayer Unified Action Handlers ---- */
 
@@ -2363,8 +1753,11 @@
       else if (mp.mode === 'solo') startSoloHand();
     }
 
+    let soloRun = 0;      // a newer deal retires whatever the last one was still doing
+
     async function startSoloHand() {
       if (!workerReady || mp.mode !== 'solo') return;
+      const run = ++soloRun;
       clearPendingSummary();
       soloBotLoop = false;
       selectedPass.clear();
@@ -2386,6 +1779,8 @@
         viewerSeat: 0,
         useEndgame,
       });
+      if (run !== soloRun) return;
+      dealCount++;
       state = res.state;
       $('play-log').innerHTML = '';
       const bidNote = state.has_contract
@@ -2433,20 +1828,24 @@
       const res = await sendWorker({ type: 'submit_play', seat: 0, card });
       state = res.state;
       addLog(`<strong>You</strong> played ${cardLabel(card)}.`);
+      const run = soloRun;
       await handleSoloTrickPause();
+      if (run !== soloRun) return;
       renderState();
       if (state.done) onSoloHandDone();
       else driveSoloBots();
     }
 
+    // Long enough for the last card to land and be read; longer when points change hands.
     async function handleSoloTrickPause() {
       if (state.trick_just_finished && state.last_trick) {
+        const run = soloRun;
         lastTrickHold = state.last_trick;
         addLog(`${state.done ? 'Final trick' : 'Trick'} won by <strong>${seatDisplayName(state.last_trick.winner)}</strong>.`);
         renderState();
         if (!state.done) {
-          await sleep(950);
-          lastTrickHold = null;
+          await sleep(pace(trickWorth(state.last_trick.plays) ? 1250 : 1000));
+          if (run === soloRun) lastTrickHold = null;
         }
       }
     }
@@ -2454,15 +1853,18 @@
     async function driveSoloBots() {
       if (soloBotLoop || mp.mode !== 'solo') return;
       soloBotLoop = true;
+      const run = soloRun;
       try {
         while (mp.mode === 'solo' && state && !state.done) {
           const isBotBid = state.phase === 2 && !state.current_player_is_human;
           const isBotPlay = state.phase === 0 && !state.current_player_is_human;
           if (!isBotBid && !isBotPlay) break;
 
-          await sleep(220);
-          if (mp.mode !== 'solo') break;
+          await table.idle();
+          await sleep(pace(isBotBid ? 420 : 330));
+          if (mp.mode !== 'solo' || run !== soloRun) break;
           const res = await sendWorker({ type: 'step_bot' });
+          if (run !== soloRun) break;
           state = res.state;
           const who = seatDisplayName(state.acted_seat);
           const solv = state.used_solver ? ' <span class="solver-tag">Max^n</span>' : '';
@@ -2474,6 +1876,7 @@
             addLog(`<strong>${who}</strong> played ${cardLabel(state.action)} (${res.ms} ms)${solv}`);
           }
           await handleSoloTrickPause();
+          if (run !== soloRun) break;
           renderState();
           if (state.done) {
             onSoloHandDone();
@@ -2481,7 +1884,7 @@
           }
         }
       } finally {
-        soloBotLoop = false;
+        if (run === soloRun) soloBotLoop = false;
       }
     }
 
@@ -2499,64 +1902,83 @@
       clearPendingSummary();
       const bd = state.breakdown;
       const np = state.num_players;
+      const me = viewerSeat();
       const pen = isPenaltyScoring(currentRules);
+      const team = Boolean(state.team_mode);
       const mRes = evaluateMatchResult();
-      const body = $('summary-body');
-      const activeClauses = currentRules.clauses
-        .map((cl, idx) => ({ cl, idx, desc: describeClause(cl) }))
-        .filter((x) => x.desc);
+      const near = (a, b) => Math.abs(a - b) < 1e-6;
+      const nameOf = (p) => (p === me ? 'You' : seatDisplayName(p));
 
-      $('summary-title').textContent = mRes.over
-        ? `Match Complete — ${mRes.winnerLabel}`
-        : `Hand #${handNumber} Complete — Score Breakdown`;
+      // Partners side by side, me first
+      const seats = [...Array(np).keys()].map((i) => (me + i) % np);
+      if (team) seats.sort((a, b) => ((a - me + 4) % 2) - ((b - me + 4) % 2));
 
-      const showMult = activeClauses.some((a) => a.cl.is_mult);
-      let rowsHtml = `<tr><th>Seat</th>${state.has_contract ? '<th>Bid / Won</th>' : ''}<th>${pen ? 'Hand Pts' : 'Base'}</th>`;
-      for (const ac of activeClauses) rowsHtml += `<th>Clause ${ac.idx + 1}</th>`;
-      if (showMult) rowsHtml += `<th>Mult</th>`;
-      if (!pen || activeClauses.length) rowsHtml += `<th>Hand</th>`;
-      rowsHtml += `<th>Total</th></tr>`;
+      /* The headline: who took this hand (or the match) */
+      const top = Math.max(...bd.total_raw.slice(0, np));
+      const took = seats.filter((p) => near(bd.total_raw[p], top));
+      let head;
+      if (mRes.over) head = mRes.winnerLabel;
+      else if (team) head = took.length > 2 ? 'The hand is a tie' : (took.includes(me) ? 'Your side wins the hand' : 'Their side wins the hand');
+      else if (took.length > 1) head = `${took.map(nameOf).join(' and ')} tie the hand`;
+      else head = took[0] === me ? 'You win the hand' : `${nameOf(took[0])} wins the hand`;
+      $('summary-title').textContent = head;
 
-      let trs = '';
-      for (let p = 0; p < np; p++) {
-        const fmt = (v) => formatScore(v, currentRules, { showPlus: !pen });
-        const bidCell = state.has_contract
-          ? `<td>${state.bids[p] >= 0 ? state.bids[p] : '—'} / ${state.tricks_won[p]}</td>`
-          : '';
-        const hVal = bd.total_raw[p];
-        const hCls = hVal > 0 ? 'num-pos' : (hVal < 0 ? 'num-neg' : '');
-        const tVal = sessionTotals[p] || 0;
-        const tCls = pen ? (tVal < 0 ? 'num-neg' : '') : (tVal > 0 ? 'num-pos' : (tVal < 0 ? 'num-neg' : ''));
-        const crown = mRes.over && mRes.winners.includes(p) ? '<span class="leader-dot"></span>' : '';
-        trs += `<tr><td>${crown}<strong>${seatDisplayName(p)}</strong></td>${bidCell}<td class="${!activeClauses.length ? hCls : ''}">${fmt(bd.base[p])}</td>`;
-        for (const ac of activeClauses) {
-          const v = bd.clauses[ac.idx][p];
-          trs += `<td class="${v > 0 ? 'num-pos' : (v < 0 ? 'num-neg' : '')}">${fmt(v)}</td>`;
-        }
-        if (showMult) trs += `<td>${bd.mult[p].toFixed(1)}×</td>`;
-        if (!pen || activeClauses.length) trs += `<td class="${hCls}">${fmt(hVal)}</td>`;
-        trs += `<td class="${tCls}"><strong>${fmt(tVal)}</strong></td></tr>`;
+      /* Where the match stands */
+      const totals = seats.map((p) => sessionTotals[p] || 0);
+      const best = Math.max(...totals);
+      const ahead = seats.filter((p) => near(sessionTotals[p] || 0, best));
+      const rest = totals.filter((t) => !near(t, best));
+      const gap = rest.length ? Number((best - Math.max(...rest)).toFixed(2)) : 0;
+      let lead = '';
+      if (!mRes.over && gap) {
+        if (team) lead = `${ahead.includes(me) ? 'You' : 'They'} lead by ${gap}`;
+        else if (ahead.length === 1) lead = `${nameOf(ahead[0])} ${ahead[0] === me ? 'lead' : 'leads'} by ${gap}`;
+        else lead = `${ahead.map(nameOf).join(' and ')} share the lead`;
       }
+      const hands = matchConfig.kind === 'hands' ? matchConfig.target : 0;
+      const pips = hands ? `<span class="pips" aria-hidden="true">${Array.from({ length: hands }, (_, i) => `<i class="${i < handNumber ? 'on' : ''}"></i>`).join('')}</span>` : '';
+      const progress = hands ? `Hand ${handNumber} of ${hands}` : `Hand ${handNumber}${matchConfig.kind === 'target' ? `, match ends at ${matchConfig.target}` : ''}`;
 
-      const legend = activeClauses.length
-        ? `<ul class="rules-list">${activeClauses.map((a) => `<li><strong>Clause ${a.idx + 1}:</strong> ${a.desc}</li>`).join('')}</ul>`
-        : '';
-      const moonLine = state.moon_shooter >= 0
-        ? `<p style="margin:0; color:var(--gold); font-weight:700;">Shoot the Moon by ${seatDisplayName(state.moon_shooter)}!</p>`
-        : '';
-      const winBanner = mRes.over
-        ? `<div class="match-win-banner"><strong>${mRes.winnerLabel}</strong><span>${mRes.reason} · Winning total: ${mRes.bestDisp} pts.</span></div>`
-        : `<p style="margin:0; font-size:0.78rem; color:var(--muted);">${describeMatchEnd(matchConfig, currentRules)} · Click <strong>Inspect Table</strong> to view the final trick on the felt.</p>`;
+      /* One line per way of scoring, then the sums */
+      const fmt = (v) => formatScore(v, currentRules, { showPlus: !pen });
+      const cell = (p, v, text = fmt(v)) => `<td class="${ahead.includes(p) && rest.length ? 'best ' : ''}${near(v, 0) ? 'nil' : (v < 0 && !pen ? 'minus' : '')}">${text}</td>`;
+      const line = (label, small, val, cls = '') => `<tr class="${cls}"><th scope="row">${label}${small ? `<small>${small}</small>` : ''}</th>${seats.map(val).join('')}</tr>`;
+      const rows = [];
+      if (state.has_contract) rows.push(line('Tricks won / bid', '', (p) => cell(p, 1, `${state.tricks_won[p]} / ${state.bids[p] === 0 && nilClause() ? 'Nil' : Math.max(0, state.bids[p])}`)));
+      else rows.push(line('Tricks won', '', (p) => cell(p, 1, String(state.tricks_won[p]))));
 
-      body.innerHTML = `
-        ${winBanner}
-        ${moonLine}
-        <table class="score-tbl"><thead>${rowsHtml}</thead><tbody>${trs}</tbody></table>
-        ${legend}
+      const active = currentRules.clauses.map((cl, idx) => ({ cl, idx, words: clauseWords(cl) })).filter((x) => x.words);
+      const extra = active.length > 0;
+      const hasCards = currentRules.card_val.some(Boolean), hasTricks = Boolean(currentRules.trick_val);
+      if (extra && (hasCards || hasTricks)) {
+        rows.push(line(hasCards && hasTricks ? 'Cards and tricks' : hasCards ? 'Cards' : 'Points for tricks', '', (p) => cell(p, bd.base[p])));
+      }
+      for (const { cl, idx, words } of active) {
+        if (!cl.is_mult) rows.push(line(words.name, words.text, (p) => cell(p, bd.clauses[idx][p])));
+      }
+      const mults = active.filter((x) => x.cl.is_mult);
+      if (mults.length) {
+        rows.push(line(mults.map((x) => x.words.name).join(', '), mults.map((x) => `${x.words.text}: ${x.words.eff}`).join('. '),
+          (p) => cell(p, bd.mult[p] === 1 ? 0 : 1, bd.mult[p] === 1 ? '–' : `×${Number(bd.mult[p].toFixed(2))}`)));
+      }
+      rows.push(line('This hand', '', (p) => cell(p, bd.total_raw[p]), 'sum'));
+      rows.push(line('Total', '', (p) => cell(p, sessionTotals[p] || 0, formatScore(sessionTotals[p] || 0, currentRules)), 'total'));
+
+      const heads = seats.map((p) => {
+        const us = p % 2 === me % 2;
+        const cameo = ClassicScene.cameo(placeOf(p, np)).replace('class="portrait"', `class="portrait ${team ? (us ? 'us' : 'them') : ''}"`);
+        const side = team ? `<i class="side ${us ? 'us' : 'them'}">${us ? 'Us' : 'Them'}</i>` : '';
+        return `<th scope="col" class="${ahead.includes(p) && rest.length ? 'best' : ''}">${cameo}<span class="who">${nameOf(p)}</span>${side}</th>`;
+      }).join('');
+
+      $('summary-body').innerHTML = `
+        <p class="match-line">${pips}<span>${mRes.over ? mRes.reason : progress}</span>${lead ? `<strong>${lead}</strong>` : ''}<span>${pen ? 'Lowest score wins' : ''}</span></p>
+        ${state.moon_shooter >= 0 ? `<p class="moon-line">${nameOf(state.moon_shooter)} shot the moon!</p>` : ''}
+        <table class="score-sheet"><thead><tr><td></td>${heads}</tr></thead><tbody>${rows.join('')}</tbody></table>
       `;
       const nextBtn = $('btn-summary-next');
       nextBtn.style.display = mp.mode === 'guest' ? 'none' : '';
-      nextBtn.textContent = mRes.over ? 'Play New Match' : 'Deal Next Hand';
+      nextBtn.textContent = mRes.over ? 'Play a new match' : 'Deal the next hand';
       const dlg = $('summary-dialog');
       if (!dlg.open) dlg.showModal();
     }
@@ -2585,9 +2007,9 @@
           ? `<span class="team-tag ${s.seat % 2 === 0 ? 't0' : 't1'}">${s.seat % 2 === 0 ? 'Team 1' : 'Team 2'}</span>`
           : '';
         const roleLabel = s.seat === 0
-          ? `${s.name || 'Host'} (Host)`
+          ? `${cleanName(s.name || 'Host')} (Host)`
           : (s.is_human
-            ? `${s.name || 'Friend'} ${s.connected ? '' : '· offline'}`
+            ? `${cleanName(s.name || 'Friend')} ${s.connected ? '' : '· offline'}`
             : `${s.bot_name || 'Bot'} (R16 Bot)`);
 
         const left = document.createElement('div');
@@ -2634,9 +2056,68 @@
       }
     }
 
+    /* ---- Rules in plain words, shared by the builder and the score sheet ---- */
+    const suitSvg = (s) => ClassicScene.suit(s).replace('class="suit"', `class="suit${SUIT_IS_RED[s] ? ' red' : ''}"`);
+    const signed = (v) => `${v > 0 ? '+' : (v < 0 ? '−' : '')}${Math.abs(v)}`;
+    const cardHtml = (c) => `<span class="${SUIT_IS_RED[cardSuit(c)] ? 'r' : ''}">${cardLabel(c)}</span>`;
+    const maskCards = (cl) => [...Array(52).keys()].filter((c) => (c < 32 ? (cl.mask_lo >>> c) & 1 : (cl.mask_hi >>> (c - 32)) & 1));
+    const PLURAL = { J: 'Jacks', Q: 'Queens', K: 'Kings', A: 'Aces' };
+    const plural = (r) => PLURAL[RANKS[r]] || `${RANKS[r]}s`;
+
+    /* "all four 10s" is a rank; anything else is just a list of cards */
+    function wholeRank(cards) {
+      const r = cards.length === 4 ? cardRank(cards[0]) : -1;
+      return r >= 0 && cards.every((c) => cardRank(c) === r) ? r : -1;
+    }
+
+    function clauseWords(cl) {
+      const eff = cl.is_mult ? `×${cl.value}` : signed(Number(cl.value));
+      if (cl.type === CLAUSE_SET_BONUS) {
+        const cards = maskCards(cl), r = wholeRank(cards);
+        const what = r >= 0 ? plural(r) : (cards.length > 5 ? `${cards.length} marked cards` : cards.map(cardLabel).join(' '));
+        return { name: r >= 0 ? `Set of ${plural(r)}` : 'Card set', text: `Win at least ${cl.threshold} of the ${what}`, eff, good: cl.is_mult ? cl.value >= 1 : cl.value > 0 };
+      }
+      if (cl.type === CLAUSE_TRICK_PARITY) {
+        const odd = cl.threshold & 1;
+        return { name: `${odd ? 'Odd' : 'Even'} tricks`, text: `Win an ${odd ? 'odd' : 'even'} number of tricks`, eff, good: cl.is_mult ? cl.value >= 1 : cl.value > 0 };
+      }
+      if (cl.type === CLAUSE_LAST_TRICK) return { name: 'Last trick', text: 'Win the last trick', eff, good: cl.is_mult ? cl.value >= 1 : cl.value > 0 };
+      if (cl.type === CLAUSE_CONTRACT_EXACT) {
+        return { name: 'Bid', text: `Win exactly what you bid: ${signed(cl.value)}, and ${signed(cl.per_trick)} per trick bid. Miss: −${cl.penalty_per_off} for each trick off`, eff: 'Bid', good: true };
+      }
+      if (cl.type === CLAUSE_CONTRACT_MIN) {
+        const nil = cl.bag_or_nil > 0 ? `. Bid nil: ±${cl.bag_or_nil}` : '';
+        const bag = cl.bag_penalty > 0 ? `, −${cl.bag_penalty} per extra trick` : '';
+        return { name: 'Bid', text: `Reach your bid: ${signed(cl.per_trick)} per trick bid${bag}. Fall short: −${cl.penalty_per_off} per trick bid${nil}`, eff: 'Bid', good: true };
+      }
+      return null;
+    }
+
+    /* Cards that score, gathered by value: [{ value, html }] */
+    function cardGroups(cardVal) {
+      const byVal = new Map();
+      cardVal.forEach((v, c) => { if (v) byVal.set(v, [...(byVal.get(v) || []), c]); });
+      return [...byVal].sort((a, b) => Math.abs(b[0]) - Math.abs(a[0])).map(([value, cards]) => {
+        const parts = [];
+        let left = cards;
+        if (cards.length === 52) return { value, html: 'Every card' };
+        for (let r = 0; r < 13; r++) {
+          const of = left.filter((c) => cardRank(c) === r);
+          if (of.length === 4 && cards.length < 27) { parts.push(`All ${plural(r)}`); left = left.filter((c) => cardRank(c) !== r); }
+        }
+        for (let s = 0; s < 4; s++) {
+          const of = left.filter((c) => cardSuit(c) === s);
+          if (of.length === 13) parts.push(`Every ${cardHtml(s * 13).replace('2', '')}`);
+          else if (of.length > 6) parts.push(`${of.length} of the ${cardHtml(s * 13).replace('2', '')}`);
+          else parts.push(...of.map(cardHtml));
+        }
+        return { value, html: parts.join(', ') };
+      });
+    }
+
     /* ---- Custom Game Builder ---- */
 
-    const BRUSH_VALUES = [-13, -5, -2, -1, 1, 2, 5, 10];
+    const BRUSH_VALUES = [-13, -5, -2, -1, 0, 1, 2, 5, 10];
 
     function currentBrush() {
       return Number($('f-paint-val').value || 0);
@@ -2648,9 +2129,10 @@
         for (const v of BRUSH_VALUES) {
           const b = document.createElement('button');
           b.type = 'button';
-          b.className = 'brush-chip ' + (v < 0 ? 'neg' : 'pos');
+          b.className = `brush-chip ${v < 0 ? 'neg' : (v > 0 ? 'pos' : 'zero')}`;
           b.dataset.val = String(v);
-          b.textContent = v > 0 ? `+${v}` : `−${-v}`;
+          b.textContent = signed(v);
+          b.setAttribute('aria-label', v ? `${v} points` : 'No points: erase');
           b.addEventListener('click', () => {
             $('f-paint-val').value = String(v);
             renderBrushChips();
@@ -2663,276 +2145,343 @@
       for (const b of wrap.children) b.setAttribute('aria-pressed', Number(b.dataset.val) === cur ? 'true' : 'false');
     }
 
+    function paintCell(btn, c, fresh) {
+      const v = painterCardVal[c], su = cardSuit(c);
+      btn.className = `paint-cell${SUIT_IS_RED[su] ? ' red' : ''}${fresh && v !== 0 ? ' just-painted' : ''}`;
+      btn.setAttribute('aria-label', `${cardWords(c)}: ${v === 0 ? 'no points' : `${v} points`}`);
+      btn.innerHTML = `<span class="pc-rank">${RANKS[cardRank(c)]}</span>${ClassicScene.suit(su)}`
+        + (v !== 0 ? `<span class="coin ${v > 0 ? 'pos' : 'neg'}">${signed(v)}</span>` : '');
+    }
+
     function renderCardPainter(justPainted = []) {
       const grid = $('card-painter');
-      grid.innerHTML = '';
-      const fresh = new Set(justPainted);
-      for (let su = 0; su < 4; su++) {
-        const suitBtn = document.createElement('button');
-        suitBtn.type = 'button';
-        suitBtn.className = 'paint-suit' + (SUIT_IS_RED[su] ? ' red' : '');
-        suitBtn.textContent = SUIT_SYMBOLS[su];
-        suitBtn.title = 'Paint the whole suit with the current brush (click again to clear)';
-        suitBtn.setAttribute('aria-label', `Paint all ${['clubs', 'diamonds', 'spades', 'hearts'][su]}`);
-        suitBtn.addEventListener('click', () => {
-          const pv = currentBrush();
-          const row = painterCardVal.slice(su * 13, su * 13 + 13);
-          const all = row.every((v) => v === pv);
-          const changed = [];
-          for (let rk = 0; rk < 13; rk++) { painterCardVal[su * 13 + rk] = all ? 0 : pv; changed.push(su * 13 + rk); }
-          renderCardPainter(changed);
-          updateBuilderPreview();
-          sfx(all ? 'tick' : 'paint');
-        });
-        grid.appendChild(suitBtn);
-
-        for (let rk = 0; rk < 13; rk++) {
-          const c = su * 13 + rk;
-          const v = painterCardVal[c];
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'paint-cell' + (SUIT_IS_RED[su] ? ' red' : '')
-            + (v > 0 ? ' v-pos' : (v < 0 ? ' v-neg' : ''))
-            + (fresh.has(c) && v !== 0 ? ' just-painted' : '');
-          btn.setAttribute('aria-label', `${RANKS[rk]}${SUIT_SYMBOLS[su]}: ${v === 0 ? 'no points' : (v > 0 ? '+' + v : v) + ' points'}`);
-          btn.innerHTML = `<span class="pc-rank">${RANKS[rk]}</span><span class="pc-suit">${SUIT_SYMBOLS[su]}</span>`
-            + (v !== 0 ? `<span class="pc-val">${v > 0 ? '+' + v : '−' + (-v)}</span>` : '');
-          btn.addEventListener('click', () => {
+      if (!grid.childElementCount) {
+        for (let su = 0; su < 4; su++) {
+          const suitBtn = document.createElement('button');
+          suitBtn.type = 'button';
+          suitBtn.className = 'paint-suit' + (SUIT_IS_RED[su] ? ' red' : '');
+          suitBtn.innerHTML = ClassicScene.suit(su);
+          suitBtn.setAttribute('aria-label', `Every card in ${SUIT_NAMES[su]}`);
+          suitBtn.addEventListener('click', () => {
             const pv = currentBrush();
-            painterCardVal[c] = (painterCardVal[c] === pv) ? 0 : pv;
-            renderCardPainter([c]);
+            const cards = [...Array(13).keys()].map((r) => su * 13 + r);
+            const all = cards.every((c) => painterCardVal[c] === pv);
+            for (const c of cards) painterCardVal[c] = all ? 0 : pv;
+            renderCardPainter(cards);
             updateBuilderPreview();
-            sfx(painterCardVal[c] === 0 ? 'tick' : 'paint');
+            sfx('paint');
           });
-          grid.appendChild(btn);
-        }
-      }
-    }
-
-    const MODE_SELECT = (isMult) => `<select class="cl-mult"><option value="0" ${!isMult ? 'selected' : ''}>+ Bonus</option><option value="1" ${isMult ? 'selected' : ''}>× Multiplier</option></select>`;
-
-    function renderClauseEditor(clauses) {
-      const wrap = $('clause-editor');
-      wrap.innerHTML = '';
-      for (let k = 0; k < 4; k++) {
-        const cl = { ...emptyClause(), ...(clauses[k] || {}) };
-        const row = document.createElement('div');
-        row.className = 'clause-row';
-
-        const head = document.createElement('div');
-        head.className = 'clause-head';
-        const num = document.createElement('span');
-        num.className = 'clause-num';
-        num.textContent = `#${k + 1}`;
-
-        const sel = document.createElement('select');
-        sel.className = 'cl-type';
-        sel.setAttribute('aria-label', `Clause ${k + 1} type`);
-        sel.innerHTML = `
-          <option value="0">None</option>
-          <option value="1">Set bonus (collect a rank)</option>
-          <option value="2">Trick parity (even / odd)</option>
-          <option value="3">Last-trick bonus</option>
-          <option value="4">Exact contract bid</option>
-          <option value="5">Minimum contract + NIL</option>
-        `;
-        sel.value = String(cl.type);
-        head.append(num, sel);
-
-        const params = document.createElement('div');
-        params.className = 'clause-params';
-
-        function drawParams(typeVal) {
-          const t = Number(typeVal);
-          row.classList.toggle('off', t === CLAUSE_NONE);
-          if (t === CLAUSE_NONE) {
-            params.innerHTML = '<span>Off — pick a type to add a scoring rule.</span>';
-          } else if (t === CLAUSE_SET_BONUS) {
-            params.innerHTML = `
-              <label>Rank <select class="cl-rank">${RANKS.map((r, i) => `<option value="${i}" ${i === 8 ? 'selected' : ''}>All ${r}s</option>`).join('')}</select></label>
-              <label>Need ≥ <input type="number" class="cl-thresh" min="1" max="4" value="${cl.threshold || 2}" /></label>
-              <label>${MODE_SELECT(cl.is_mult)}</label>
-              <label>Value <input type="number" class="cl-val" step="0.5" value="${cl.value || 2}" /></label>
-            `;
-          } else if (t === CLAUSE_TRICK_PARITY) {
-            params.innerHTML = `
-              <label>Win <select class="cl-thresh"><option value="0" ${(cl.threshold & 1) === 0 ? 'selected' : ''}>an even</option><option value="1" ${(cl.threshold & 1) === 1 ? 'selected' : ''}>an odd</option></select> number of tricks</label>
-              <label>${MODE_SELECT(cl.is_mult)}</label>
-              <label>Value <input type="number" class="cl-val" step="0.5" value="${cl.value || 4}" /></label>
-            `;
-          } else if (t === CLAUSE_LAST_TRICK) {
-            params.innerHTML = `
-              <label>${MODE_SELECT(cl.is_mult)}</label>
-              <label>Value <input type="number" class="cl-val" step="0.5" value="${cl.value || 3}" /></label>
-            `;
-          } else if (t === CLAUSE_CONTRACT_EXACT) {
-            params.innerHTML = `
-              <label>Hit <input type="number" class="cl-val" value="${cl.value || 10}" /></label>
-              <label>+ per bid <input type="number" class="cl-pt" value="${cl.per_trick || 2}" /></label>
-              <label>Miss −/off <input type="number" class="cl-pen" value="${cl.penalty_per_off || 2}" /></label>
-            `;
-          } else if (t === CLAUSE_CONTRACT_MIN) {
-            params.innerHTML = `
-              <label>Per bid <input type="number" class="cl-pt" value="${cl.per_trick || 10}" /></label>
-              <label>Set −/bid <input type="number" class="cl-pen" value="${cl.penalty_per_off || 10}" /></label>
-              <label>NIL ± <input type="number" class="cl-nil" value="${cl.bag_or_nil || 100}" /></label>
-              <label>Bag − <input type="number" class="cl-bag" value="${cl.bag_penalty || 1}" /></label>
-            `;
+          grid.appendChild(suitBtn);
+          for (let rk = 0; rk < 13; rk++) {
+            const c = su * 13 + rk;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.dataset.card = String(c);
+            btn.addEventListener('click', () => {
+              const pv = currentBrush();
+              painterCardVal[c] = (painterCardVal[c] === pv) ? 0 : pv;
+              renderCardPainter([c]);
+              updateBuilderPreview();
+              sfx(painterCardVal[c] === 0 ? 'tick' : 'paint');
+            });
+            grid.appendChild(btn);
           }
         }
-        drawParams(cl.type);
-        sel.addEventListener('change', () => drawParams(sel.value));
-        row.append(head, params);
-        wrap.appendChild(row);
+      }
+      const fresh = new Set(justPainted);
+      for (const btn of grid.querySelectorAll('[data-card]')) paintCell(btn, Number(btn.dataset.card), fresh.has(Number(btn.dataset.card)));
+    }
+
+    /* ---- Bonus rules: each is one sentence with its numbers left open ---- */
+    const CLAUSE_KINDS = [
+      [CLAUSE_SET_BONUS, 'Collect a set', { ...rankMaskParts([8]), threshold: 2, value: 5 }],
+      [CLAUSE_TRICK_PARITY, 'Even or odd tricks', { threshold: 0, value: 4 }],
+      [CLAUSE_LAST_TRICK, 'Win the last trick', { value: 3 }],
+      [CLAUSE_CONTRACT_EXACT, 'Bid exactly', { value: 10, per_trick: 2, penalty_per_off: 2 }],
+      [CLAUSE_CONTRACT_MIN, 'Bid at least', { per_trick: 10, penalty_per_off: 10, bag_or_nil: 100, bag_penalty: 1 }],
+    ];
+    const num = (cls, v, label, extra = '') => `<input type="number" class="${cls}" value="${Number(v)}" aria-label="${label}" ${extra} />`;
+    const pick = (cls, label, opts, cur) => `<select class="${cls}" aria-label="${label}">${opts.map(([v, t]) => `<option value="${v}" ${String(v) === String(cur) ? 'selected' : ''}>${t}</option>`).join('')}</select>`;
+    const effect = (cl) => `${pick('cl-mult', 'Effect', [[0, 'add'], [1, 'multiply score by']], cl.is_mult ? 1 : 0)} ${num('cl-val', cl.value, 'Amount', 'step="0.5"')}`;
+
+    function clauseSentence(cl) {
+      if (cl.type === CLAUSE_SET_BONUS) {
+        const cards = maskCards(cl), r = wholeRank(cards);
+        const ranks = RANKS.map((_, i) => [i, plural(i)]);
+        if (r < 0 && cards.length) ranks.unshift(['keep', cards.length > 5 ? `${cards.length} marked cards` : cards.map(cardLabel).join(' ')]);
+        return `Win at least ${num('cl-thresh', cl.threshold || 1, 'How many', `min="1" max="${Math.max(4, cards.length)}"`)} of the ${pick('cl-rank', 'Which cards', ranks, r < 0 ? 'keep' : r)}: ${effect(cl)}`;
+      }
+      if (cl.type === CLAUSE_TRICK_PARITY) return `Win an ${pick('cl-thresh', 'Even or odd', [[0, 'even'], [1, 'odd']], cl.threshold & 1)} number of tricks: ${effect(cl)}`;
+      if (cl.type === CLAUSE_LAST_TRICK) return `Win the last trick: ${effect(cl)}`;
+      if (cl.type === CLAUSE_CONTRACT_EXACT) return `Win exactly what you bid: ${num('cl-val', cl.value, 'Points for an exact bid')} plus ${num('cl-pt', cl.per_trick, 'Points per trick bid')} per trick bid. Miss: lose ${num('cl-pen', cl.penalty_per_off, 'Lost per trick off')} for each trick off.`;
+      return `Reach your bid: ${num('cl-pt', cl.per_trick, 'Points per trick bid')} per trick bid. Fall short: lose ${num('cl-pen', cl.penalty_per_off, 'Lost per trick bid')} per trick bid. Extra tricks cost ${num('cl-bag', cl.bag_penalty, 'Cost of each extra trick')} each. Bid nil: win or lose ${num('cl-nil', cl.bag_or_nil, 'Nil value')}.`;
+    }
+
+    function addClauseRow(clause) {
+      const row = document.createElement('div');
+      row.className = 'clause-row';
+      row.dataset.type = String(clause.type);
+      row._clause = clause;
+      const text = document.createElement('div');
+      text.className = 'clause-params';
+      text.innerHTML = clauseSentence(clause);
+      const drop = document.createElement('button');
+      drop.type = 'button';
+      drop.className = 'ctrl-btn icon-btn';
+      drop.setAttribute('aria-label', 'Remove this rule');
+      drop.innerHTML = '<svg><use href="#i-x" /></svg>';
+      drop.addEventListener('click', () => { row.remove(); updateBuilderPreview(); });
+      row.append(text, drop);
+      $('clause-editor').append(row);
+    }
+
+    function renderClauseEditor(clauses) {
+      $('clause-editor').replaceChildren();
+      for (const cl of clauses) if (cl && cl.type !== CLAUSE_NONE) addClauseRow({ ...emptyClause(), ...cl });
+      const add = $('clause-add');
+      if (add.childElementCount) return;
+      for (const [type, label, defaults] of CLAUSE_KINDS) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'ctrl-btn';
+        b.textContent = `+ ${label}`;
+        b.addEventListener('click', () => { addClauseRow({ ...emptyClause(), type, ...defaults }); updateBuilderPreview(); });
+        add.append(b);
       }
     }
+
+    function readClauses() {
+      const out = [];
+      for (const row of $('clause-editor').children) {
+        const type = Number(row.dataset.type);
+        const get = (cls) => Number(row.querySelector(cls)?.value || 0);
+        const cl = { ...emptyClause(), type };
+        if (type === CLAUSE_SET_BONUS) {
+          const which = row.querySelector('.cl-rank').value;
+          if (which === 'keep') Object.assign(cl, { mask_lo: row._clause.mask_lo, mask_hi: row._clause.mask_hi });
+          else Object.assign(cl, rankMaskParts([Number(which)]));
+        }
+        if (type === CLAUSE_SET_BONUS || type === CLAUSE_TRICK_PARITY) cl.threshold = get('.cl-thresh');
+        if (type !== CLAUSE_CONTRACT_MIN) cl.value = get('.cl-val');
+        if (type <= CLAUSE_LAST_TRICK) cl.is_mult = get('.cl-mult') === 1;
+        else { cl.per_trick = get('.cl-pt'); cl.penalty_per_off = get('.cl-pen'); }
+        if (type === CLAUSE_CONTRACT_MIN) { cl.bag_or_nil = get('.cl-nil'); cl.bag_penalty = get('.cl-bag'); }
+        out.push(cl);
+      }
+      while (out.length < 4) out.push(emptyClause());
+      return out;
+    }
+
+    /* ---- Pictures on the choices ---- */
+    const miniCard = (x, y, turn, inner, fill = '#fbf6e9') => `<g transform="translate(${x} ${y}) rotate(${turn})"><rect x="-17" y="-24" width="34" height="48" rx="3.5" fill="${fill}" stroke="#a98544"/>${inner}</g>`;
+    const pip = (s, k) => ClassicScene.suit(s).replace(/<svg[^>]*>|<\/svg>/g, '').replace('<path', `<path transform="scale(${k}) translate(-50 -50)" fill="${SUIT_IS_RED[s] ? '#c4212f' : '#16181d'}"`);
+    const ART = {
+      seats(v) {
+        const team = v === '4t', n = parseInt(v, 10);
+        const at = { 0: [60, 51], 1: [23, 29], 2: [60, 7], 3: [97, 29] };
+        const dots = PLACES[n].map((p) => `<circle cx="${at[p][0]}" cy="${at[p][1]}" r="7.5" fill="${team ? (p % 2 ? '#b3202c' : '#2f63ad') : '#ecc465'}" stroke="#2a140c" stroke-width="1.5"/>`).join('');
+        return `<svg viewBox="0 0 120 58" aria-hidden="true"><rect x="24" y="8" width="72" height="42" rx="4" fill="#23704c" stroke="#d9b46a" stroke-width="2"/>${dots}</svg>`;
+      },
+      trump(v) {
+        const s = Number(v);
+        const inner = s >= 0 ? pip(s, 0.24) : s === -1 ? '<path d="M-7 0H7" stroke="#a08d6c" stroke-width="3" stroke-linecap="round"/>'
+          : '<rect x="-13.5" y="-20.5" width="27" height="41" rx="1.5" fill="#a32634"/><path d="M-13 0L0-20L13 0L0 20ZM-6 0L0-9L6 0L0 9Z" fill="none" stroke="#f3dba4" stroke-width="1.4"/>';
+        return `<svg viewBox="-22 -29 44 58" aria-hidden="true">${miniCard(0, 0, 0, inner)}</svg>`;
+      },
+      power(v) {
+        const three = { standard: ['Q', 'K', 'A'], seven_high: ['K', 'A', '7'], reversed: ['4', '3', '2'] }[v];
+        const face = (t) => `<text x="-10" y="-8" text-anchor="middle" font-family="Fraunces Variable" font-weight="750" font-size="15" fill="#16181d">${t}</text><g transform="translate(4 9)">${pip(2, 0.15)}</g>`;
+        return `<svg viewBox="0 0 120 58" aria-hidden="true">${three.map((t, i) => miniCard(38 + i * 22, 32 - (i === 2 ? 3 : i === 1 ? 2 : 0), (i - 1) * 7, face(t))).join('')}</svg>`;
+      },
+    };
 
     /* Turn each <select class="seg-source"> into a row of buttons that drive it */
     function enhanceSegmented(select) {
       const seg = document.createElement('div');
-      seg.className = 'seg';
+      const art = ART[select.dataset.art];
+      seg.className = `seg ${select.dataset.kind || ''} ${select.dataset.art === 'trump' ? 'trumps' : ''}`.trim();
       seg.setAttribute('role', 'radiogroup');
       seg.setAttribute('aria-label', select.getAttribute('aria-label') || '');
+      const choose = (v) => {
+        if (select.value === v) return;
+        select.value = v;
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+        sfx('tick');
+      };
       for (const opt of select.options) {
         const b = document.createElement('button');
         b.type = 'button';
         b.setAttribute('role', 'radio');
         b.dataset.value = opt.value;
-        const short = opt.dataset.short || opt.textContent;
-        b.textContent = short;
         b.title = opt.textContent;
-        if (/^[♣♦♠♥]$/.test(short)) {
-          b.classList.add('suit');
-          if (short === '♦' || short === '♥') b.classList.add('red');
-          b.setAttribute('aria-label', opt.textContent);
+        b.setAttribute('aria-label', opt.textContent);
+        if (opt.dataset.suit) b.innerHTML = suitSvg(Number(opt.dataset.suit));
+        else {
+          const label = opt.dataset.short || opt.textContent;
+          b.innerHTML = `${art ? art(opt.value) : ''}<span>${label}</span>${opt.dataset.sub ? `<small>${opt.dataset.sub}</small>` : ''}`;
         }
-        b.addEventListener('click', () => {
-          if (select.value === opt.value) return;
-          select.value = opt.value;
-          select.dispatchEvent(new Event('change', { bubbles: true }));
-          sfx('tick');
-        });
+        b.addEventListener('click', () => choose(opt.value));
         seg.appendChild(b);
       }
+      seg.addEventListener('keydown', (e) => {
+        const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+        if (!step) return;
+        e.preventDefault();
+        const on = [...seg.children].filter((b) => !b.disabled);
+        const next = on[(on.indexOf(document.activeElement) + step + on.length) % on.length];
+        choose(next.dataset.value);
+        next.focus();
+      });
       select.after(seg);
       select._seg = seg;
     }
 
     function syncSegmented() {
       for (const select of document.querySelectorAll('#builder-dialog select.seg-source')) {
-        if (!select._seg) continue;
         for (const b of select._seg.children) {
-          const opt = [...select.options].find((o) => o.value === b.dataset.value);
-          b.disabled = Boolean(opt?.disabled);
-          b.setAttribute('aria-checked', b.dataset.value === select.value ? 'true' : 'false');
+          const on = b.dataset.value === select.value;
+          b.disabled = [...select.options].find((o) => o.value === b.dataset.value).disabled;
+          b.setAttribute('aria-checked', String(on));
+          b.tabIndex = on ? 0 : -1;
         }
       }
     }
 
     /* Keep the form honest: grey out options the current setup can't use */
     function applyBuilderConstraints() {
-      const np = Number($('f-np').value);
-      const maxH = Math.min(13, Math.floor(52 / np));
-      const hs = $('f-hs');
-      hs.max = String(maxH);
-      if (Number(hs.value) > maxH) hs.value = String(maxH);
-      if (Number(hs.value) < 4) hs.value = '4';
+      const option = (sel, v) => [...$(sel).options].find((o) => o.value === v);
+      const np = parseInt($('f-np').value, 10);
+      const hs = Number($('f-hs').value);
+      const limit = (sel, v, off, fallback) => {
+        option(sel, v).disabled = off;
+        if (off && $(sel).value === v) $(sel).value = fallback;
+      };
+      limit('f-trump', '-2', np * hs >= 52, '-1');      // no card left over to turn up
+      $('turn-hint').hidden = np * hs < 52;
+      $('f-open').disabled = np * hs < 52;
+      if ($('f-open').disabled) $('f-open').checked = false;
+      limit('f-pass-dir', '2', np !== 4, '1');
+      limit('f-pass-count', '4', hs <= 4, '3');
+      $('pass-dir-field').hidden = $('f-pass-count').value === '0';
 
-      const team = $('f-team');
-      team.disabled = np !== 4;
-      if (team.disabled) team.checked = false;
       const moon = $('f-moon');
-      moon.disabled = team.checked;
+      moon.disabled = $('f-np').value === '4t';
       if (moon.disabled) moon.checked = false;
       const over = $('f-must-over');
       over.disabled = !$('f-must-trump').checked;
       if (over.disabled) over.checked = false;
 
-      const across = [...$('f-pass-dir').options].find((o) => o.value === '2');
-      across.disabled = np !== 4;
-      if (across.disabled && $('f-pass-dir').value === '2') $('f-pass-dir').value = '1';
+      const rows = [...$('clause-editor').children];
+      $('f-screw').disabled = !rows.some((r) => Number(r.dataset.type) >= CLAUSE_CONTRACT_EXACT);
+      $('clause-field').hidden = !rows.length;
+      $('clause-room').textContent = rows.length >= 4 ? 'That is all four. Remove one to add another.' : 'Up to four, on top of trick and card points.';
+      for (const b of $('clause-add').children) b.disabled = rows.length >= 4;
+    }
 
-      const pc = $('f-pass-count');
-      pc.max = String(Math.min(4, Number(hs.value) - 1));
-      if (Number(pc.value) > Number(pc.max)) pc.value = pc.max;
-      if (Number(pc.value) < 0) pc.value = '0';
+    /* The table as it will be set: who sits where, the trump, where cards get passed */
+    function drawMiniTable(r) {
+      const np = r.num_players, places = PLACES[np];
+      const at = { 0: [50, 92], 1: [6, 50], 2: [50, 8], 3: [94, 50] };
+      let pass = '';
+      if (r.pass_count > 0) {
+        const step = [0, 1, 2, np - 1][r.pass_direction];
+        pass = places.map((p, i) => {
+          const [x0, y0] = at[p], [x1, y1] = at[places[(i + step) % np]];
+          // Straight across: a short arrow in front of each player, clear of the trump in the middle
+          const ahead = { 0: [66, 80, 66, 60], 1: [20, 50, 34, 50], 2: [34, 24, 34, 44], 3: [80, 50, 66, 50] }[p];
+          if (x0 === x1 || y0 === y1) return `<path d="M${ahead[0]} ${ahead[1]}L${ahead[2]} ${ahead[3]}" marker-end="url(#pass-tip)"/>`;
+          const bend = (a, b) => (a + b) / 2 + (50 - (a + b) / 2) * 0.16;
+          const cx = bend(x0, x1), cy = bend(y0, y1);
+          const q = (t) => [(1 - t) ** 2 * x0 + 2 * t * (1 - t) * cx + t * t * x1, (1 - t) ** 2 * y0 + 2 * t * (1 - t) * cy + t * t * y1];
+          const pts = [0.36, 0.44, 0.52, 0.6, 0.66].map((t) => q(t).map((n) => n.toFixed(1)).join(' '));
+          return `<path d="M${pts.join('L')}" marker-end="url(#pass-tip)"/>`;
+        }).join('');
+        pass = `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><marker id="pass-tip" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#f1d79c" stroke-width="2"/></marker></defs><g fill="none" stroke="#f1d79c" stroke-width="1.6" vector-effect="non-scaling-stroke">${pass}</g></svg>`;
+      }
+      const mid = r.trump_indicator_card === -2 ? `${ART.trump(-2).replace('<svg', '<svg width="34" height="45"')}` : r.trump_suit >= 0 ? suitSvg(r.trump_suit) : '';
+      $('bp-table').innerHTML = `${pass}${places.map((p) => ClassicScene.cameo(p).replace('class="portrait"', `class="portrait ${r.team_mode ? (p % 2 ? 'them' : 'us') : ''}"`)).join('')}<div class="mini-mid">${mid}<span>${mid ? 'Trump' : 'No trump'}</span></div>`;
     }
 
     function updateBuilderPreview() {
       applyBuilderConstraints();
       syncSegmented();
       renderBrushChips();
-      let r;
-      try { r = readRuleFromBuilder(); } catch { return; }
-      const info = describeRules(r);
-      $('bp-title').textContent = r.title || 'Custom Game';
-      const pills = $('bp-pills');
-      pills.innerHTML = '';
-      for (const p of info.pills) {
-        const el = document.createElement('span');
-        el.className = 'pill';
-        el.textContent = p;
-        pills.appendChild(el);
+      const r = readRuleFromBuilder();
+      const np = r.num_players;
+      drawMiniTable(r);
+
+      const who = r.team_mode ? 'Two against two' : `${['', '', 'Two', 'Three', 'Four'][np]} players`;
+      const passTxt = r.pass_count ? `pass ${r.pass_count} ${['', 'left', 'across', 'right'][r.pass_direction]}` : 'no passing';
+      const trumpTxt = r.trump_indicator_card === -2 ? 'Trump from a turned card' : r.trump_suit >= 0 ? `${SUIT_NAMES[r.trump_suit]} are trump` : 'No trump';
+      const rankTxt = { seven_high: 'seven high', reversed: 'two high' }[$('f-power').value];
+      const must = [r.broken_suit >= 0 && `${SUIT_NAMES[r.broken_suit].toLowerCase()} locked`, r.must_overtrump ? 'must overtrump' : r.must_trump_if_void && 'must trump', r.forced_opening_card === 0 && '2♣ leads', r.first_trick_no_penalty && 'safe first trick'].filter(Boolean);
+      const painted = r.card_val.filter(Boolean).length;
+      const clauses = r.clauses.map(clauseWords).filter(Boolean);
+      const say = (id, text) => { $(id).querySelector('small').textContent = text; };
+      say('tab-deal', `${who}, ${r.hand_size} cards each, ${passTxt}`);
+      say('tab-play', [trumpTxt, rankTxt, must.length > 1 ? `${must.length} restrictions` : must[0]].filter(Boolean).join(', '));
+      say('tab-points', [r.trick_val && `${signed(r.trick_val)} per trick`, painted && `${painted} scoring card${painted === 1 ? '' : 's'}`, r.moon_mode && 'moon'].filter(Boolean).join(', ') || 'None');
+      say('tab-bonus', clauses.map((c) => c.name).join(', ') || 'None');
+      $('bp-facts').textContent = [`${who}, ${r.hand_size} cards each`, passTxt === 'no passing' ? '' : passTxt[0].toUpperCase() + passTxt.slice(1), rankTxt && rankTxt[0].toUpperCase() + rankTxt.slice(1), must.length && must.join(', ').replace(/^./, (c) => c.toUpperCase())].filter(Boolean).join('. ') + '.';
+
+      const line = (v, good, html) => `<dt><span class="coin ${good ? 'pos' : 'neg'}">${v}</span></dt><dd>${html}</dd>`;
+      const lines = cardGroups(r.card_val).map((g) => line(signed(g.value), g.value > 0, g.html));
+      if (r.trick_val) lines.unshift(line(signed(r.trick_val), r.trick_val > 0, 'Each trick won'));
+      for (const c of clauses) lines.push(line(c.eff, c.good, c.text));
+      $('bp-notes').innerHTML = lines.join('') || '<dd style="grid-column:1/-1">Nothing yet. Give tricks, cards or a bonus some points.</dd>';
+    }
+
+    function showBuilderTab(id) {
+      for (const t of $('b-tabs').children) {
+        const on = t.id === id;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        $(t.getAttribute('aria-controls')).hidden = !on;
       }
-      const notes = $('bp-notes');
-      notes.innerHTML = '';
-      const lines = [...info.cardNotes, ...info.clauseNotes];
-      if (!lines.length) {
-        lines.push(r.trick_val > 0
-          ? `Win tricks (+${r.trick_val} each).`
-          : (r.trick_val < 0 ? `Avoid tricks (${r.trick_val} each).` : 'No points yet: paint some cards or add a clause.'));
-      }
-      for (const line of lines) {
-        const li = document.createElement('li');
-        li.textContent = line;
-        notes.appendChild(li);
-      }
-      const total = painterCardVal.reduce((a, b) => a + b, 0);
-      const painted = painterCardVal.filter((v) => v !== 0).length;
-      const tot = $('bp-total');
-      tot.className = 'bp-total' + (total < 0 ? ' neg' : (total > 0 ? ' pos' : ''));
-      tot.innerHTML = `${total > 0 ? '+' : (total < 0 ? '−' : '')}${Math.abs(total)}<small>across ${painted} card${painted === 1 ? '' : 's'}</small>`;
+      $('builder-form').scrollTop = 0;
     }
 
     function initBuilderUI() {
       for (const select of document.querySelectorAll('#builder-dialog select.seg-source')) enhanceSegmented(select);
       const dlg = $('builder-dialog');
+      const tabs = [...$('b-tabs').children];
+      for (const t of tabs) t.addEventListener('click', () => showBuilderTab(t.id));
+      $('b-tabs').addEventListener('keydown', (e) => {
+        const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+        if (!step) return;
+        e.preventDefault();
+        const next = tabs[(tabs.indexOf(document.activeElement) + step + tabs.length) % tabs.length];
+        showBuilderTab(next.id);
+        next.focus();
+      });
       dlg.addEventListener('click', (e) => {
         const step = e.target.closest('[data-step]');
         if (!step) return;
         const input = step.parentElement.querySelector('input[type="number"]');
-        const dir = Number(step.dataset.step);
-        const stepSize = Number(input.step) || 1;
-        const next = Number(input.value || 0) + dir * stepSize;
-        const min = input.min === '' ? -Infinity : Number(input.min);
-        const max = input.max === '' ? Infinity : Number(input.max);
-        input.value = String(Math.max(min, Math.min(max, next)));
+        input.value = String(Number(input.value || 0) + Number(step.dataset.step) * (Number(input.step) || 1));
         input.dispatchEvent(new Event('input', { bubbles: true }));
         sfx('tick');
       });
       dlg.addEventListener('input', updateBuilderPreview);
-      dlg.addEventListener('change', (e) => {
-        if (e.target.matches('.toggle-tile input')) sfx(e.target.checked ? 'toggleOn' : 'toggleOff');
-        updateBuilderPreview();
-      });
-      $('f-paint-val').addEventListener('input', renderBrushChips);
+      dlg.addEventListener('change', updateBuilderPreview);
+      showBuilderTab('tab-deal');
     }
     initBuilderUI();
 
     function populateBuilderFromRule(r) {
       $('f-title').value = r.title || 'Custom Game';
-      $('f-np').value = String(r.num_players);
+      $('f-np').value = `${r.num_players}${r.team_mode && r.num_players === 4 ? 't' : ''}`;
       $('f-hs').value = String(r.hand_size);
       const pm = detectPowerMode(r.card_power);
       $('f-power').value = pm === 'custom' ? 'standard' : pm;
-      $('f-team').checked = Boolean(r.team_mode);
       $('f-moon').checked = Boolean(r.moon_mode);
       $('f-trump').value = r.trump_indicator_card === -2 ? '-2' : String(r.trump_suit);
       $('f-broken').value = String(r.broken_suit);
-      $('f-pass-count').value = String(r.pass_count);
-      $('f-pass-dir').value = String(r.pass_direction);
+      $('f-pass-count').value = String(r.pass_direction ? r.pass_count : 0);
+      $('f-pass-dir').value = String(r.pass_direction || 1);
       $('f-must-trump').checked = Boolean(r.must_trump_if_void);
       $('f-must-over').checked = Boolean(r.must_overtrump);
+      $('f-open').checked = r.forced_opening_card === 0;
       $('f-first-safe').checked = Boolean(r.first_trick_no_penalty);
       $('f-screw').checked = Boolean(r.screw_dealer);
       $('f-trick-val').value = String(r.trick_val);
@@ -2943,53 +2492,11 @@
     }
 
     function readRuleFromBuilder() {
-      const np = Math.max(2, Math.min(4, Number($('f-np').value)));
-      const maxH = Math.min(13, Math.floor(52 / np));
-      const hs = Math.max(4, Math.min(maxH, Number($('f-hs').value)));
-      const trumpRaw = Number($('f-trump').value);
-      const useInd = trumpRaw === -2 && np * hs < 52;
-      const trumpSuit = useInd ? 0 : (trumpRaw === -2 ? 3 : trumpRaw);
-      const team = np === 4 && $('f-team').checked;
-      const moon = !team && $('f-moon').checked;
+      const np = parseInt($('f-np').value, 10);
+      const hs = Number($('f-hs').value);
+      const trump = Number($('f-trump').value);
       const pMode = $('f-power').value;
-      const cp = pMode === 'seven_high' ? sevenHighPower() : (pMode === 'reversed' ? reversedPower() : standardPower());
-      let pc = Math.max(0, Math.min(4, Number($('f-pass-count').value)));
-      let pd = Number($('f-pass-dir').value);
-      if (pc >= hs) pc = hs - 1;
-      if (pc > 0 && pd === 0) pd = 1;
-      if (pd === 0) pc = 0;
-      if (np !== 4 && pd === 2) pd = 1;
-
-      const clauses = [];
-      for (const row of $('clause-editor').querySelectorAll('.clause-row')) {
-        const type = Number(row.querySelector('.cl-type').value);
-        if (type === CLAUSE_NONE) { clauses.push(emptyClause()); continue; }
-        const cl = emptyClause();
-        cl.type = type;
-        if (type === CLAUSE_SET_BONUS) {
-          Object.assign(cl, rankMaskParts([Number(row.querySelector('.cl-rank').value)]));
-          cl.threshold = Number(row.querySelector('.cl-thresh').value);
-          cl.is_mult = row.querySelector('.cl-mult').value === '1';
-          cl.value = Number(row.querySelector('.cl-val').value);
-        } else if (type === CLAUSE_TRICK_PARITY) {
-          cl.threshold = Number(row.querySelector('.cl-thresh').value);
-          cl.is_mult = row.querySelector('.cl-mult').value === '1';
-          cl.value = Number(row.querySelector('.cl-val').value);
-        } else if (type === CLAUSE_LAST_TRICK) {
-          cl.is_mult = row.querySelector('.cl-mult').value === '1';
-          cl.value = Number(row.querySelector('.cl-val').value);
-        } else if (type === CLAUSE_CONTRACT_EXACT) {
-          cl.value = Number(row.querySelector('.cl-val').value);
-          cl.per_trick = Number(row.querySelector('.cl-pt').value);
-          cl.penalty_per_off = Number(row.querySelector('.cl-pen').value);
-        } else if (type === CLAUSE_CONTRACT_MIN) {
-          cl.per_trick = Number(row.querySelector('.cl-pt').value);
-          cl.penalty_per_off = Number(row.querySelector('.cl-pen').value);
-          cl.bag_or_nil = Number(row.querySelector('.cl-nil').value);
-          cl.bag_penalty = Number(row.querySelector('.cl-bag').value);
-        }
-        clauses.push(cl);
-      }
+      const passCount = Number($('f-pass-count').value);
 
       return baseRule({
         id: 'custom',
@@ -2997,21 +2504,22 @@
         tagline: 'Custom rule set — R16 plays zero-shot!',
         card_val: [...painterCardVal],
         trick_val: Number($('f-trick-val').value || 0),
-        card_power: cp,
-        trump_suit: trumpSuit,
-        trump_indicator_card: useInd ? -2 : -1,
+        card_power: pMode === 'seven_high' ? sevenHighPower() : (pMode === 'reversed' ? reversedPower() : standardPower()),
+        trump_suit: trump === -2 ? 0 : trump,
+        trump_indicator_card: trump === -2 ? -2 : -1,
         broken_suit: Number($('f-broken').value),
+        forced_opening_card: $('f-open').checked ? 0 : -1,
         num_players: np,
         hand_size: hs,
         must_trump_if_void: $('f-must-trump').checked,
         must_overtrump: $('f-must-over').checked,
         first_trick_no_penalty: $('f-first-safe').checked,
-        team_mode: team,
-        moon_mode: moon,
-        pass_count: pc,
-        pass_direction: pd,
+        team_mode: $('f-np').value === '4t',
+        moon_mode: $('f-moon').checked,
+        pass_count: passCount,
+        pass_direction: passCount ? Number($('f-pass-dir').value) : 0,
         screw_dealer: $('f-screw').checked,
-        clauses,
+        clauses: readClauses(),
       });
     }
 
@@ -3155,7 +2663,7 @@
       try {
         await mp.joinRoom($('mp-join-code').value, $('mp-guest-name').value, inviteBroker);
         $('loader-bar').classList.add('hidden');
-        $('action-banner').textContent = 'Connected! Waiting for host to deal...';
+        tell('Connected! Waiting for the host to deal…');
         mpDlg.close();
         showToast(`Joined room ${mp.roomCode}!`);
       } catch (err) {
@@ -3191,6 +2699,7 @@
     builderDlg.addEventListener('close', () => { builderDlg.returnValue = ''; });
     $('btn-builder').addEventListener('click', () => {
       populateBuilderFromRule(currentRules);
+      showBuilderTab('tab-deal');
       builderDlg.showModal();
       sfx('open');
     });
@@ -3247,6 +2756,41 @@
       triggerNewHand();
     });
 
+    /* ---- Scores & rules panel: docked on wide windows, a drawer on small ones ---- */
+    const PANEL_KEY = 'trick_arena_side_panel_v1';
+    const docked = window.matchMedia('(min-width: 1200px)');
+    function setPanel(open, remember = true) {
+      document.body.classList.toggle('panel-open', open);
+      $('btn-panel').setAttribute('aria-expanded', String(open));
+      if (remember && docked.matches) { try { localStorage.setItem(PANEL_KEY, open ? '1' : '0'); } catch {} }
+    }
+    const dockPanel = () => {
+      let want = true;
+      try { want = localStorage.getItem(PANEL_KEY) !== '0'; } catch {}
+      setPanel(docked.matches && want, false);
+    };
+    docked.addEventListener('change', dockPanel);
+    dockPanel();
+    $('btn-panel').addEventListener('click', () => setPanel(!document.body.classList.contains('panel-open')));
+    mainEl.addEventListener('pointerdown', (e) => {
+      if (!docked.matches && document.body.classList.contains('panel-open')) { e.stopPropagation(); setPanel(false); }
+    }, true);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !docked.matches && !document.querySelector('dialog[open]')) setPanel(false);
+    });
+
+    /* ---- Quick play (shared with Classic Hearts) ---- */
+    const SPEED_KEY = 'trick_arena_quick_play_v1';
+    function setQuick(v) {
+      quick = v;
+      table.setFast(v);
+      $('speed-toggle').setAttribute('aria-pressed', String(v));
+      $('speed-toggle').title = `Quick play: ${v ? 'on' : 'off'}`;
+      try { localStorage.setItem(SPEED_KEY, v ? '1' : '0'); } catch {}
+    }
+    $('speed-toggle').addEventListener('click', () => setQuick(!quick));
+    try { setQuick(localStorage.getItem(SPEED_KEY) === '1'); } catch {}
+
     /* ---- Initial Boot: Guest Invite Link vs Solo/Host ---- */
     syncMatchSelect();
     renderRulesStrip();
@@ -3255,7 +2799,7 @@
     if (inviteRoomCode) {
       // Guest joining a room does NOT need to download the 10 MB R16 weights!
       $('loader-bar').classList.add('hidden');
-      $('action-banner').textContent = `Invited to Room ${inviteRoomCode.toUpperCase()} — enter your name to join!`;
+      tell(`Invited to room ${inviteRoomCode.toUpperCase()}. Enter your name to join!`);
       $('mp-join-code').value = inviteRoomCode.toUpperCase();
       showMpTab('join');
       mpDlg.showModal();

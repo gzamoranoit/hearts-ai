@@ -6,7 +6,18 @@
   <title>Classic Hearts · Trick-Taking Arena</title>
   <link rel="preload" href="./fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="./theme.css" />
+  <link rel="stylesheet" href="./table.css" />
+  <link rel="stylesheet" href="./classic.css" id="look-classic" />
+  <link rel="stylesheet" href="./paper.css" id="look-paper" />
+  <script>
+    // Two looks share one table. Classic is the default; ?look=paper shows the other.
+    const LOOK = new URLSearchParams(location.search).get("look") === "paper" ? "paper" : "classic";
+    document.getElementById(LOOK === "paper" ? "look-classic" : "look-paper").disabled = true;
+  </script>
   <script src="./sfx.js"></script>
+  <script src="./table.js"></script>
+  <script src="./scene-classic.js"></script>
+  <script src="./scene-paper.js"></script>
   <style>
     /* ---- Classic Hearts: page layout (shared look lives in theme.css) ---- */
 
@@ -61,251 +72,6 @@
     }
 
     #bot-select option::checkmark { color: var(--gold); }
-
-    main {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: clamp(0.6rem, 2vw, 1.1rem) clamp(0.5rem, 2vw, 1rem) 1.25rem;
-      gap: 0.7rem;
-      max-width: 1060px;
-      width: 100%;
-      margin: 0 auto;
-    }
-
-    .top-row {
-      width: 100%;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.5rem 1rem;
-      padding: 0 0.6rem;
-    }
-
-    .page-title {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      justify-content: center;
-      gap: 0.25rem 0.7rem;
-      margin: 0;
-    }
-
-    .page-title h2 {
-      margin: 0;
-      font-family: var(--font-display);
-      font-weight: 520;
-      font-size: clamp(1.3rem, 2.6vw, 1.7rem);
-      letter-spacing: -0.015em;
-      font-variation-settings: "opsz" 96;
-    }
-
-    .page-title span {
-      color: var(--muted);
-      font-size: 0.85rem;
-    }
-
-    .status-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: center;
-      gap: 0.45rem;
-    }
-
-    .pill.broken {
-      border-color: rgb(239 138 154 / 0.55);
-      color: #f8c3cb;
-      background: rgb(239 138 154 / 0.08);
-    }
-
-    .pill.passed-info {
-      border-color: rgb(103 199 224 / 0.5);
-      color: #cdeef7;
-      background: rgb(103 199 224 / 0.07);
-    }
-
-    /* ---- Table ---- */
-    .table-grid {
-      --seat-col: 190px;
-      width: calc(100% - 18px);
-      min-height: 320px;
-      display: grid;
-      grid-template-columns: var(--seat-col) 1fr var(--seat-col);
-      grid-template-rows: auto 1fr auto;
-      align-items: center;
-      justify-items: center;
-      padding: clamp(0.75rem, 2vw, 1.1rem);
-      gap: 0.5rem;
-    }
-
-    .seat {
-      padding: 0.5rem 0.85rem 0.45rem;
-      min-width: 160px;
-      max-width: 100%;
-      text-align: center;
-      display: grid;
-      grid-template-columns: auto auto;
-      justify-content: center;
-      align-items: baseline;
-      column-gap: 0.7rem;
-    }
-
-    .seat > :is(.seat-name, .seat-sub, .void-tags) { grid-column: 1 / -1; }
-
-    .seat-west, .seat-east { grid-template-columns: auto; }
-
-    .seat-sub {
-      margin: -0.15rem 0 0.3rem;
-      font-size: 0.7rem;
-      color: var(--faint);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      min-width: 0;
-      max-width: min(100%, 230px);
-      justify-self: stretch;
-    }
-
-    .seat-north { grid-column: 2; grid-row: 1; }
-    .seat-west  { grid-column: 1; grid-row: 2; }
-    .seat-east  { grid-column: 3; grid-row: 2; }
-    .seat-south { grid-column: 2; grid-row: 3; }
-
-    .seat-name {
-      font-weight: 650;
-      font-size: 0.88rem;
-      margin-bottom: 0.2rem;
-      letter-spacing: 0.005em;
-    }
-
-    .seat-match {
-      font-size: 0.8rem;
-      color: var(--muted);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .seat-match strong {
-      color: var(--gold-hi);
-      font-size: 1.02rem;
-      font-weight: 700;
-    }
-
-    .seat-meta {
-      font-size: 0.74rem;
-      color: var(--faint);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .void-tags {
-      margin-top: 0.3rem;
-      display: flex;
-      justify-content: center;
-      gap: 0.25rem;
-      flex-wrap: wrap;
-    }
-
-    .void-tags:empty { display: none; }
-
-    .void-tag {
-      font-size: 0.68rem;
-      padding: 0.04rem 0.4rem;
-      border-radius: 999px;
-      background: rgb(255 255 255 / 0.06);
-      border: 1px solid var(--hairline);
-      color: #d6dccf;
-    }
-
-    .trick-area {
-      --card-w: 62px;
-      grid-column: 2;
-      grid-row: 2;
-      display: grid;
-      grid-template-columns: repeat(3, calc(var(--card-w) + 10px));
-      grid-template-rows: repeat(2, calc(var(--card-w) * 1.4 + 6px));
-      align-items: center;
-      justify-items: center;
-      gap: 0.3rem;
-    }
-
-    .slot-north { grid-column: 2; grid-row: 1; }
-    .slot-west  { grid-column: 1; grid-row: 1 / span 2; }
-    .slot-east  { grid-column: 3; grid-row: 1 / span 2; }
-    .slot-south { grid-column: 2; grid-row: 2; }
-
-    .card-slot {
-      width: var(--card-w);
-      height: calc(var(--card-w) * 1.4);
-      border-radius: calc(var(--card-w) * 0.11);
-      border: 1px dashed rgb(242 238 228 / 0.12);
-      background: rgb(0 0 0 / 0.08);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .card-slot:has(.card) { border-color: transparent; background: none; }
-
-    .played-card { --card-w: inherit; }
-
-    /* ---- Hand ---- */
-    .hand-section {
-      width: 100%;
-      container-type: inline-size;
-    }
-
-    .hand-row {
-      --cw: clamp(44px, 7.2cqi, 76px);
-      display: flex;
-      justify-content: center;
-      align-items: flex-end;
-      min-height: calc(var(--cw) * 1.4 + 30px);
-      padding: 1.25rem 0.5rem 0.25rem;
-    }
-
-    .hand-row .card { --card-w: var(--cw); }
-
-    .hand-row .card + .card {
-      margin-left: clamp(calc(var(--cw) * -0.62), calc((100cqi - 1rem - var(--cw) * 13) / 12), 6px);
-    }
-
-    .hand-card.legal:not(:hover) { transform: translateY(-5px); }
-    .hand-card.pass-selected,
-    .hand-card.pass-selected:hover { transform: translateY(-20px); }
-
-    .hand-card.received-card::before {
-      content: "NEW";
-      position: absolute;
-      top: -9px;
-      right: -4px;
-      z-index: 2;
-      background: var(--emerald);
-      color: #052117;
-      font-size: 0.58rem;
-      font-weight: 800;
-      letter-spacing: 0.06em;
-      padding: 0.1rem 0.34rem;
-      border-radius: 999px;
-      box-shadow: 0 2px 6px rgb(0 0 0 / 0.35);
-    }
-
-    /* ---- Banners ---- */
-    .banner {
-      padding: 0.6rem 0.75rem 0.6rem 1.1rem;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: center;
-      gap: 0.75rem;
-      font-size: 0.92rem;
-      border-color: rgb(217 180 106 / 0.45);
-    }
-
-    .banner.pass-banner { border-color: rgb(103 199 224 / 0.5); }
-
-    .banner[hidden] { display: none; }
 
     /* ---- Dialogs ---- */
     dialog {
@@ -518,28 +284,6 @@
       color: #f8c3cb;
     }
 
-    /* ---- Responsive ---- */
-    @media (max-width: 860px) {
-      .table-grid { --seat-col: 150px; }
-      .seat { min-width: 0; width: 100%; padding: 0.45rem 0.5rem; }
-      .seat-north, .seat-south { width: auto; min-width: 220px; }
-    }
-
-    @media (max-width: 640px) {
-      .table-grid {
-        grid-template-columns: 1fr 1fr;
-        grid-template-rows: auto auto auto auto;
-        gap: 0.5rem;
-        min-height: 0;
-      }
-      .seat-north { grid-column: 1 / span 2; grid-row: 1; width: auto; min-width: 60%; }
-      .seat-west  { grid-column: 1; grid-row: 2; }
-      .seat-east  { grid-column: 2; grid-row: 2; }
-      .trick-area { grid-column: 1 / span 2; grid-row: 3; --card-w: 56px; }
-      .seat-south { grid-column: 1 / span 2; grid-row: 4; width: auto; min-width: 60%; }
-      .page-title span { display: none; }
-      .top-row { justify-content: center; }
-    }
   </style>
 </head>
 <body>
@@ -551,7 +295,8 @@
     </nav>
     <div class="controls">
       <button type="button" id="sfx-toggle" class="ctrl-btn icon-btn" aria-pressed="true" aria-label="Sound on"></button>
-      <label for="bot-select">Opponents</label>
+      <button type="button" id="speed-toggle" class="ctrl-btn icon-btn" aria-pressed="false" aria-label="Quick play" title="Quick play: off">»</button>
+      <label for="bot-select" class="sr-only">Opponents</label>
       <select id="bot-select" name="opponent"></select>
       <button type="button" id="mp-btn" class="ctrl-btn accent" hidden>Play With Friends</button>
       <button type="button" id="new-match-btn" class="ctrl-btn primary">New 100-Pt Match</button>
@@ -559,9 +304,7 @@
   </header>
 
   <main>
-    <div class="top-row">
-    <div class="page-title"><h2>Classic Hearts</h2><span>First to 100 · lowest score wins</span></div>
-
+    <div class="hud">
     <div class="status-bar">
       <span class="pill" id="hand-pill">Hand 1 · Pass Left</span>
       <span class="pill" id="trick-pill">Passing Phase</span>
@@ -571,35 +314,32 @@
     </div>
     </div>
 
-    <div class="banner felt-banner pass-banner" id="pass-banner" hidden aria-live="polite">
+    <div class="banner pass-banner" id="pass-banner" hidden aria-live="polite">
       <span id="pass-text">Select 3 cards to pass</span>
-      <button type="button" id="confirm-pass-btn" class="ctrl-btn primary" disabled>Pass 3 Cards (0/3)</button>
-      <button type="button" id="clear-pass-btn" class="ctrl-btn">Clear</button>
+      <span class="banner-actions">
+        <button type="button" id="confirm-pass-btn" class="ctrl-btn primary" disabled>Pass 3 Cards (0/3)</button>
+        <button type="button" id="clear-pass-btn" class="ctrl-btn">Clear</button>
+      </span>
     </div>
 
-    <div class="banner felt-banner" id="end-banner" hidden aria-live="polite">
+    <div class="banner" id="end-banner" hidden aria-live="polite">
       <span id="end-text"></span>
       <button type="button" id="next-hand-btn" class="ctrl-btn primary">Deal Next Hand</button>
     </div>
 
-    <div class="table-grid felt-table">
-      <div class="seat plate seat-north" id="seat-2"></div>
-      <div class="seat plate seat-west" id="seat-1"></div>
+    <div class="seat seat-2" id="seat-2"></div>
+    <div class="seat seat-1" id="seat-1"></div>
+    <div class="seat seat-3" id="seat-3"></div>
+    <div class="seat seat-0" id="seat-0"></div>
 
-      <div class="trick-area">
-        <div class="card-slot slot-north" id="slot-2"></div>
-        <div class="card-slot slot-west" id="slot-1"></div>
-        <div class="card-slot slot-east" id="slot-3"></div>
-        <div class="card-slot slot-south" id="slot-0"></div>
-      </div>
-
-      <div class="seat plate seat-east" id="seat-3"></div>
-      <div class="seat plate seat-south" id="seat-0"></div>
+    <div class="trick-area">
+      <div class="card-slot" id="slot-2"></div>
+      <div class="card-slot" id="slot-1"></div>
+      <div class="card-slot" id="slot-3"></div>
+      <div class="card-slot" id="slot-0"></div>
     </div>
 
-    <div class="hand-section">
-      <div class="hand-row" id="hand-row"></div>
-    </div>
+    <div class="hand-row" id="hand-row"></div>
   </main>
 
   <dialog id="match-dialog" aria-labelledby="match-dialog-title">
@@ -607,12 +347,12 @@
       <h1 id="match-dialog-title">Match Complete</h1>
       <p id="match-dialog-subtitle"></p>
       <table class="standings-table">
-        <caption>Final 100-Point Standings (lowest score wins)</caption>
+        <caption>Final scores</caption>
         <thead>
           <tr>
             <th scope="col">Rank</th>
             <th scope="col">Player</th>
-            <th scope="col" class="num">Total Pts</th>
+            <th scope="col" class="num">Points</th>
           </tr>
         </thead>
         <tbody id="standings-body"></tbody>
@@ -633,7 +373,7 @@
       <div id="mp-setup-panel">
         <div class="mp-field">
           <label for="mp-name-input">Your Display Name</label>
-          <input id="mp-name-input" class="mp-input" type="text" maxlength="24" placeholder="e.g. Gaspar" autocomplete="nickname" autofocus />
+          <input id="mp-name-input" class="mp-input" type="text" maxlength="24" placeholder="Your name" autocomplete="nickname" autofocus />
         </div>
 
         <div class="mp-row" style="margin-top: 0.8rem;">
@@ -888,23 +628,30 @@
       });
     }
 
-    function cardMarkup(card) {
-      const index = `<span class="card-rank">${card.rank_symbol}</span><span class="card-suit">${card.suit_symbol}</span>`;
-      return `
-        <span class="card-corner">${index}</span>
-        <span class="card-mid" aria-hidden="true">${card.suit_symbol}</span>
-        <span class="card-corner bot" aria-hidden="true">${index}</span>
-      `;
+    const Look = LOOK === "paper" ? PaperScene : ClassicScene;
+    const SEAT_LABEL = { West: Look.animal(1), North: Look.animal(2), East: Look.animal(3) };
+
+    // "West (L6 Boss ...)" -> "West" or "Fox"; a friend keeps the name they typed
+    function shortName(name) {
+      const short = String(name).replace(/\s*\(.*\)$/, "");
+      return SEAT_LABEL[short] || short;
     }
 
-    function seatNameHtml(name) {
-      const m = /^(.*?)\s*\((.+)\)$/.exec(name);
-      if (!m) return `<div class="seat-name">${escapeHtml(name)}</div>`;
-      return `<div class="seat-name">${escapeHtml(m[1])}</div><div class="seat-sub" title="${escapeHtml(m[2])}">${escapeHtml(m[2])}</div>`;
+    // One line that says how the hand went.
+    function handHeadline(snap) {
+      const list = (seats) => seats.map((p) => shortName(snap.names[p])).join(" and ");
+      if (snap.moon_shooter !== null) return `${shortName(snap.names[snap.moon_shooter])} shot the moon!`;
+      const worst = Math.max(...snap.scores);
+      const losers = [0, 1, 2, 3].filter((p) => snap.scores[p] === worst);
+      if (snap.scores[0] === 0) return `Not a scratch! ${list(losers)} took ${worst}.`;
+      return losers.includes(0) ? `Ouch. ${list(losers)} took ${worst}.` : `${list(losers)} took ${worst}.`;
     }
 
-    function cardClasses(card) {
-      return (card.is_red ? " red" : "") + (card.rank >= 9 ? " court" : "");
+    // Everyone's total so far, counting points taken in this hand.
+    const totals = (snap) => snap.session_scores.map((s, p) => (snap.done ? s : s + snap.scores[p]));
+
+    function trickPoints(trick) {
+      return trick.reduce((n, e) => n + (e.card.suit === 3 ? 1 : e.card.suit === 2 && e.card.rank === 10 ? 13 : 0), 0);
     }
 
     function populateBotSelect(bots, selectedKey) {
@@ -926,16 +673,16 @@
     }
 
     function openMatchDialog(snap) {
-      const winnerNames = snap.match_winners.map((p) => snap.names[p]);
+      const winnerNames = snap.match_winners.map((p) => shortName(snap.names[p]));
       const youWon = snap.match_winners.includes(0);
       document.getElementById("match-dialog-title").textContent = youWon
         ? (snap.match_winners.length > 1 ? "Shared Victory!" : "You Win the Match!")
-        : "Match Complete";
+        : `${winnerNames.join(" and ")} ${winnerNames.length > 1 ? "win" : "wins"} the match`;
       document.getElementById("match-dialog-subtitle").textContent =
-        `Winner${winnerNames.length > 1 ? "s" : ""}: ${winnerNames.join(" & ")} after ${snap.hands_played} hands (threshold: ${snap.match_target} pts).`;
+        `${snap.hands_played} hands, first to ${snap.match_target} ends it. Lowest score wins.`;
 
       const rows = [0, 1, 2, 3]
-        .map((p) => ({ seat: p, name: snap.names[p], score: snap.session_scores[p] }))
+        .map((p) => ({ seat: p, name: shortName(snap.names[p]), score: snap.session_scores[p] }))
         .sort((a, b) => a.score - b.score);
 
       const tbody = document.getElementById("standings-body");
@@ -983,12 +730,11 @@
       newMatchBtn.disabled = isGuest;
 
       document.getElementById("hand-pill").textContent =
-        `Hand ${snap.hand_number} · ${snap.pass_label}`;
+        `Hand ${snap.hand_number} · first to ${snap.match_target}`;
 
-      const trickNum = Math.min(snap.trick_index + 1, 13);
-      document.getElementById("trick-pill").textContent = isPassing
-        ? "3-Card Pass"
-        : (snap.done ? "Hand Complete" : `Trick ${trickNum} / 13`);
+      const trickPill = document.getElementById("trick-pill");
+      trickPill.textContent = `Hand ${snap.hand_number} · trick ${Math.min(snap.trick_index + 1, 13)} of 13`;
+      trickPill.hidden = isPassing || snap.done;
 
       const heartsPill = document.getElementById("hearts-pill");
       heartsPill.textContent = snap.hearts_broken ? "♥ Hearts Broken" : "Hearts Unbroken";
@@ -997,7 +743,7 @@
       // Show private reminder of the 3 cards you passed this hand
       if (!isPassing && snap.passed_cards && snap.passed_cards.length === 3 && snap.passed_to_name) {
         const listStr = snap.passed_cards.map((c) => `${c.rank_symbol}${c.suit_symbol}`).join(" ");
-        passedPill.textContent = `Passed to ${snap.passed_to_name}: ${listStr}`;
+        passedPill.textContent = `Passed to ${shortName(snap.passed_to_name)}: ${listStr}`;
         passedPill.hidden = false;
       } else {
         passedPill.hidden = true;
@@ -1005,42 +751,40 @@
 
       const turnPill = document.getElementById("turn-pill");
       if (snap.match_done && winnerSeat === null) {
-        const wNames = snap.match_winners.map((p) => snap.names[p]).join(" & ");
-        turnPill.textContent = `🏆 Match Over — Winner: ${wNames}`;
+        const wNames = snap.match_winners.map((p) => shortName(snap.names[p])).join(" & ");
+        turnPill.textContent = `${wNames} ${snap.match_winners.length > 1 || snap.match_winners[0] === 0 ? "win" : "wins"}!`;
       } else if (snap.done) {
         if (snap.moon_shooter !== null) {
           turnPill.textContent = snap.moon_subtracted
-            ? `🌙 ${snap.names[snap.moon_shooter]} shot the moon (-26 pts)!`
-            : `🌙 ${snap.names[snap.moon_shooter]} shot the moon (+26 to others)!`;
+            ? `🌙 ${shortName(snap.names[snap.moon_shooter])} shot the moon (-26 pts)!`
+            : `🌙 ${shortName(snap.names[snap.moon_shooter])} shot the moon (+26 to others)!`;
         } else {
           turnPill.textContent = "Hand finished!";
         }
       } else if (isPassing) {
         if (passSubmitted) {
-          const waiting = (snap.waiting_pass_seats || []).map((rel) => snap.names[rel]).join(", ");
+          const waiting = (snap.waiting_pass_seats || []).map((rel) => shortName(snap.names[rel])).join(", ");
           turnPill.textContent = waiting
             ? `Pass submitted! Waiting for ${waiting}...`
             : "Pass submitted! Completing swap...";
         } else {
-          turnPill.textContent = `${snap.pass_label} (to ${snap.passed_to_name}) — pick 3 cards`;
+          turnPill.textContent = `Pick 3 for ${shortName(snap.passed_to_name)}`;
         }
       } else if (winnerSeat !== null) {
-        turnPill.textContent = `${snap.names[winnerSeat]} wins the trick!`;
+        turnPill.textContent = winnerSeat === 0 ? "You take the trick" : `${shortName(snap.names[winnerSeat])} takes the trick`;
       } else if (snap.current_player === 0) {
-        turnPill.textContent = snap.just_swapped
-          ? (snap.current_trick.length === 0 ? "Swap complete! Your turn — lead 2♣" : "Swap complete! Your turn — pick a highlighted card")
-          : "Your turn — pick a highlighted card";
+        turnPill.textContent = snap.just_swapped && snap.current_trick.length === 0 ? "Your turn: lead 2♣" : "Your turn";
       } else if (snap.current_player_is_human) {
-        turnPill.textContent = `Waiting for ${snap.names[snap.current_player]} to play...`;
+        turnPill.textContent = `Waiting for ${shortName(snap.names[snap.current_player])}...`;
       } else {
-        turnPill.textContent = `${snap.names[snap.current_player]} is thinking...`;
+        turnPill.textContent = `${shortName(snap.names[snap.current_player])} is thinking...`;
       }
 
       // Passing banner
       if (isPassing && !passSubmitted && !busy) {
         passText.textContent =
-          `Hand ${snap.hand_number}: ${snap.pass_label} to ${snap.passed_to_name}. Select 3 cards to pass.`;
-        confirmPassBtn.textContent = `Pass 3 Cards (${selectedPass.size}/3)`;
+          `Pick 3 cards to give ${shortName(snap.passed_to_name)}`;
+        confirmPassBtn.textContent = selectedPass.size === 3 ? `Give them to ${shortName(snap.passed_to_name)}` : `${selectedPass.size} of 3 picked`;
         confirmPassBtn.disabled = selectedPass.size !== 3;
         clearPassBtn.disabled = selectedPass.size === 0;
         passBanner.hidden = false;
@@ -1049,102 +793,124 @@
       }
 
       // Seats (0=South/You, 1=West, 2=North, 3=East)
+      const total = totals(snap);
       for (let p = 0; p < 4; p++) {
         const seatEl = document.getElementById(`seat-${p}`);
-        seatEl.classList.toggle(
-          "turn",
-          !snap.done && !isPassing && winnerSeat === null && snap.current_player === p
-        );
-
-        const voidsHtml = snap.voids[p]
-          .map((isVoid, s) => (isVoid ? `<span class="void-tag">void ${SUIT_SYMBOLS[s]}</span>` : ""))
-          .join("");
-
-        seatEl.innerHTML = `
-          ${seatNameHtml(snap.names[p])}
-          <div class="seat-match">Match: <strong>${snap.session_scores[p]}</strong> / ${snap.match_target}</div>
-          <div class="seat-meta">
-            Hand: ${snap.scores[p]} pts${p === 0 ? "" : ` &middot; ${snap.hand_sizes[p]} cards`}
-          </div>
-          <div class="void-tags">${voidsHtml}</div>
+        const voids = snap.done ? "" : snap.voids[p].map((isVoid, s) => (isVoid ? SUIT_SYMBOLS[s] : "")).join("");
+        const before = seatEl.dataset.total;
+        const bump = before !== undefined && Number(before) !== total[p];
+        const html = `
+          <div class="seat-name" title="${escapeHtml(snap.names[p])}">${escapeHtml(shortName(snap.names[p]))}</div>
+          <div class="seat-score${bump ? " bump" : ""}">${total[p]}</div>
+          <div class="seat-meta">${snap.scores[p] ? `${snap.scores[p]} this hand` : ""}</div>
+          <div class="void-tags">${voids ? `no ${voids}` : ""}</div>
         `;
+        if (seatEl.dataset.html !== html.replace(" bump", "")) seatEl.innerHTML = html;
+        seatEl.dataset.html = html.replace(" bump", "");
+        seatEl.dataset.total = total[p];
       }
 
       // Center trick slots
       const trickToShow = overrideTrick !== null ? overrideTrick : snap.current_trick;
       for (let p = 0; p < 4; p++) {
-        document.getElementById(`slot-${p}`).innerHTML = "";
-      }
-      for (const entry of trickToShow) {
-        const slot = document.getElementById(`slot-${entry.player}`);
-        const div = document.createElement("div");
-        div.className = "card played-card"
-          + cardClasses(entry.card)
-          + (winnerSeat === entry.player ? " winner" : "");
-        div.innerHTML = cardMarkup(entry.card);
-        slot.appendChild(div);
+        const entry = trickToShow.find((e) => e.player === p);
+        document.getElementById(`slot-${p}`).textContent = entry
+          ? `${shortName(snap.names[p])} played ${RANK_NAMES[entry.card.rank]} of ${SUIT_NAMES[entry.card.suit]}`
+          : "";
       }
 
       // End-of-hand / End-of-match banner
       if (snap.done && winnerSeat === null) {
-        let moonMsg = "";
-        if (snap.moon_shooter !== null) {
-          moonMsg = snap.moon_subtracted
-            ? `🌙 ${snap.names[snap.moon_shooter]} SHOT THE MOON (-26 pts)! `
-            : `🌙 ${snap.names[snap.moon_shooter]} SHOT THE MOON (+26 to opponents)! `;
-        }
-        endText.textContent =
-          `${moonMsg}Hand pts — ${snap.names[0]}: ${snap.scores[0]}, ${snap.names[1]}: ${snap.scores[1]}, ` +
-          `${snap.names[2]}: ${snap.scores[2]}, ${snap.names[3]}: ${snap.scores[3]}`;
+        endText.textContent = handHeadline(snap);
         nextHandBtn.hidden = isGuest;
-        nextHandBtn.textContent = snap.match_done ? "New 100-Pt Match" : "Deal Next Hand";
+        nextHandBtn.textContent = snap.match_done ? "Play again" : "Deal the next hand";
         endBanner.hidden = false;
 
         if (snap.match_done && shownMatchModalForHand !== snap.hands_played) {
           shownMatchModalForHand = snap.hands_played;
-          openMatchDialog(snap);
+          // let the last trick play out first
+          setTimeout(() => { if (state === snap) openMatchDialog(snap); }, 1700);
         }
       } else {
         endBanner.hidden = true;
       }
 
-      playRenderSounds(snap, trickToShow, winnerSeat, isPassing);
+      scene.update({
+        totals: total,
+        handSizes: snap.hand_sizes,
+        trick: trickToShow,
+        turn: snap.done || isPassing || winnerSeat !== null ? null : snap.current_player,
+        passing: isPassing && !passSubmitted,
+        passTo: snap.passed_to ?? null,
+      });
+      if (winnerSeat === null && lastTrick && !trickToShow.length) scene.took(lastTrick.seat, lastTrick.points);
+      lastTrick = winnerSeat === null ? null : { seat: winnerSeat, points: trickPoints(trickToShow) };
 
-      // Human hand buttons
-      const legalSet = new Set(busy || winnerSeat !== null ? [] : snap.legal_cards);
-      const recvSet = new Set(snap.just_swapped ? snap.received_cards.map((c) => c.id) : []);
-      handRow.innerHTML = "";
-      for (const card of snap.hand) {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        const isRecv = recvSet.has(card.id);
-        if (isPassing) {
-          const isPicked = selectedPass.has(card.id);
-          btn.className = "card hand-card"
-            + cardClasses(card)
-            + (isPicked ? " pass-selected" : (passSubmitted ? "" : " legal"));
-          btn.disabled = busy || passSubmitted || (!isPicked && selectedPass.size >= 3);
-          btn.setAttribute("aria-pressed", isPicked ? "true" : "false");
-          btn.setAttribute("aria-label", `${RANK_NAMES[card.rank]} of ${SUIT_NAMES[card.suit]}`);
-          btn.innerHTML = cardMarkup(card);
-          btn.addEventListener("click", () => onTogglePassCard(card.id));
-        } else {
-          const isLegal = legalSet.has(card.id);
-          btn.className = "card hand-card"
-            + cardClasses(card)
-            + (isLegal ? " legal" : "")
-            + (isRecv ? " received-card" : "");
-          btn.disabled = !isLegal;
-          btn.setAttribute(
-            "aria-label",
-            `${RANK_NAMES[card.rank]} of ${SUIT_NAMES[card.suit]}${isRecv ? " (newly received)" : ""}${isLegal ? "" : " (not legal)"}`
-          );
-          btn.innerHTML = cardMarkup(card);
-          btn.addEventListener("click", () => onHumanPlay(card.id));
-        }
-        handRow.appendChild(btn);
-      }
+      const isDeal = playRenderSounds(snap, trickToShow, winnerSeat, isPassing);
+
+      const myTurn = !busy && !snap.done && !isPassing && winnerSeat === null && snap.current_player === 0;
+      table.sync({
+        deal: isDeal,
+        hand: snap.hand,
+        trick: trickToShow,
+        winnerSeat,
+        handSizes: snap.hand_sizes,
+        passing: isPassing,
+        passSubmitted: passSubmitted || busy,
+        selected: selectedPass,
+        legal: new Set(myTurn ? snap.legal_cards : []),
+        received: new Set(snap.just_swapped ? snap.received_cards.map((c) => c.id) : []),
+        justSwapped: Boolean(snap.just_swapped),
+        passTo: snap.passed_to ?? null,
+        myTurn,
+      });
     }
+
+    /* ---- The look: draws the table and says where cards go ---- */
+    let lastTrick = null;
+    const mainEl = document.querySelector("main");
+    const trickAreaEl = document.querySelector(".trick-area");
+    const scene = new Look({
+      main: mainEl,
+      seats: [0, 1, 2, 3].map((p) => document.getElementById(`seat-${p}`)),
+      trickArea: trickAreaEl,
+      hud: document.querySelector(".hud"),
+    });
+
+    const table = new CardTable({
+      main: mainEl,
+      handRow,
+      trickArea: trickAreaEl,
+      geometry: () => scene.geometry(),
+      markup: (card) => scene.card(card),
+      faceClass: () => "",
+      label: (card, { received, playable }) =>
+        `${RANK_NAMES[card.rank]} of ${SUIT_NAMES[card.suit]}${received ? " (newly received)" : ""}${playable ? "" : " (not playable now)"}`,
+      onPlay: (id) => onHumanPlay(id),
+      onTogglePass: (id) => onTogglePassCard(id),
+      onLand: () => sfx("card"),
+    });
+
+    window.arenaTable = table;
+
+    /* ---- Quick play ---- */
+    const SPEED_KEY = "trick_arena_quick_play_v1";
+    const speedToggle = document.getElementById("speed-toggle");
+    let quick = false;
+    const pace = (ms) => (quick ? ms * 0.4 : ms);
+    // Long enough for the last card to land and be read; longer when it hurts.
+    const trickHold = (trick) => (trickPoints(trick) ? 1250 : 1000);
+
+    function setQuick(v) {
+      quick = v;
+      table.setFast(v);
+      speedToggle.setAttribute("aria-pressed", String(v));
+      speedToggle.classList.toggle("accent", v);
+      speedToggle.title = `Quick play: ${v ? "on" : "off"}`;
+      try { localStorage.setItem(SPEED_KEY, v ? "1" : "0"); } catch {}
+    }
+    speedToggle.addEventListener("click", () => setQuick(!quick));
+    try { setQuick(localStorage.getItem(SPEED_KEY) === "1"); } catch {}
 
     /* ---- Sound effects: diff each render against the last one ---- */
     const sfx = (name, opts) => window.ArenaSFX?.play(name, opts);
@@ -1162,14 +928,13 @@
       };
       const prev = sfxPrev;
       sfxPrev = cur;
-      if (!prev) return;
+      if (!prev) return cur.fresh;
 
       if (cur.fresh && (!prev.fresh || cur.handKey !== prev.handKey)) {
         sfx("deal");
         if (cur.myTurn) sfx("turn", { delay: 0.55 });
-        return;
+        return true;
       }
-      if ([...cur.trickIds].some((id) => !prev.trickIds.has(id))) sfx("card");
       if (cur.winnerKey && cur.winnerKey !== prev.winnerKey) {
         sfx(winnerSeat === 0 ? "trickMine" : "trick", { delay: 0.28 });
       }
@@ -1181,6 +946,7 @@
       } else if (cur.myTurn && !prev.myTurn) {
         sfx("turn", { delay: 0.15 });
       }
+      return false;
     }
 
     function onTogglePassCard(cardId) {
@@ -1216,7 +982,7 @@
     async function pauseIfTrickFinished(snap, token) {
       if (snap.trick_just_finished && snap.last_completed_trick) {
         render(snap, snap.last_completed_trick, snap.last_trick_winner);
-        await sleep(1050);
+        await sleep(pace(trickHold(snap.last_completed_trick)));
         if (token !== runToken) return false;
         render(snap);
       }
@@ -1233,7 +999,8 @@
         && state.current_player !== 0
       ) {
         render(state);
-        await sleep(320);
+        await table.idle();
+        await sleep(pace(330));
         if (token !== runToken) return;
         const next = await api("/api/bot_step", {});
         if (token !== runToken) return;
@@ -1306,7 +1073,7 @@
       if (snap.trick_just_finished && snap.last_completed_trick) {
         busy = true;
         render(snap, snap.last_completed_trick, snap.last_trick_winner);
-        await sleep(1050);
+        await sleep(trickHold(snap.last_completed_trick));
         if (tok !== mpSnapToken) return;
         busy = false;
         render(snap);

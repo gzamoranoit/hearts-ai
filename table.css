@@ -1,0 +1,123 @@
+/* =====================================================================
+   The physical card table (see table.js)
+   Stacking inside <main>: piles 2, opponents' cards 5+, seat plates 30,
+   cards in flight 36, the trick 40+, banners 90, your hand 100+.
+   ===================================================================== */
+.card-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.tc {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--cw);
+  height: calc(var(--cw) * 1.4);
+  padding: 0;
+  border: 0;
+  background: none;
+  pointer-events: none;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.tc.in-hand { pointer-events: auto; touch-action: none; cursor: default; }
+.tc.in-hand.is-legal { cursor: grab; }
+.dragging, .dragging .tc { cursor: grabbing !important; }
+
+/* A raised card must not fall out from under the cursor. */
+.tc.in-hand::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 -46px;
+  z-index: -1;
+}
+
+.tc > span { position: absolute; inset: 0; }
+
+.tc-shadow { border-radius: calc(var(--cw) * 0.11); }
+.tc-shadow.near { box-shadow: 0 1px 2px rgb(0 0 0 / 0.42), 0 3px 7px rgb(0 0 0 / 0.26); }
+.tc-shadow.far  { box-shadow: 0 10px 26px 2px rgb(0 0 0 / 0.5); opacity: 0; }
+
+.tc > .tc-face {
+  --card-w: var(--cw);
+  display: none;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.7);
+  transition: filter 180ms ease-out, border-color 160ms ease-out, box-shadow 200ms ease-out;
+}
+.tc.face-up > .tc-face { display: block; }
+.tc.face-up > .tc-back { display: none; }
+.tc .card-corner, .tc .card-mid { display: flex; }
+.tc .card-mid { display: grid; }
+
+/* Placeholder back until the deck art step: oxblood with a brass lattice */
+.tc-back {
+  border-radius: calc(var(--cw) * 0.11);
+  border: 1px solid #cfc6b2;
+  background:
+    repeating-linear-gradient(45deg, transparent 0 7px, rgb(226 190 118 / 0.34) 7px 8px) content-box,
+    repeating-linear-gradient(-45deg, transparent 0 7px, rgb(226 190 118 / 0.34) 7px 8px) content-box,
+    radial-gradient(circle at 50% 40%, #8c2733, #5a1420) content-box,
+    #f7f2e6;
+  padding: calc(var(--cw) * 0.07);
+}
+
+/* ---- states ---- */
+.tc.is-legal > .tc-face { border-color: rgb(217 180 106 / 0.95); }
+.tc.is-off > .tc-face { filter: saturate(0.7) brightness(0.74); }
+
+.tc.is-picked > .tc-face {
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 2.5px var(--cyan);
+}
+
+.tc.is-new > .tc-face { box-shadow: 0 0 0 2px var(--emerald); }
+.tc.is-new.face-up > .tc-face::before {
+  content: "NEW";
+  position: absolute;
+  top: -9px;
+  left: 6px;
+  padding: 0.1rem 0.34rem;
+  border-radius: 999px;
+  background: var(--emerald);
+  color: #052117;
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.tc.is-winner > .tc-face {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 2.5px var(--gold), 0 0 30px rgb(217 180 106 / 0.6);
+  transition-delay: 260ms;
+}
+
+.tc:focus-visible > .tc-face { box-shadow: 0 0 0 3px var(--gold-hi), 0 0 0 5px rgb(0 0 0 / 0.6); }
+
+.tc.refused > .tc-face { animation: tc-refused 380ms ease-out; }
+@keyframes tc-refused {
+  30% { box-shadow: 0 0 0 2.5px var(--rose); }
+}
+
+/* ---- the table around the cards ---- */
+main:has(> .card-layer) { position: relative; isolation: isolate; }
+main:focus { outline: none; }
+main:has(> .card-layer) .felt-table { isolation: auto; }
+main:has(> .card-layer) .felt-table::before { z-index: 0; }
+main:has(> .card-layer) .plate { position: relative; z-index: 30; }
+
+.trick-area::before {
+  content: "";
+  position: absolute;
+  inset: -4%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(241 215 156 / 0.2), transparent);
+  opacity: 0;
+  transform: scale(0.85);
+  transition: opacity 180ms ease-out, transform 260ms var(--ease-out);
+}
+.trick-area.armed::before { opacity: 1; transform: none; }
