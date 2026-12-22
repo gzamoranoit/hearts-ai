@@ -587,14 +587,14 @@
   <link rel="stylesheet" href="./classic.css?v=d2fc2574ce" />
   <link rel="stylesheet" href="./turf.css?v=37235e49b8" />
   <link rel="stylesheet" href="./hands.css?v=7c3761c49c" />
-  <link rel="stylesheet" href="./builder.css?v=03b3e5b192" />
+  <link rel="stylesheet" href="./builder.css?v=449520f81d" />
   <script src="./table.js?v=6020f75d96"></script>
   <script src="./scene-classic.js?v=8ed0f0c2ac"></script>
   <script src="./scene-paper.js?v=7ed6c462a2"></script>
   <script src="./scene-turf.js?v=e9fd2c5d16"></script>
-  <script src="./scene-hands.js?v=c4c20b55f9"></script>
+  <script src="./scene-hands.js?v=ed664a58d1"></script>
   <script src="./looks.js?v=075105f770"></script>
-  <script src="./match.js?v=b63041cad1"></script>
+  <script src="./match.js?v=540bcc8dae"></script>
 </head>
 <body class="classic">
   <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -758,33 +758,38 @@
   <!-- Custom Game Builder Modal -->
   <dialog id="builder-dialog" class="builder" closedby="any" aria-labelledby="builder-title">
     <aside class="b-stage" aria-label="The game so far">
+      <div class="b-mark" id="b-mark" aria-hidden="true"></div>
       <label class="title-field"><span id="builder-title">Your game</span>
         <input type="text" id="f-title" maxlength="48" value="My Custom Game" spellcheck="false" autocomplete="off" />
       </label>
       <div class="b-stage-body">
+        <div class="b-arms" id="b-arms" aria-hidden="true"></div>
         <div class="mini-table" id="bp-table"></div>
+        <div class="b-text">
         <p class="bp-facts" id="bp-facts"></p>
         <h2>What scores</h2>
         <dl class="worth" id="bp-notes"></dl>
         <h2>How it ends</h2>
         <p class="bp-end" id="bp-end"></p>
         <ul class="bp-check" id="bp-check" aria-live="polite"></ul>
+        </div>
       </div>
     </aside>
 
-    <div class="b-work">
-      <div class="b-tabs" role="tablist" aria-label="Parts of the game" id="b-tabs">
-        <button type="button" class="b-tab" role="tab" id="tab-start" aria-controls="pane-start" aria-selected="false"><strong>Start</strong><small></small></button>
-        <button type="button" class="b-tab" role="tab" id="tab-deal" aria-controls="pane-deal" aria-selected="true" autofocus><strong>Deal</strong><small></small></button>
-        <button type="button" class="b-tab" role="tab" id="tab-play" aria-controls="pane-play" aria-selected="false"><strong>Play</strong><small></small></button>
-        <button type="button" class="b-tab" role="tab" id="tab-points" aria-controls="pane-points" aria-selected="false"><strong>Points</strong><small></small></button>
-        <button type="button" class="b-tab" role="tab" id="tab-bonus" aria-controls="pane-bonus" aria-selected="false"><strong>Bonus</strong><small></small></button>
-        <button type="button" class="b-tab" role="tab" id="tab-end" aria-controls="pane-end" aria-selected="false"><strong>Ending</strong><small></small></button>
-        <button type="button" class="b-tab only-small" role="tab" id="tab-check" aria-controls="builder-form" aria-selected="false"><strong>Check</strong><small></small></button>
-      </div>
+    <div class="b-tabs" role="tablist" aria-label="Parts of the game" id="b-tabs">
+      <button type="button" class="b-tab" role="tab" id="tab-start" aria-controls="pane-start" aria-selected="false"><i class="b-pic" aria-hidden="true"></i><strong>Start</strong><small></small></button>
+      <button type="button" class="b-tab" role="tab" id="tab-deal" aria-controls="pane-deal" aria-selected="true" autofocus><i class="b-pic" aria-hidden="true"></i><strong>Deal</strong><small></small></button>
+      <button type="button" class="b-tab" role="tab" id="tab-play" aria-controls="pane-play" aria-selected="false"><i class="b-pic" aria-hidden="true"></i><strong>Play</strong><small></small></button>
+      <button type="button" class="b-tab" role="tab" id="tab-points" aria-controls="pane-points" aria-selected="false"><i class="b-pic" aria-hidden="true"></i><strong>Points</strong><small></small></button>
+      <button type="button" class="b-tab" role="tab" id="tab-bonus" aria-controls="pane-bonus" aria-selected="false"><i class="b-pic" aria-hidden="true"></i><strong>Bonus</strong><small></small></button>
+      <button type="button" class="b-tab" role="tab" id="tab-end" aria-controls="pane-end" aria-selected="false"><i class="b-pic" aria-hidden="true"></i><strong>Ending</strong><small></small></button>
+      <button type="button" class="b-tab only-small" role="tab" id="tab-check" aria-controls="builder-form" aria-selected="false"><i class="b-pic" aria-hidden="true"></i><strong>Check</strong><small></small></button>
+    </div>
 
+    <div class="b-work">
       <div class="builder-form" id="builder-form">
         <section class="b-sec" role="tabpanel" id="pane-start" aria-labelledby="tab-start" hidden>
+          <h2 class="b-head">Pick a game</h2>
           <div class="field" id="mine-field">Your games
             <div class="shelf" id="shelf-mine"></div>
           </div>
@@ -794,7 +799,8 @@
         </section>
 
         <section class="b-sec" role="tabpanel" id="pane-deal" aria-labelledby="tab-deal">
-          <div class="field">Who plays
+          <h2 class="b-head">Who’s playing?</h2>
+          <div class="field">Players
             <select id="f-np" class="seg-source" data-kind="tiles" data-art="seats" aria-label="Who plays">
               <option value="2" data-short="Two">Two players</option>
               <option value="3" data-short="Three">Three players</option>
@@ -838,6 +844,7 @@
         </section>
 
         <section class="b-sec" role="tabpanel" id="pane-play" aria-labelledby="tab-play" hidden>
+          <h2 class="b-head">What wins a trick?</h2>
           <div class="field">Trump suit
             <span class="hint" id="turn-hint">With every card dealt there is none left to turn up.</span>
             <select id="f-trump" class="seg-source" data-kind="tiles" data-art="trump" aria-label="Trump suit">
@@ -889,6 +896,7 @@
         </section>
 
         <section class="b-sec" role="tabpanel" id="pane-points" aria-labelledby="tab-points" hidden>
+          <h2 class="b-head">What scores?</h2>
           <div class="field">Points for winning a trick
             <div class="stepper">
               <button type="button" data-step="-1" aria-label="Lower">−</button>
@@ -914,6 +922,7 @@
         </section>
 
         <section class="b-sec" role="tabpanel" id="pane-bonus" aria-labelledby="tab-bonus" hidden>
+          <h2 class="b-head">Anything extra?</h2>
           <div class="field" id="clause-field">Extra ways to score
             <div id="clause-editor" class="clause-list"></div>
           </div>
@@ -926,6 +935,7 @@
           </div>
         </section>
         <section class="b-sec" role="tabpanel" id="pane-end" aria-labelledby="tab-end" hidden>
+          <h2 class="b-head">How does it end?</h2>
           <div class="field">The match ends
             <span class="hint" id="end-none">Right now it never does. Add an ending, or leave it open and stop when you like.</span>
             <div id="end-editor" class="clause-list"></div>
@@ -2530,6 +2540,9 @@
     }[t]);
 
     /* Turn each <select class="seg-source"> into a row of buttons that drive it */
+    /* A choice said loudly: the number of players, or a suit the size of a door */
+    const loud = (id, v) => (id === 'f-np' ? `<b class="loud">${v === '4t' ? '2<i>v</i>2' : v}</b>`
+      : id === 'f-trump' ? `<b class="loud">${Number(v) >= 0 ? suitSvg(Number(v)) : v === '-2' ? '?' : '×'}</b>` : '');
     function enhanceSegmented(select) {
       const seg = document.createElement('div');
       const draw = ART[select.dataset.art];
@@ -2552,7 +2565,7 @@
         if (opt.dataset.suit) b.innerHTML = suitSvg(Number(opt.dataset.suit));
         else {
           const label = opt.dataset.short || opt.textContent;
-          b.innerHTML = `${draw ? draw(opt.value) : ''}<span>${label}</span>${opt.dataset.sub ? `<small>${opt.dataset.sub}</small>` : ''}`;
+          b.innerHTML = `${draw ? draw(opt.value) : ''}${loud(select.id, opt.value)}<span>${label}</span>${opt.dataset.sub ? `<small>${opt.dataset.sub}</small>` : ''}`;
         }
         b.addEventListener('click', () => choose(opt.value));
         seg.appendChild(b);
@@ -2739,7 +2752,9 @@
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'shelf-game';
-      b.innerHTML = `${ART.trump(r.trump_indicator_card === -2 ? -2 : r.trump_suit)}<span><strong></strong><small>${gameLine(r)}</small></span>`;
+      const turned = r.trump_indicator_card === -2;
+      b.dataset.s = turned ? 'turn' : r.trump_suit;
+      b.innerHTML = `${ART.trump(turned ? -2 : r.trump_suit)}<b class="loud">${turned ? '?' : r.trump_suit >= 0 ? suitSvg(r.trump_suit) : ''}</b><span><strong></strong><small>${gameLine(r)}</small></span>`;
       b.querySelector('strong').textContent = name;
       b.addEventListener('click', () => { take(); showBuilderTab('tab-deal'); sfx('shuffle'); });
       return b;
@@ -2775,6 +2790,39 @@
     }
 
     /* The table as it will be set: who sits where, the trump, where cards get passed */
+    /* In Hands on the Table the players are really there: an arm leaves when its seat does, and offers cards when they pass */
+    let armsAre = '', armsFor = null;
+    const ARMS = { 1: { turn: -3, arm: 6, size: 0.98 }, 2: { turn: 82, arm: 92, size: 0.92 }, 3: { turn: 183, arm: 174, size: 0.98 } };
+    const MOODS = { play: ['play', 'play', 'hold'], points: ['rake', 'rake', 'rake'], bonus: ['take', 'play', 'take'], end: ['bad', 'bad', 'good'] };      // West, North, East
+    function drawArms(r = armsFor) {
+      armsFor = r;
+      const box = $('b-arms'), on = document.body.classList.contains('hands'), mood = MOODS[$('builder-dialog').dataset.tab];
+      if (!r) return;
+      const now = on ? `${r.team_mode}${mood || r.pass_count > 0}` : '';
+      if (now !== armsAre) {
+        armsAre = now;
+        const arms = [2, 1, 3].map((p) => (on ? HandsScene.arm(p, { ...ARMS[p], teams: r.team_mode, ...(mood ? { pose: mood[p - 1] } : { card: r.pass_count > 0 }) }) : ''));
+        if (!on) box.replaceChildren();
+        else if (!box.childElementCount) box.innerHTML = arms.join('');
+        else arms.forEach((a, k) => { const t = document.createElement('template'); t.innerHTML = a; box.children[k].innerHTML = t.content.firstElementChild.innerHTML; });      // the same arm, a new gesture
+      }
+      for (const el of box.children) el.classList.toggle('away', !PLACES[r.num_players].includes(Number(el.dataset.p)));
+    }
+
+    /* Each section wears a picture of what is set in it */
+    function drawPictures(r, m) {
+      const put = (id, html) => { const el = document.querySelector(`#tab-${id} .b-pic`); if (el.dataset.is !== html) { el.dataset.is = html; el.innerHTML = html; } };
+      const vals = r.card_val.filter(Boolean), top = vals.length ? vals.reduce((a, b) => (Math.abs(b) > Math.abs(a) ? b : a)) : r.trick_val;
+      const bonus = r.clauses.find((c) => c.type), plus = art(stroke('M60 10V48M41 29H79').replace('stroke-width="3"', 'stroke-width="8"'));
+      put('start', art(back(44, 31, -14) + back(60, 28, 0) + back(76, 31, 14)));
+      put('deal', ART.seats(r.team_mode ? '4t' : String(r.num_players)));
+      put('play', ART.trump(r.trump_indicator_card === -2 ? -2 : r.trump_suit));
+      put('points', art(`<circle cx="60" cy="29" r="26" fill="${top < 0 ? INK.them : INK.seat}"/><circle cx="60" cy="29" r="22" fill="none" stroke="${INK.paper}" stroke-width="2.5" stroke-dasharray="7 5"/><text x="60" y="37" text-anchor="middle" font-family="Fraunces Variable" font-weight="850" font-size="23" fill="${top < 0 ? INK.paper : INK.dot}">${top ? signed(top) : 0}</text>`));
+      put('bonus', bonus ? ART.bonus(bonus.type) : plus);
+      put('end', m.end.length ? ART.end(m.end[0].t) : art(big(60, 46, '∞', 46)));
+      put('check', art(stroke('M40 30L54 44L82 12').replace('stroke-width="3"', 'stroke-width="8"')));
+    }
+
     function drawMiniTable(r) {
       const np = r.num_players, places = PLACES[np];
       $('builder-dialog').dataset.trump = r.trump_indicator_card === -2 ? 'turn' : r.trump_suit;
@@ -2796,10 +2844,13 @@
         pass = `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><marker id="pass-tip" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="${INK.line}" stroke-width="2"/></marker></defs><g fill="none" stroke="${INK.line}" stroke-width="1.6" vector-effect="non-scaling-stroke">${pass}</g></svg>`;
       }
       const mid = r.trump_indicator_card === -2 ? `${ART.trump(-2).replace('<svg', '<svg width="34" height="45"')}` : r.trump_suit >= 0 ? suitSvg(r.trump_suit) : '';
+      $('b-mark').innerHTML = r.trump_suit >= 0 && r.trump_indicator_card !== -2 ? suitSvg(r.trump_suit) : '';
+      drawArms(r);
       $('bp-table').innerHTML = `${pass}${places.map((p) => cameo(p).replace('class="portrait"', `class="portrait ${r.team_mode ? (p % 2 ? 'them' : 'us') : ''}"`)).join('')}<div class="mini-mid">${mid}<span>${mid ? 'Trump' : 'No trump'}</span></div>`;
     }
 
     function updateBuilderPreview() {
+      $('builder-dialog').style.setProperty('--len', Math.max(6, $('f-title').value.length));
       applyBuilderConstraints();
       syncSegmented();
       renderBrushChips();
@@ -2835,6 +2886,7 @@
       say('tab-start', 'Your games, or one you know');
       say('tab-end', ending.replace(/^Ends /, '').replace(/^./, (c) => c.toUpperCase()));
       $('bp-end').textContent = `${ending}. ${m.end.length ? `${Match.winWords(m, pen)}. ${m.tie === 'more' ? 'A tie means one more hand.' : ''}` : ''}`;
+      drawPictures(r, m);
       const wrong = Match.problems(m, r, pen);
       $('bp-check').replaceChildren(...wrong.map((t) => Object.assign(document.createElement('li'), { textContent: t })));
       $('b-warn').hidden = !wrong.length;
@@ -2865,8 +2917,11 @@
       }
       const next = nextTab();
       $('btn-builder-next').hidden = !next;
-      if (next) $('btn-builder-next').textContent = `Next: ${next.querySelector('strong').textContent}`;
-      if (dlg.open) document.getElementById(id).scrollIntoView({ block: 'nearest', inline: 'center' });
+      if (next) $('btn-builder-next').innerHTML = `Next<span>:&nbsp;${next.querySelector('strong').textContent}</span>`;
+      drawArms();
+      const strip = $('b-tabs'), tab = $(id);
+      strip.scrollLeft = tab.offsetLeft - (strip.clientWidth - tab.offsetWidth) / 2;
+      if (dlg.open) tab.focus({ preventScroll: true, focusVisible: false });
       $('builder-form').scrollTop = 0;
     }
 
@@ -3165,12 +3220,14 @@
 
     const builderDlg = $('builder-dialog');
     builderDlg.addEventListener('close', () => { builderDlg.returnValue = ''; });
+    $('f-title').addEventListener('input', () => builderDlg.style.setProperty('--len', Math.max(6, $('f-title').value.length)));
     function openBuilder(tab) {
       const isMine = gameRules.id === 'custom' && savedGames().some((g) => g.title === gameRules.title);
       editing = isMine ? gameRules.title : null;
       populateBuilderFromRule({ ...gameRules, match });
       showBuilderTab(tab);
       builderDlg.showModal();
+      $(tab).focus({ preventScroll: true, focusVisible: false });
       sfx('open');
     }
     $('btn-builder').addEventListener('click', () => openBuilder('tab-deal'));

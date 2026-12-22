@@ -242,7 +242,7 @@
   // What a player can expect from an ordinary hand, before set and trick bonuses
   function usual(r) {
     const cards = (r.card_val || []).reduce((a, v) => a + v, 0) * (r.num_players * r.hand_size) / 52;
-    const sides = sidesOf(r).length, bids = (r.clauses || []).filter((c) => c && c.type >= 4).reduce((a, c) => a + Math.max(0, c.value), 0);
+    const sides = sidesOf(r).length, bids = (r.clauses || []).filter((c) => c && c.type >= 4).reduce((a, c) => a + Math.max(0, c.value + (c.per_trick || 0) * (r.hand_size / r.num_players)), 0);
     const bonus = (r.clauses || []).filter((c) => c && c.type > 0 && c.type < 4 && !c.is_mult).reduce((a, c) => a + c.value, 0);
     return (cards + r.trick_val * r.hand_size + bonus) / sides + bids / 2;
   }

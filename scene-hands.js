@@ -851,6 +851,13 @@
       return `<div class="portrait" data-p="${p}" aria-hidden="true"><svg viewBox="-100 -100 200 200"><circle class="ground" r="98"/><g class="sitter">${art}</g></svg></div>`;
     }
 
+    // A whole arm, for the builder's table. The wrist is at 0,0 and it reaches toward `turn`; with `card` it offers one face down.
+    static arm(p, { turn = 0, arm = turn, size = 1, teams = false, card = false, pose = card ? "carry" : "rest" } = {}) {
+      const n = NAME[p], [under, over] = draw(`ha${++ids}`, n, (teams ? PAIRS : COAT)[n], { x: 0, y: 0, r: turn, arm, k: size, flip: BUILD[n].flip, side: BUILD[n].side, pose: Rig.POSES[n][pose] });
+      const z = size * 1.15, back = card ? `<g transform="rotate(${turn}) scale(${z}) translate(${n === "north" ? 150 : 140} 0) rotate(82) scale(.84)"><rect x="-50" y="-66" width="116" height="162" rx="8" fill="${K}" opacity=".4"/><rect x="-58" y="-81" width="116" height="162" rx="8" fill="${CREAM}"/><rect x="-50" y="-73" width="100" height="146" rx="4" fill="${DR}"/><path d="M0-52L34 0L0 52L-34 0Z" fill="none" stroke="${CREAM}" stroke-width="6"/><path d="M0-24L16 0L0 24L-16 0Z" fill="${O}"/></g>` : "";
+      return `<svg class="b-arm" data-p="${p}" width="1" height="1" aria-hidden="true">${under}${back}${over}</svg>`;
+    }
+
     // A page that knows its rules sends card.tag; without one these are Hearts cards.
     card(card) {
       const s = card.suit, r = card.rank_symbol, ten = r === "10";
