@@ -185,17 +185,10 @@ body.hands dialog button.ctrl-btn:hover:not(:disabled) { border-color: transpare
 body.hands dialog button.ctrl-btn.danger { background: none; border-color: #b3202c; color: #a11b27; }
 body.hands dialog button.ctrl-btn.icon-btn, body.hands dialog button.ctrl-btn.icon-btn:hover:not(:disabled) { background: none; color: var(--ink-l); }
 body.hands dialog button.ctrl-btn.icon-btn:hover:not(:disabled) { background: #e2ceac; }
-body.hands dialog .add-row button.ctrl-btn { border: 2px dashed rgb(21 17 29 / 0.4); background: none; }
-body.hands dialog .add-row button.ctrl-btn:hover:not(:disabled) { border-color: var(--ink-l); background: #ecdcbf; }
 body.hands dialog :is(select, input[type="text"], input[type="number"], .mp-input) { border: 1.5px solid rgb(21 17 29 / 0.32); border-radius: 4px; }
 body.hands dialog :is(button, select, input, a):focus-visible { outline: 2.5px solid #1f8a86; outline-offset: 2px; }
-body.hands dialog .title-field input#f-title { border: 0; border-bottom: 2px dashed rgb(21 17 29 / 0.28); border-radius: 0; }
-body.hands dialog .title-field input#f-title:is(:hover, :focus) { border-bottom-color: var(--hot); }
 body.hands dialog :is(h2, .b-tab strong) { font-weight: 850; letter-spacing: -0.03em; }
-body.hands .b-tab { border-radius: 4px; }
-body.hands .b-tab:hover { background: #ecdcbf; }
-body.hands .b-tab[aria-selected="true"] { background: var(--ink-l); color: var(--cream); box-shadow: none; }
-body.hands .b-tab[aria-selected="true"] small, body.hands .seg.tiles button[aria-checked="true"] small { color: #cdbccb; }
+body.hands .seg.tiles button[aria-checked="true"] small { color: #cdbccb; }
 body.hands .seg button { border: 1.5px solid rgb(21 17 29 / 0.24); border-radius: 4px; background: #fffaf0; box-shadow: none; }
 body.hands .seg.numbers button { border-radius: 0; }
 body.hands .seg button:hover:not(:disabled) { border-color: var(--ink-l); background: #ecdcbf; }
@@ -251,7 +244,7 @@ body.hands .solver-row input { accent-color: var(--hot); }
    On paper a suit is the colour of its cards; on anything dark, the same colour turned up. */
 body.hands { --su0: #7ed08b; --su1: #ffa259; --su2: #a5a9ff; --su3: #ff8496; }
 body.hands :is(dialog, .paint-cell) { --su0: #1f6b2f; --su1: #bf5610; --su2: #2f3396; --su3: #b01c33; }
-body.hands :is(.painter-grid, .mini-mid, .seg button[aria-checked="true"], .b-tab[aria-selected="true"]) { --su0: #7ed08b; --su1: #ffa259; --su2: #a5a9ff; --su3: #ff8496; }
+body.hands :is(.painter-grid, .mini-mid, .seg button[aria-checked="true"]) { --su0: #7ed08b; --su1: #ffa259; --su2: #a5a9ff; --su3: #ff8496; }
 body.hands .painter-grid .paint-cell { --su0: #1f6b2f; --su1: #bf5610; --su2: #2f3396; --su3: #b01c33; }
 body.hands :is(.su, .paint-cell).s0 { color: var(--su0); } body.hands :is(.su, .paint-cell).s1 { color: var(--su1); }
 body.hands :is(.su, .paint-cell).s2 { color: var(--su2); } body.hands :is(.su, .paint-cell).s3 { color: var(--su3); }
