@@ -38,7 +38,7 @@ body.turf .sidebar .panel-card h2 { font-family: var(--font-ui); font-weight: 80
 .turf .fur { opacity: 0.42; }
 .turf .scene .lead path, .turf .scene .lead.on path { opacity: 1; transform: none; transition: none; }
 .turf .scene .arrow path { fill: #4a1f96; stroke: none; opacity: 1; }
-body.turf main:has(.banner:not([hidden], .at-hand)) .arrow path { opacity: 1; }
+body.turf main.asking .arrow path { opacity: 1; }
 .turf .grain {
   position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0.34; mix-blend-mode: multiply;
   background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .3  0 0 0 0 .2  0 0 0 0 .4  .9 0 0 0 -.28'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>") 0 0 / 240px;

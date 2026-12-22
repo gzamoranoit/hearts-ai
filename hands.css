@@ -35,6 +35,15 @@ body.hands .sidebar .panel-card h2 { color: var(--cream); font-weight: 800; }
 .hands .scene.below { z-index: 55; }       /* over the trick; a carried card is 56 */
 .hands .scene.above { z-index: 60; }
 .hands .scene.held { z-index: 61; }
+.hands div.scene { overflow: hidden; }
+.hands .limb, .hands .flood, .hands .full, .hands .shade { position: absolute; left: 0; top: 0; display: block; }
+.hands .limb { transform-origin: 0 0; will-change: transform; }
+.hands .full { width: 100%; height: 100%; }
+.hands .shade { fill: #0b0810; will-change: opacity; }
+.hands .cast { opacity: 0.34; }
+.hands .flood { border-radius: 50%; overflow: hidden; will-change: transform; }
+.hands .flood[hidden] { display: none; }
+.hands .wash { will-change: transform; }
 .hands .room .aim path { fill: rgb(244 230 203 / 0.2); stroke: none; }
 
 /* ---- names and scores ---- */
@@ -97,10 +106,12 @@ body.hands main .pop.good { color: var(--amber); -webkit-text-stroke-color: var(
 
 /* ---- cards ---- */
 /* every suit has one colour: its cards wear it, and the table turns to it when the suit is led (CLOTH in scene-hands.js) */
-body.hands .tc { --paper: #f4e6cb; --half: var(--own); --r: calc(var(--cw) * 0.06); }
-body.hands .tc:has(svg.s0) { --own: #1f6b2f; } body.hands .tc:has(svg.s1) { --own: #bf5610; }
-body.hands .tc:has(svg.s2) { --own: #2f3396; } body.hands .tc:has(svg.s3) { --own: #b01c33; }
-body.hands .tc.is-off { --paper: #b9a497; --half: color-mix(in srgb, var(--own) 62%, #4a4048); }
+body.hands .tc { --paper: #f4e6cb; --r: calc(var(--cw) * 0.06); will-change: transform; }
+body.hands .tc.is-off { --paper: #b9a497; }
+body.hands .tc-face > svg { --half: var(--own); }
+body.hands .is-off > .tc-face > svg { --half: color-mix(in srgb, var(--own) 62%, #4a4048); }
+body.hands svg.s0 { --own: #1f6b2f; } body.hands svg.s1 { --own: #bf5610; }
+body.hands svg.s2 { --own: #2f3396; } body.hands svg.s3 { --own: #b01c33; }
 body.hands .tc > .tc-face { overflow: visible; background: none; border: 0; border-radius: var(--r); box-shadow: none; }
 body.hands .tc-face > svg { border-radius: var(--r); }
 body.hands .tc-face .paper { fill: var(--paper); transition: fill 160ms ease-out; }

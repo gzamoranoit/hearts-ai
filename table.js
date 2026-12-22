@@ -38,6 +38,13 @@
       Object.assign(this, opts);
       this.layer = document.createElement("div");
       this.layer.className = "card-layer";
+      // Plain classes, not :has(): with that the browser rechecks the whole table whenever anything in it moves.
+      const { main } = this;
+      main.classList.add("has-cards");
+      const banners = [...main.querySelectorAll(".banner")], ask = () => main.classList.toggle("asking", banners.some((b) => !b.hidden && !b.classList.contains("at-hand")));
+      const eye = new MutationObserver(ask);
+      for (const b of banners) eye.observe(b, { attributes: true, attributeFilter: ["hidden", "class"] });
+      ask();
       this.main.appendChild(this.layer);
 
       this.view = null;
@@ -677,8 +684,9 @@
       const tilt = Math.abs(ry) > 0.05 || Math.abs(c.rx) > 0.05
         ? ` perspective(${W * 8}px) rotateX(${c.rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)` : "";
       const s = c.s * (1 + lift * 0.05);
-      c.el.style.transform =
+      const at =
         `translate3d(${(c.x - W / 2).toFixed(2)}px,${(c.y - H / 2 - lift * 5).toFixed(2)}px,0) rotate(${c.r.toFixed(2)}deg) scale(${s.toFixed(4)})${tilt}`;
+      if (at !== c.at2) c.el.style.transform = c.at2 = at;
       // in flight, my own card clears my hand; everyone else's clears the plates
       const z = over || (flying ? Math.max(c.t.z, c.zone === "trick" && c.seat === 0 ? 170 : 36) : c.t.z);
       if (z !== c.z) { c.z = z; c.el.style.zIndex = z; }

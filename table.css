@@ -104,11 +104,11 @@
 }
 
 /* ---- the table around the cards ---- */
-main:has(> .card-layer) { position: relative; isolation: isolate; }
+main.has-cards { position: relative; isolation: isolate; }
 main:focus { outline: none; }
-main:has(> .card-layer) .felt-table { isolation: auto; }
-main:has(> .card-layer) .felt-table::before { z-index: 0; }
-main:has(> .card-layer) .plate { position: relative; z-index: 30; }
+main.has-cards .felt-table { isolation: auto; }
+main.has-cards .felt-table::before { z-index: 0; }
+main.has-cards .plate { position: relative; z-index: 30; }
 
 .trick-area::before {
   content: "";

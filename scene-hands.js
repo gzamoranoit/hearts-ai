@@ -192,6 +192,14 @@
       `<g transform="${at}"><g transform="${ax}">${v.svg}</g><g transform="${hx}">${h.over}</g><g transform="${ax}">${v.cuff}</g></g>`];
   }
 
+  /* Moving pictures. Every part of an arm is its own small picture; the browser slides it about, and the
+     drawing is only made again when the fingers change. Boxes are in rig units: x, y, width, height. */
+  const BOX = { hand: [-62, -165, 350, 330], cuff: [-76, -48, 90, 96], fan: [-190, -190, 380, 380], pack: [-80, -100, 175, 215] };
+  const pic = (cls) => `<svg class="limb ${cls}"></svg>`;
+  const fit = (el, [x, y, w, h], q) => { el.setAttribute("viewBox", `${f1(x)} ${f1(y)} ${f1(w)} ${f1(h)}`); el.style.width = `${f1(w * q)}px`; el.style.height = `${f1(h * q)}px`; };
+  const shift = (el, x, y, rot, sx, sy, [bx, by], q) => { el.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) rotate(${rot.toFixed(2)}deg) scale(${sx.toFixed(4)},${sy.toFixed(4)}) translate(${(bx * q).toFixed(2)}px,${(by * q).toFixed(2)}px)`; };
+  const gapOf = (A, B) => { let d = 0; for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) d = Math.max(d, Math.abs(A.f[i][j] - B.f[i][j])); for (let j = 0; j < 4; j++) d = Math.max(d, Math.abs(A.t[j] - B.t[j]) * (j === 3 ? 60 : 1)); return d; };
+
   /* ---------- things ---------- */
 
   const dark = (inner, x = 12, y = 20) => `<g transform="translate(${x} ${y})" fill="${K}" opacity=".42">${inner}</g>`;
@@ -280,19 +288,23 @@
         <pattern id="hands-pin" width="24" height="24" patternUnits="userSpaceOnUse"><rect width="24" height="3" fill="${R}"/></pattern>
         <pattern id="hands-hound" width="34" height="34" patternUnits="userSpaceOnUse" patternTransform="rotate(12)"><path d="M0 0H17V17H0ZM17 0L25.5 0L17 8.5ZM34 0V8.5L17 25.5V17ZM0 17L8.5 17L0 25.5ZM17 17V25.5L8.5 34H0Z" fill="${K}"/></pattern>
         <pattern id="hands-rib" width="18" height="18" patternUnits="userSpaceOnUse"><rect width="18" height="8" fill="${P}"/></pattern></defs></svg>`);
-      const each = (cls) => [1, 3, 2].map((p) => `<g class="${cls}" data-p="${p}"></g>`).join("");
+      const each = (tag, cls, inner = "") => [1, 3, 2].map((p) => `<${tag} class="${cls}" data-p="${p}">${inner}</${tag}>`).join("");
       main.insertAdjacentHTML("afterbegin", `
-        <svg class="scene room" aria-hidden="true"><clipPath id="hands-wash"><circle r="0"/></clipPath><g class="cloth"></g><g class="cloth wash" clip-path="url(#hands-wash)"></g><path class="led"/><g class="aim"><path d="M-46 24V-8H-86L0-92L86-8H46V24Q46 62 0 62Q-46 62-46 24Z"/></g><g class="props"></g>${each("won")}</svg>
-        <svg class="scene below" aria-hidden="true">${each("low")}</svg>
-        <svg class="scene above" aria-hidden="true">${each("top")}</svg>
-        <svg class="scene held" aria-hidden="true">${each("fan")}</svg>
+        <div class="scene room" aria-hidden="true"><svg class="full cloth"></svg><div class="flood" hidden><svg class="full wash"></svg></div>
+          <svg class="limb led" viewBox="0 0 100 100"><path/></svg><svg class="limb aim" viewBox="-90 -96 180 162"><path d="M-46 24V-8H-86L0-92L86-8H46V24Q46 62 0 62Q-46 62-46 24Z"/></svg>
+          <svg class="full"><g class="props"></g>${each("g", "won")}</svg></div>
+        <div class="scene below" aria-hidden="true">${each("div", "low", `<div class="shade">${pic("arm")}${pic("palm")}</div>${pic("under")}${pic("pack")}`)}</div>
+        <div class="scene above" aria-hidden="true">${each("div", "top", pic("sleeve") + pic("over") + pic("cuff"))}</div>
+        <div class="scene held" aria-hidden="true">${each("div", "fan", pic("cast") + pic("back") + pic("cards") + pic("front"))}</div>
         <div class="pop" aria-hidden="true"></div>`);
       const q = (s) => main.querySelector(s);
-      this.svgs = [...main.querySelectorAll("svg.scene")];
-      this.pop = q(".pop"); this.aim = q(".aim"); this.ground = q(".cloth"); this.wash = q(".wash"); this.brim = q("#hands-wash circle"); this.led = q(".led"); this.props = q(".props");
-      this.who = [null, 1, 2, 3].map((p) => p && {
-        n: NAME[p], won: q(`.won[data-p="${p}"]`), low: q(`.low[data-p="${p}"]`), top: q(`.top[data-p="${p}"]`), fan: q(`.fan[data-p="${p}"]`),
-        keys: [], flight: null, rk: null, mood: null, cards: 0, want: 0, stack: -1, drawn: "",
+      this.svgs = [...main.querySelectorAll("svg.full")];
+      this.pop = q(".pop"); this.aim = q(".aim"); this.ground = q(".cloth"); this.wash = q(".wash"); this.flood = q(".flood"); this.led = q(".led"); this.props = q(".props");
+      this.who = [null, 1, 2, 3].map((p) => {
+        if (!p) return null;
+        const at = (c) => q(`.${c}[data-p="${p}"]`), low = at("low"), top = at("top"), fan = at("fan"), el = {};
+        for (const box of [low, top, fan]) for (const e of box.querySelectorAll(".limb, .shade")) el[e.classList[e.classList.length - 1]] = e;
+        return { n: NAME[p], won: at("won"), low, top, fan, el, keys: [], flight: null, rk: null, mood: null, cards: 0, want: 0, stack: -1, pose: null, posed: 0, shown: null };
       });
       this.aimS = new Spring(0, 200, 17);
       this.ledS = new Spring(0, 170, 15);
@@ -302,7 +314,7 @@
       this.view = null; this.g = null; this.raf = 0; this.next = 0;
     }
 
-    get tempo() { return window.arenaTable?.tempo || 1; }
+    get tempo() { return (window.arenaTable?.tempo || 1) * (this.g?.small ? 0.86 : 1); }      // less way to go on a phone
 
     /* ---------- the cloth takes the colour of the suit led ---------- */
 
@@ -317,8 +329,9 @@
       clearTimeout(this.leadTimer);
       this.ledS.t = suit === null ? 0 : 1;
       if (suit !== null) {
-        this.led.setAttribute("d", SUIT[suit]);
-        this.led.setAttribute("fill", CLOTH[suit][5]);
+        const mark = this.led.firstChild;
+        mark.setAttribute("d", SUIT[suit]);
+        mark.setAttribute("fill", CLOTH[suit][5]);
         if (suit !== this.suit || this.ledS.x < 0.5) this.ledS.x = 0.55;
       }
       if (suit !== this.suit) {
@@ -326,15 +339,26 @@
         this.suit = suit;
         this.main.style.setProperty("--edge", (suit === null ? BARE : CLOTH[suit])[0]);
         if (!this.g) return;
-        if (calm.matches || !this.view) { this.lay(this.ground, suit); this.spill = null; this.brim.setAttribute("r", 0); }
+        if (calm.matches || !this.view) { this.lay(this.ground, suit); this.spill = null; this.flood.hidden = true; }
         else {
           const { w, h, cx, cy } = this.g, x = from?.x ?? cx, y = from?.y ?? cy;
           this.lay(this.wash, suit);
-          this.spill = { t: performance.now(), ms: 620 * (0.4 + 0.6 * this.tempo), R: Math.hypot(Math.max(x, w - x), Math.max(y, h - y)) };
-          this.brim.setAttribute("cx", f1(x)); this.brim.setAttribute("cy", f1(y));
+          this.spill = { t: performance.now(), ms: 620 * (0.4 + 0.6 * this.tempo), x, y, R: Math.hypot(Math.max(x, w - x), Math.max(y, h - y)) + 2 };
+          // a round window that grows, over a picture that stays put
+          const { R } = this.spill;
+          Object.assign(this.flood.style, { width: `${2 * R}px`, height: `${2 * R}px` });
+          Object.assign(this.wash.style, { left: `${R - x}px`, top: `${R - y}px`, width: `${w}px`, height: `${h}px`, transformOrigin: `${x}px ${y}px` });
+          this.spread(0);
+          this.flood.hidden = false;
         }
       }
       this.wake();
+    }
+
+    spread(u) {
+      const { x, y, R } = this.spill, z = Math.max(0.02, u);
+      this.flood.style.transform = `translate3d(${(x - R).toFixed(1)}px,${(y - R).toFixed(1)}px,0) scale(${z.toFixed(4)})`;
+      this.wash.style.transform = `scale(${(1 / z).toFixed(4)})`;
     }
 
     // CardTable: a card has come down on the table.
@@ -359,14 +383,14 @@
       const tw = Math.min(cw, w / (small ? 4.5 : 7), (S - foot) / (1.4 * (2.08 + head))), th = tw * 1.4, k = tw / 120, gap = small ? 0.96 : 1.08;
       const top = th * head, room = S - top - foot, cy = top + room / 2 + (small ? Math.max(0, room - th * 2.08) * 0.16 : 0);
       const Y = (v) => (v * S) / 720, L = (x) => (small ? -10 : x * k), M = (x) => (small ? w + 10 : w - (1440 - x) * k), N = (x) => cx + (x - 720) * k;
-      const kh = small ? k * 0.56 : k;      // what the others hold: on a phone, tucked into the edges
+      const kh = small ? k * 0.6 : k;      // what the others hold: on a phone, tucked into the edges
       const g = this.g = { w, h, two, asked: twoRows, small, wide, S, cx, cy, k, kh };
       const keep = (fx, fy, dx, dy, r, ex, ey, flip, sd) => ({ x: fx + dx * kh, y: fy + dy * kh, r, elbow: [fx + ex * kh, fy + ey * kh], flip, side: sd });
-      const fy = Y(small ? 196 : 252), nx = N(small ? 720 : 884), ny = (small ? 0 : 62) * k;
+      const fy = Y(small ? 196 : 252), nx = N(small ? 720 : 884), ny = (small ? 14 : 62) * k;
       g.seat = [null,
-        { elbow: [-560 * k, Y(790)], home: [small ? -330 * k : 236 * k, Y(600), -8], behind: [-70 * k, Y(350)], pile: [226 * k, Y(446), 84], fan: [L(104), fy, 4], keep: keep(L(104), fy, -42, -112, 52, -524, -592, -1, -1) },
+        { elbow: [-560 * k, Y(790)], home: small ? [-96 * k, Y(656), -16] : [236 * k, Y(600), -8], behind: [-70 * k, Y(350)], pile: [226 * k, Y(446), 84], fan: [L(104), fy, 4], keep: keep(L(104), fy, -42, -112, 52, -524, -592, -1, -1) },
         { elbow: [N(330), -620 * k], home: [N(560), (small ? -330 : 58) * k, 74], behind: [N(760), -120 * k], pile: [N(402), 80 * k, -5], fan: [nx, ny, 92], keep: keep(nx, ny, 126, -52, 143, 536, -536, -1, 1) },
-        { elbow: [w + 570 * k, Y(790)], home: [small ? w + 330 * k : w - 228 * k, Y(600), 188], behind: [w + 60 * k, Y(350)], pile: [w - 226 * k, Y(446), -84], fan: [M(1336), fy, 176], keep: keep(M(1336), fy, 40, -102, 128, 524, -592, 1, -1) }];
+        { elbow: [w + 570 * k, Y(790)], home: small ? [w + 88 * k, Y(656), 196] : [w - 228 * k, Y(600), 188], behind: [w + 60 * k, Y(350)], pile: [w - 226 * k, Y(446), -84], fan: [M(1336), fy, 176], keep: keep(M(1336), fy, 40, -102, 128, 524, -592, 1, -1) }];
       const spots = [{ x: cx, y: cy + th * 0.52, r: -2 }, { x: cx - tw * gap, y: cy, r: -8 }, { x: cx, y: cy - th * 0.52, r: 3 }, { x: cx + tw * gap, y: cy, r: 7 }];
       if (!north) { spots[1].y -= th * 0.2; spots[3].y -= th * 0.2; }
       const nest = [{ x: wide ? side * 0.45 : 46, y: wide ? h - ch * 0.6 : S + 36 }, ...[1, 2, 3].map((p) => ({ x: g.seat[p].fan[0] + (p === 1 ? 60 : p === 3 ? -60 : 0) * k, y: g.seat[p].fan[1] + (p === 2 ? 60 * k : 0) }))];
@@ -376,7 +400,7 @@
       const put = (el, css) => Object.assign(el.style, { left: "", right: "", top: "", bottom: "", width: "", height: "", ...css });
       m.dataset.size = wide ? "wide" : small ? "small" : "mid";
       const score = small ? 29 : clamp(78 * k, 44, 96), mine = clamp((h - S) * 0.42, 44, 92);
-      for (const [name, v] of [["--cx", cx], ["--cy", cy], ["--table-w", small ? w * (sides ? 0.56 : 0.82) : w * 0.42], ["--score", score], ["--mine", mine], ["--ask", S - 44], ["--pop", Math.min(tw * 2.1, room * 0.62)]]) m.style.setProperty(name, px(v));
+      for (const [name, v] of [["--cx", cx], ["--cy", cy], ["--table-w", small ? w * (sides ? 0.56 : 0.82) : w * 0.42], ["--score", score], ["--mine", mine], ["--ask", S - 44], ["--pop", Math.min(tw * (small ? 1.05 : 2.1), room * 0.62)]]) m.style.setProperty(name, px(v));
       const edge = Math.max(50, 66 * k), low = Math.min(fy + 186 * kh, S - 58), beside = small ? Math.min(132 * kh + 44, w / 2 - 40) : Math.min(400 * k, w / 2 - 60);
       put(this.seats[1], small ? { left: "12px", top: px(low) } : { left: px(edge), top: px(Y(446) - score * 0.8) });
       put(this.seats[3], small ? { right: "12px", top: px(low) } : { right: px(edge), top: px(Y(446) - score * 0.8) });
@@ -388,7 +412,7 @@
 
       for (const s of this.svgs) s.setAttribute("viewBox", `0 0 ${w} ${h}`);
       this.spill = null;
-      this.brim.setAttribute("r", 0);
+      this.flood.hidden = true;
       this.lay(this.ground, this.suit);
       const thing = (x, y, r, s) => `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${r}) scale(${k.toFixed(3)})">${s}</g>`;
       this.props.innerHTML = small ? "" : `<g class="glass">${thing(338 * k, Y(268), 0, GLASS)}</g>${thing(w - 330 * k, Y(286), -24, LIPSTICK)}${north ? thing(N(684), 92 * k, -6, SPECS) : ""}${side > 410 * k ? thing(350 * k, Y(702), 0, WATCH) : ""}`;
@@ -397,8 +421,10 @@
       for (const p of [1, 2, 3]) {        // a new shape of table: everybody back to their places
         const a = this.who[p];
         a.keys = [this.at(p, 0, ...g.seat[p].home, 0, "rest")];
-        a.flight = a.rk = null; a.stack = -1; a.drawn = "";
+        a.flight = a.rk = null; a.stack = -1; a.pose = null; a.shown = null;
       }
+      for (const [el, q] of [[this.led, g.mark * 125], [this.aim, 0]]) if (q) el.style.width = el.style.height = px(q);
+      this.aim.style.width = px(180 * g.mark); this.aim.style.height = px(162 * g.mark);
       this.paint(performance.now());
       this.wake();
       return g.cards;
@@ -620,6 +646,26 @@
       return pose;
     }
 
+    // Sizes and the parts that never change: sleeve, cuff, the hand behind the held cards.
+    measureArm(p, coat) {
+      const { g } = this, a = this.who[p], { el } = a, s = g.seat[p], { k, kh } = g, b = BUILD[a.n];
+      const q = a.q = b.z * k, reach = Math.min(2900, (Math.hypot(g.w, g.h) * 0.8) / q), v = Rig.sleeve(a.n, ...coat, b.side);
+      a.long = [-reach, -100, reach - 55, 200];
+      for (const e of [el.sleeve, el.arm]) fit(e, a.long, q);
+      for (const e of [el.palm, el.under, el.over]) fit(e, BOX.hand, q);
+      fit(el.cuff, BOX.cuff, q);
+      el.sleeve.innerHTML = v.svg; el.cuff.innerHTML = v.cuff; el.arm.innerHTML = `<path d="${v.shape}"/>`;
+      fit(el.pack, BOX.pack, k);
+      el.pack.innerHTML = [0, 1, 2].map((i) => `<g transform="translate(${i * 3} ${-i * 3}) rotate(${i * 2})">${BACK}</g>`).join("");
+      el.pack.style.display = "none";
+      a.pose = null; a.count = -1;
+
+      const [x, y] = s.fan, R = 230 * kh, x0 = p === 1 ? 0 : x - R, x1 = p === 3 ? g.w : x + R * (p === 2 ? 1.6 : 1), box = [x0, 0, x1 - x0, y + R];
+      for (const e of [el.back, el.front]) { fit(e, box, 1); shift(e, 0, 0, 0, 1, 1, box, 1); }
+      for (const e of [el.cards, el.cast]) fit(e, BOX.fan, kh);
+      a.gripped = null;
+    }
+
     paint(now) {
       const { g } = this;
       if (!g) return false;
@@ -627,12 +673,14 @@
       let live = false;
       const place = (x, y, r, s) => `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(r)}) scale(${k.toFixed(4)})">${s}</g>`;
       for (const p of [1, 2, 3]) {
-        const a = this.who[p], s = g.seat[p];
-        if (!this.players.includes(p)) {
-          if (a.drawn !== "none") { a.drawn = "none"; for (const q of ["won", "low", "top", "fan"]) a[q].innerHTML = ""; }
-          continue;
+        const a = this.who[p], s = g.seat[p], { el } = a, here = this.players.includes(p), look = here ? (this.teams ? "pair" : "own") : "none";
+        if (a.shown !== look) {
+          a.shown = look;
+          for (const q of [a.low, a.top, a.fan]) q.style.display = here ? "" : "none";
+          if (here) this.measureArm(p, (this.teams ? PAIRS : COAT)[a.n]); else a.won.innerHTML = "";
         }
-        const coat = (this.teams ? PAIRS : COAT)[a.n], b = BUILD[a.n], busy = a.keys[a.keys.length - 1].t > now, mine = !busy && this.view?.turn === p && !calm.matches;
+        if (!here) continue;
+        const b = BUILD[a.n], busy = a.keys[a.keys.length - 1].t > now, mine = !busy && this.view?.turn === p && !calm.matches;
         live = live || busy || mine;
 
         // the tricks they have won
@@ -640,37 +688,52 @@
         const won = g.small ? 0 : (window.arenaTable?.won?.[p] || 0) - (a.rk ? 1 : 0);
         if (won !== a.stack) { a.stack = won; a.won.innerHTML = [...Array(clamp(won, 0, 4))].map((_, i) => place(s.pile[0] + i * 4 * k, s.pile[1] - i * 4 * k, s.pile[2] + (i % 2 ? 5 : -4), BACK)).join(""); }
 
-        // the hand that plays
-        const key = busy || mine ? "" : "still";
-        if (!key || a.drawn !== key) {
-          a.drawn = key;
-          const h = this.sample(p, now), pose = mine ? this.fidget(p, h.pose, now / 1000) : h.pose;
-          let packet = "";
-          if (a.rk && now >= a.rk.back && now < a.rk.end) { const [x, y] = this.grip(p, h), tilt = h.r - this.face(p, s.pile[0], s.pile[1]); packet = [0, 1, 2].map((i) => place(x + i * 3 * k, y - i * 3 * k, s.pile[2] + i * 2 + tilt, BACK)).join(""); }
-          const [low, top] = draw(`hs${p}`, a.n, coat, { ...h, k, flip: b.flip, side: b.side, arm: near(Math.atan2(h.y - s.elbow[1], h.x - s.elbow[0]) / RADS, h.r), pose });
-          a.low.innerHTML = low + packet; a.top.innerHTML = top;
+        // the hand that plays: the fingers a few times a second, the arm on every frame
+        const h = this.sample(p, now), pose = mine ? this.fidget(p, h.pose, now / 1000) : h.pose, off = a.pose ? gapOf(pose, a.pose) : 99;
+        if (off > (busy || mine ? 1.5 : 0.05) && (now - a.posed >= (g.small ? (mine ? 90 : 50) : 16) || !(busy || mine) || !a.pose)) {
+          a.pose = pose; a.posed = now;
+          const d = Rig.hand(a.n, pose, SKIN[a.n], b.side, `hs${p}`);
+          el.palm.innerHTML = d.shape.map((q) => `<path d="${q}"/>`).join(""); el.under.innerHTML = d.under; el.over.innerHTML = d.over;
         }
+        const where = `${f1(h.x)} ${f1(h.y)} ${h.r.toFixed(2)} ${h.lift.toFixed(3)}`;
+        if (where !== a.where || a.at !== g) {
+          a.where = where; a.at = g;
+          const arm = near(Math.atan2(h.y - s.elbow[1], h.x - s.elbow[0]) / RADS, h.r), m = 1 + h.lift * 0.05, f = m * b.flip, q = a.q, dx = (10 + h.lift * 26) * k, dy = (15 + h.lift * 46) * k;
+          shift(el.arm, h.x + dx, h.y + dy, arm, m, f, a.long, q); shift(el.palm, h.x + dx, h.y + dy, h.r, m, f, BOX.hand, q);
+          shift(el.under, h.x, h.y, h.r, m, f, BOX.hand, q);
+          shift(el.sleeve, h.x, h.y, arm, m, f, a.long, q); shift(el.over, h.x, h.y, h.r, m, f, BOX.hand, q); shift(el.cuff, h.x, h.y, arm, m, f, BOX.cuff, q);
+          el.shade.style.opacity = (0.42 - h.lift * 0.1).toFixed(2);
+        }
+        const pack = Boolean(a.rk && now >= a.rk.back && now < a.rk.end);
+        if (pack) { const [x, y] = this.grip(p, h); shift(el.pack, x, y, s.pile[2] + h.r - this.face(p, s.pile[0], s.pile[1]), 1, 1, BOX.pack, k); }
+        if (pack !== a.packed) { a.packed = pack; el.pack.style.display = pack ? "" : "none"; }
 
         // the cards they hold: leaning, so from above foreshortened, with the shadow well clear
-        const still = a.cards === a.want && !mine, fk = still ? `${a.cards}` : "";
-        if (!still || a.held !== fk || a.gen !== g) {
-          a.held = fk; a.gen = g;
-          const n = Math.ceil(a.cards - 0.001), step = Math.min(13, 82 / Math.max(1, a.cards - 1)), [x, y, axis] = s.fan, sway = mine ? Math.sin(now / 900) * 1.4 : 0;
-          const set = (inner) => [...Array(n)].map((_, i) => `<g transform="rotate(${((i - (n - 1) / 2) * (n > 1 ? Math.max(0, a.cards - 1) / (n - 1) : 0) * step).toFixed(2)}) translate(92 0) rotate(90)">${inner}</g>`).join("");
-          const fan = (X, Y, inner) => `<g transform="translate(${f1(X)} ${f1(Y)}) scale(${kh.toFixed(4)}) rotate(${f1(axis + sway)}) scale(.7 1)">${inner}</g>`;
-          const h = s.keep, P0 = Rig.POSES[a.n], [low, top] = draw(`hk${p}`, a.n, coat, { ...h, k: kh, arm: near(Math.atan2(h.y - h.elbow[1], h.x - h.elbow[0]) / RADS, h.r), pose: n ? Rig.blend(P0.wrap, P0.hold, 0.08) : P0.rest });
-          a.fan.innerHTML = `<g opacity=".34">${fan(x + 26 * kh, y + 44 * kh, set(SHADE))}</g>${low}${fan(x, y, set(HELD))}${top}`;
+        const [x, y, axis] = s.fan, count = a.cards === a.want ? a.cards : Math.round(a.cards * (g.small ? 2 : 5)) / (g.small ? 2 : 5), n = Math.ceil(count - 0.001);
+        if (count !== a.count) {
+          a.count = count;
+          const step = Math.min(13, 82 / Math.max(1, count - 1));
+          const set = (inner) => `<g transform="rotate(${axis}) scale(.7 1)">${[...Array(n)].map((_, i) => `<g transform="rotate(${((i - (n - 1) / 2) * (n > 1 ? Math.max(0, count - 1) / (n - 1) : 0) * step).toFixed(2)}) translate(92 0) rotate(90)">${inner}</g>`).join("")}</g>`;
+          el.cast.innerHTML = set(SHADE); el.cards.innerHTML = set(HELD);
         }
+        if (a.gripped !== n > 0) {
+          a.gripped = n > 0;
+          const u = s.keep, P0 = Rig.POSES[a.n];
+          [el.back.innerHTML, el.front.innerHTML] = draw(`hk${p}`, a.n, (this.teams ? PAIRS : COAT)[a.n], { ...u, k: kh, arm: near(Math.atan2(u.y - u.elbow[1], u.x - u.elbow[0]) / RADS, u.r), pose: n ? Rig.blend(P0.wrap, P0.hold, 0.08) : P0.rest });
+          a.sway = null;
+        }
+        const sway = mine ? Math.sin(now / 900) * 1.4 : 0;
+        if (sway !== a.sway) { a.sway = sway; shift(el.cards, x, y, sway, 1, 1, BOX.fan, kh); shift(el.cast, x + 26 * kh, y + 44 * kh, sway, 1, 1, BOX.fan, kh); }
       }
       if (this.spill) {
         const u = (now - this.spill.t) / this.spill.ms;
-        if (u >= 1) { this.lay(this.ground, this.suit); this.wash.innerHTML = ""; this.brim.setAttribute("r", 0); this.spill = null; }
-        else { this.brim.setAttribute("r", f1(this.spill.R * ease.io(clamp(u, 0, 1)) + 1)); live = true; }
+        if (u >= 1) { this.lay(this.ground, this.suit); this.flood.hidden = true; this.spill = null; }
+        else { this.spread(ease.io(clamp(u, 0, 1))); live = true; }
       }
-      const q = Math.max(0, this.ledS.x);
-      this.led.setAttribute("transform", `translate(${g.cx} ${f1(g.cy)}) rotate(${f1((1 - q) * -24)}) scale(${(g.mark * 1.25 * q).toFixed(4)}) translate(-50 -50)`);
-      const A = Math.max(0, this.aimS.x);
-      this.aim.setAttribute("transform", `translate(${g.cx} ${g.cy - (g.small ? 26 : 0)}) rotate(${{ 1: -90, 2: 0, 3: 90 }[this.aimAt] ?? 0}) scale(${(g.mark * A).toFixed(4)})`);
+      const q = Math.max(0, this.ledS.x), A = Math.max(0, this.aimS.x);
+      if (q !== this.ledAt || this.markAt !== g) { this.ledAt = q; shift(this.led, g.cx, g.cy, (1 - q) * -24, q, q, [-50, -50], g.mark * 1.25); }
+      if (A !== this.aimed || this.markAt !== g || this.aimAt !== this.aimedAt) { this.aimed = A; this.aimedAt = this.aimAt; shift(this.aim, g.cx, g.cy - (g.small ? 26 : 0), { 1: -90, 2: 0, 3: 90 }[this.aimAt] ?? 0, A, A, [-90, -96], g.mark); }
+      this.markAt = g;
       return live;
     }
 
