@@ -336,6 +336,18 @@ main[data-size="small"] .index { transform: scale(1.22); transform-origin: 12px 
   .classic #sfx-toggle::after { content: "Sound off"; }
   .classic #sfx-toggle[aria-pressed="true"]::after { content: "Sound on"; }
   .classic #speed-toggle::after { content: "Quick play"; }
-  @media (min-width: 641px) { .classic .app-bar .controls:has(#btn-mp) { grid-template-columns: repeat(4, 1fr); } .classic .app-bar .controls #btn-mp { grid-column: auto; } }
+  @media (min-width: 641px) { .classic .app-bar .controls:has(#btn-mp) { grid-template-columns: repeat(5, 1fr); } .classic .app-bar .controls #btn-mp { grid-column: auto; } }
   main[data-size="small"] #why-pill:empty + #hud-game { display: inline; }
+}
+
+/* ---- language and help: short on a computer, in full in the phone's menu ---- */
+:is(#lang-btn, #help-btn) .wide { display: none; }
+.classic button.ctrl-btn:is(#lang-btn, #help-btn) { padding-inline: 0.6rem; }
+@media (min-width: 1700px) { :is(#lang-btn, #help-btn) .wide { display: inline; } #lang-btn .short { display: none; } }
+@media (min-width: 641px) and (max-width: 1439px) { .classic #bot-select { max-inline-size: 150px; } }
+@media (max-width: 640px), (max-height: 480px) { :is(#lang-btn, #help-btn) .wide { display: inline; } #lang-btn .short { display: none; } }
+@media (max-width: 640px) { .classic .app-bar .controls #btn-mp { grid-column: 1 / -1; } }
+@media (min-width: 641px) and (max-width: 960px) {      /* a tablet held upright: keep the header to the lines it had */
+  .classic #theme-btn { font-size: 0; gap: 0; padding-inline: 0.55rem; }
+  .classic #lang-btn svg { display: none; }
 }

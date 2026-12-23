@@ -7,7 +7,8 @@
   <link rel="preload" href="./fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23f4e6cb'/%3E%3Cpath d='M64 0v52a12 12 0 0 1-12 12H0Z' fill='%23e23a2c'/%3E%3Cpath d='M20 7C15 15 6 18 6 26c0 6 7 8 11 4l-2 7h10l-2-7c4 4 11 2 11-4 0-8-9-11-14-19Z' fill='%2315111d'/%3E%3Cpath d='M44 58C40 51 30 47 30 39c0-6 11-8 14-1 3-7 14-5 14 1 0 8-10 12-14 19Z' fill='%23f4e6cb'/%3E%3C/svg%3E" />
   <meta name="theme-color" content="#15111d" />
-  <link rel="stylesheet" href="./theme.css?v=21a55f134e" />
+  <script src="./lang.js?v=9f1529a194"></script>
+  <link rel="stylesheet" href="./theme.css?v=0459589b60" />
   <script src="./sfx.js?v=c908b80484"></script>
   <style>
     /* ---- Universal: page layout (shared look lives in theme.css) ---- */
@@ -584,16 +585,16 @@
     }
   </style>
   <link rel="stylesheet" href="./table.css?v=dcae0e2734" />
-  <link rel="stylesheet" href="./classic.css?v=d2fc2574ce" />
+  <link rel="stylesheet" href="./classic.css?v=e6beccd553" />
   <link rel="stylesheet" href="./turf.css?v=37235e49b8" />
   <link rel="stylesheet" href="./hands.css?v=7c3761c49c" />
-  <link rel="stylesheet" href="./builder.css?v=449520f81d" />
+  <link rel="stylesheet" href="./builder.css?v=6b03b22a53" />
   <script src="./table.js?v=6020f75d96"></script>
   <script src="./scene-classic.js?v=8ed0f0c2ac"></script>
   <script src="./scene-paper.js?v=7ed6c462a2"></script>
   <script src="./scene-turf.js?v=e9fd2c5d16"></script>
   <script src="./scene-hands.js?v=ed664a58d1"></script>
-  <script src="./looks.js?v=075105f770"></script>
+  <script src="./looks.js?v=9fb7596738"></script>
   <script src="./match.js?v=540bcc8dae"></script>
 </head>
 <body class="classic">
@@ -1349,7 +1350,7 @@
       if (match.win !== 'score') d.victorySummary.headline = Match.winWords(match, ctx.pen);
       d.turnFlow.push(...Match.varyWords(gameRules).map((t) => `${t}.`));
       if (detectPowerMode(currentRules.card_power) === 'custom') d.playRules[0] = `Card ranking, best first: ${rankOrder(currentRules.card_power).map((k) => RANKS[k]).join(' ')}.`;
-      return d;
+      return Lang.deep(d);
     }
 
     function renderRulesStrip() {
@@ -1406,14 +1407,14 @@
         liveStrip = `<div class="rg-live-strip">${Looks.tint(parts.join(' · '))}</div>`;
       }
 
-      const listHtml = (items) => `<ul class="rules-list">${items.map((x) => `<li>${Looks.tint(x)}</li>`).join('')}</ul>`;
+      const listHtml = (items) => `<ul class="rules-list">${items.map((x) => `<li${Lang.now === 'en' ? '' : ' translate="no"'}>${Looks.tint(x)}</li>`).join('')}</ul>`;
       $('rules-dlg-body').innerHTML = `
         ${liveStrip}
         <div class="rg-grid">
           <section class="rg-card goal">
             <h2>${detail.victorySummary.headline}</h2>
             <p>${detail.victorySummary.goalText}</p>
-            <p class="rg-sub"><strong>Match end:</strong> ${detail.victorySummary.endCondition} · ${detail.victorySummary.modeLabel}</p>
+            <p class="rg-sub"><strong>Match end:</strong> <span>${detail.victorySummary.endCondition}</span> · <span>${detail.victorySummary.modeLabel}</span></p>
           </section>
           <section class="rg-card">
             <h2>Scoring</h2>
@@ -1582,6 +1583,13 @@
       scene = Looks.build(sceneParts, name);
       table.redress();
       if (state) renderState();
+    });
+    Lang.offer(() => {
+      renderRulesStrip();
+      renderStandings();
+      if (state) renderState();
+      setTitle(titleNow());
+      updateBuilderPreview();
     });
 
     /* The points riding on a trick's cards (tricks themselves are counted on the plaques). */
@@ -2548,7 +2556,7 @@
       const draw = ART[select.dataset.art];
       seg.className = `seg ${select.dataset.kind || ''} ${select.dataset.art === 'trump' ? 'trumps' : ''}`.trim();
       seg.setAttribute('role', 'radiogroup');
-      seg.setAttribute('aria-label', select.getAttribute('aria-label') || '');
+      seg.setAttribute('aria-label', select.dataset.name || select.getAttribute('aria-label') || '');
       const choose = (v) => {
         if (select.value === v) return;
         select.value = v;
@@ -2560,11 +2568,12 @@
         b.type = 'button';
         b.setAttribute('role', 'radio');
         b.dataset.value = opt.value;
-        b.title = opt.textContent;
-        b.setAttribute('aria-label', opt.textContent);
+        const full = Lang.source(opt);
+        b.title = full;
+        b.setAttribute('aria-label', full);
         if (opt.dataset.suit) b.innerHTML = suitSvg(Number(opt.dataset.suit));
         else {
-          const label = opt.dataset.short || opt.textContent;
+          const label = opt.dataset.short || full;
           b.innerHTML = `${draw ? draw(opt.value) : ''}${loud(select.id, opt.value)}<span>${label}</span>${opt.dataset.sub ? `<small>${opt.dataset.sub}</small>` : ''}`;
         }
         b.addEventListener('click', () => choose(opt.value));
@@ -2917,7 +2926,7 @@
       }
       const next = nextTab();
       $('btn-builder-next').hidden = !next;
-      if (next) $('btn-builder-next').innerHTML = `Next<span>:&nbsp;${next.querySelector('strong').textContent}</span>`;
+      if (next) $('btn-builder-next').innerHTML = `Next<span>:&nbsp;${Lang.source(next.querySelector('strong'))}</span>`;
       drawArms();
       const strip = $('b-tabs'), tab = $(id);
       strip.scrollLeft = tab.offsetLeft - (strip.clientWidth - tab.offsetWidth) / 2;
@@ -2959,8 +2968,16 @@
     }
     initBuilderUI();
 
+    /* A game's title is shown in the reader's language, and kept as it was unless they change it */
+    function setTitle(title) {
+      const el = $('f-title');
+      el.dataset.title = title;
+      el.value = el.dataset.shown = Lang.t(title);
+    }
+    function titleNow() { const el = $('f-title'); return el.value === el.dataset.shown ? el.dataset.title : el.value; }
+
     function populateBuilderFromRule(r) {
-      $('f-title').value = r.title || 'Custom Game';
+      setTitle(r.title || 'Custom Game');
       $('f-np').value = `${r.num_players}${r.team_mode && r.num_players === 4 ? 't' : ''}`;
       $('f-hs').value = String(r.hand_size);
       const pm = detectPowerMode(r.card_power);
@@ -3008,7 +3025,7 @@
 
       return baseRule({
         id: 'custom',
-        title: plainTitle($('f-title').value).trim().slice(0, 48) || 'My game',
+        title: plainTitle(titleNow()).trim().slice(0, 48) || 'My game',
         tagline: 'Custom rule set — R16 plays zero-shot!',
         card_val: [...painterCardVal],
         trick_val: Number($('f-trick-val').value || 0),

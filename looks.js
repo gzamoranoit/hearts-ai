@@ -71,7 +71,7 @@
   // Suits named in a line of text get their own class, so a theme can give each its colour. Takes HTML, or plain text.
   const SUITS = "♣♦♠♥";
   const tint = (html) => String(html).replace(/(?:10|[2-9JQKA])?([♣♦♠♥])\uFE0F?/g, (m, s) => `<span class="su s${SUITS.indexOf(s)}">${m}</span>`);
-  const tintText = (text) => text && `<span>${tint(String(text).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`))}</span>`;      // one box, so a flex row keeps its spacing
+  const tintText = (text) => text && `<span${window.Lang && Lang.now !== "en" ? ' translate="no"' : ""}>${tint(String(window.Lang ? Lang.t(text) : text).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`))}</span>`;      // one box, so a flex row keeps its spacing
 
   window.Looks = { tint, tintText, build, offer, current: () => THEMES[now].scene };
 })();

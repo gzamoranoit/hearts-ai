@@ -1,0 +1,59 @@
+/* =====================================================================
+   The coach: a strip between the header and the table, so it covers nothing.
+   Its height never changes with the words, so the table keeps still.
+   ===================================================================== */
+#coach {
+  position: relative; z-index: 2; flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.4rem 1.6rem;
+  height: 104px; padding: 0.7rem clamp(1rem, 3vw, 2.6rem); box-sizing: border-box; background: #fbf5e6; color: #221b18;
+  box-shadow: inset 0 4px 0 #fbf5e6, inset 0 5px 0 #b98a3c, inset 0 -4px 0 #fbf5e6, inset 0 -5px 0 #b98a3c, 0 6px 18px rgb(0 0 0 / 0.45);
+}
+#coach p { margin: 0; max-width: 58rem; font-family: var(--font-display); font-size: clamp(1.1rem, 1.55vw, 1.4rem); font-weight: 560; letter-spacing: -0.01em; line-height: 1.28; text-wrap: pretty; }
+#coach p strong { font-weight: 750; }
+#coach .su { white-space: nowrap; font-weight: 750; }
+#coach :is(.s1, .s3) { color: #b3202c; }
+#coach .coach-do { display: flex; align-items: center; gap: 0.5rem; }
+#coach button.ctrl-btn { min-height: 44px; border-color: #b89a63; background: #fffdf6; color: #221b18; box-shadow: none; white-space: nowrap; }
+#coach button.ctrl-btn:hover:not(:disabled) { background: #f1e4c4; }
+#coach button.ctrl-btn.primary { padding-inline: 1.3rem; border-color: #0e3a26; background: #1b5a3d; color: #fdf3d8; box-shadow: inset 0 0 0 2px #1b5a3d, inset 0 0 0 3px rgb(241 215 156 / 0.55); }
+#coach button.ctrl-btn.primary:hover:not(:disabled) { background: #23704c; }
+#coach button.ctrl-btn.coach-skip { border-color: transparent; background: none; color: #655542; text-decoration: underline; text-underline-offset: 3px; }
+#coach button:focus-visible { outline: 2px solid #24497f; outline-offset: 2px; }
+#coach .coach-dots { position: absolute; left: clamp(1rem, 3vw, 2.6rem); bottom: 13px; display: flex; gap: 5px; }
+#coach.lesson { padding-bottom: 1.5rem; }
+#coach .coach-dots i { width: 16px; height: 3px; background: #dcc89c; }
+#coach .coach-dots .done { background: #b98a3c; }
+#coach .coach-dots .on { background: #b3202c; }
+
+/* the cards it is talking about */
+.tc.is-hint .tc-face::after { content: ""; position: absolute; inset: 0; z-index: 3; border-radius: inherit; outline: 4px solid #e2a63c; pointer-events: none; animation: hint 1.1s ease-in-out infinite alternate; }
+@keyframes hint { from { opacity: 1; } to { opacity: 0.35; } }
+main.coached .pass-banner { visibility: hidden; }
+
+body.hands #coach { background: var(--amber); color: var(--ink-l); box-shadow: none; }
+body.hands #coach p { font-weight: 850; letter-spacing: -0.03em; font-size: clamp(1.15rem, 1.7vw, 1.55rem); line-height: 1.16; }
+body.hands #coach p strong { font-weight: 900; }
+body.hands #coach p span span, body.hands #coach .su { color: inherit; font-weight: 900; }
+body.hands #coach .su { padding: 0 0.16em; border-radius: 3px; background: var(--cream); }
+body.hands #coach .su.s0 { color: #1f6b2f; } body.hands #coach .su.s1 { color: #bf5610; } body.hands #coach .su.s2 { color: #2f3396; } body.hands #coach .su.s3 { color: #b01c33; }
+body.hands #coach button.ctrl-btn { border: 0; border-radius: 4px; background: rgb(21 17 29 / 0.14); color: var(--ink-l); font-weight: 750; box-shadow: none; }
+body.hands #coach button.ctrl-btn:hover:not(:disabled) { background: rgb(21 17 29 / 0.24); }
+body.hands #coach button.ctrl-btn.primary { background: var(--ink-l); color: var(--cream); }
+body.hands #coach button.ctrl-btn.primary:hover:not(:disabled) { background: #382c47; }
+body.hands #coach button.ctrl-btn.coach-skip { background: none; color: var(--ink-l); }
+body.hands #coach .coach-dots i { background: rgb(21 17 29 / 0.22); }
+body.hands #coach .coach-dots .done { background: rgb(21 17 29 / 0.6); }
+body.hands #coach .coach-dots .on { background: #c3271b; }
+body.hands .tc.is-hint .tc-face::after { outline: 5px solid var(--amber); }
+
+@media (max-width: 760px) {
+  #coach { grid-template-columns: minmax(0, 1fr); align-content: space-between; height: 152px; padding: 0.8rem 0.9rem 0.6rem; }
+  #coach.ask { height: 132px; }
+  #coach p, body.hands #coach p { font-size: clamp(0.94rem, 4.1vw, 1.08rem); line-height: 1.2; }
+  #coach .coach-do { justify-content: flex-end; }
+  #coach.ask .coach-do { justify-content: flex-start; }
+  #coach button.ctrl-btn { min-height: 40px; padding-block: 0; }
+  #coach .coach-dots { left: 0.9rem; bottom: 26px; }
+  #coach .coach-dots i { width: 9px; }
+  #coach.lesson { padding-bottom: 0.6rem; }
+}
+@media (prefers-reduced-motion: reduce) { .tc.is-hint .tc-face::after { animation: none; } }

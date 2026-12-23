@@ -7,12 +7,14 @@
   <link rel="preload" href="./fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23f4e6cb'/%3E%3Cpath d='M64 0v52a12 12 0 0 1-12 12H0Z' fill='%23e23a2c'/%3E%3Cpath d='M20 7C15 15 6 18 6 26c0 6 7 8 11 4l-2 7h10l-2-7c4 4 11 2 11-4 0-8-9-11-14-19Z' fill='%2315111d'/%3E%3Cpath d='M44 58C40 51 30 47 30 39c0-6 11-8 14-1 3-7 14-5 14 1 0 8-10 12-14 19Z' fill='%23f4e6cb'/%3E%3C/svg%3E" />
   <meta name="theme-color" content="#15111d" />
-  <link rel="stylesheet" href="./theme.css?v=21a55f134e" />
+  <script src="./lang.js?v=9f1529a194"></script>
+  <link rel="stylesheet" href="./theme.css?v=0459589b60" />
   <link rel="stylesheet" href="./table.css?v=dcae0e2734" />
-  <link rel="stylesheet" href="./classic.css?v=d2fc2574ce" id="look-classic" />
+  <link rel="stylesheet" href="./classic.css?v=e6beccd553" id="look-classic" />
   <link rel="stylesheet" href="./paper.css?v=1b2fc777d1" id="look-paper" />
   <link rel="stylesheet" href="./turf.css?v=37235e49b8" />
   <link rel="stylesheet" href="./hands.css?v=7c3761c49c" />
+  <link rel="stylesheet" href="./lesson.css?v=3c9c0b35b3" />
   <script>
     // The two themes people can pick are in looks.js; ?look=turf and ?look=paper show two older experiments.
     const ASKED = new URLSearchParams(location.search).get("look");
@@ -25,7 +27,8 @@
   <script src="./scene-paper.js?v=7ed6c462a2"></script>
   <script src="./scene-turf.js?v=e9fd2c5d16"></script>
   <script src="./scene-hands.js?v=ed664a58d1"></script>
-  <script src="./looks.js?v=075105f770"></script>
+  <script src="./looks.js?v=9fb7596738"></script>
+  <script src="./lesson.js?v=d7a93df4d9"></script>
   <style>
     /* ---- Classic Hearts: page layout (shared look lives in theme.css) ---- */
 
@@ -882,6 +885,7 @@
         passTo: snap.passed_to ?? null,
         myTurn,
       });
+      drawHints();
       table.tell(() => {
         announce(snap, winnerSeat);
         if (wait) scene.update(scenery);
@@ -915,12 +919,63 @@
       onLand: () => sfx("card"),
     });
 
+    /* ---- The lesson: three practice tricks, instead of the engine ---- */
+    let practice = null;
+    const engine = (path, body) => (practice ? practice.api(path, body) : api(path, body));
+    const online = () => Boolean(mp && mp.mode !== "solo");
+
+    function drawHints() {
+      mainEl.classList.toggle("coached", Boolean(practice?.talking));
+      for (const c of table.cards) c.el.classList.toggle("is-hint", Boolean(practice && c.id !== null && c.zone === "hand" && practice.marks.has(c.id)));
+    }
+    function startLesson() {
+      if (online() || !state) return;
+      runToken++;
+      busy = false;
+      selectedPass.clear();
+      const real = practice ? practice.real : state;
+      practice = null;
+      if (sfxPrev) sfxPrev.fresh = false;
+      practice = Lesson.begin({ base: () => real, stop: endLesson, again: startLesson, changed: drawHints });
+      practice.real = real;
+      practice.open();
+      render(practice.snap());
+    }
+    function closeLesson() {
+      if (!practice) return;
+      practice = null;
+      Lesson.close();
+      drawHints();
+    }
+    // Back to the game that was waiting
+    async function endLesson() {
+      if (!practice) return;
+      closeLesson();
+      const token = ++runToken;
+      busy = true;
+      selectedPass.clear();
+      const snap = await api("/api/state");
+      if (token !== runToken) return;
+      busy = false;
+      if (sfxPrev) sfxPrev.fresh = false;
+      render(snap);
+      if (snap.phase === "play" && !snap.done) await advanceBots(token);
+    }
+
     window.arenaTable = table;
     if (!OLD) Looks.offer((name) => {        // a new theme, mid-game: same cards, new room
       scene = Looks.build(sceneParts, name);
       table.redress();
       if (state) render(state, ...lastDrawn);
     });
+    Lang.offer(() => {
+      practice?.show();
+      if (state) render(state, ...lastDrawn);
+    });
+    const helpBtn = Object.assign(document.createElement("button"), { type: "button", id: "help-btn", className: "ctrl-btn", title: "How to play", innerHTML: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"><circle cx="12" cy="12" r="8.500"/><path d="M9.600 9.700a2.500 2.500 0 1 1 3.500 2.300c-.8.400-1.100.900-1.100 1.700M12 16.400v.1"/></svg><span class="wide">How to play</span>' });
+    helpBtn.setAttribute("aria-label", "How to play");
+    helpBtn.addEventListener("click", startLesson);
+    document.getElementById("lang-btn").before(helpBtn);
 
     /* ---- Quick play ---- */
     const SPEED_KEY = "trick_arena_quick_play_v1";
@@ -979,7 +1034,7 @@
     }
 
     function onTogglePassCard(cardId) {
-      if (busy || !state || state.phase !== "pass" || state.viewer_pass_submitted) return;
+      if (busy || !state || state.phase !== "pass" || state.viewer_pass_submitted || practice?.talking) return;
       sfx("select");
       if (selectedPass.has(cardId)) {
         selectedPass.delete(cardId);
@@ -991,6 +1046,7 @@
 
     async function onConfirmPass() {
       if (busy || selectedPass.size !== 3) return;
+      Lesson.dismiss();
       sfx("pass");
       const cards = Array.from(selectedPass);
       selectedPass.clear();
@@ -1002,7 +1058,7 @@
       }
       const token = ++runToken;
       busy = true;
-      const next = await api("/api/pass", { cards });
+      const next = await engine("/api/pass", { cards });
       if (token !== runToken) return;
       render(next);
       await advanceBots(token);
@@ -1032,11 +1088,11 @@
         await table.idle();
         let next;
         if (innerWidth < 640) {      // a phone takes longer to think: let it, during the pause
-          [next] = await Promise.all([api("/api/bot_step", {}), sleep(pace(330))]);
+          [next] = await Promise.all([engine("/api/bot_step", {}), sleep(pace(330))]);
         } else {
           await sleep(pace(330));
           if (token !== runToken) return;
-          next = await api("/api/bot_step", {});
+          next = await engine("/api/bot_step", {});
         }
         if (token !== runToken) return;
         if (next.trick_just_finished) {
@@ -1062,7 +1118,7 @@
       }
       const token = ++runToken;
       busy = true;
-      const next = await api("/api/play", { card: cardId });
+      const next = await engine("/api/play", { card: cardId });
       if (token !== runToken) return;
       if (next.trick_just_finished) {
         const ok = await pauseIfTrickFinished(next, token);
@@ -1075,6 +1131,7 @@
 
     async function startNewHand(resetMatch = false) {
       if (mp && mp.mode === "guest") return;
+      closeLesson();
       if (sfxPrev) sfxPrev.fresh = false; // next fresh render plays the deal sound
       if (mp && mp.mode === "host") {
         selectedPass.clear();
@@ -1103,6 +1160,8 @@
 
     async function handleMultiplayerSnapshot(snap) {
       const tok = ++mpSnapToken;
+      closeLesson();
+      Lesson.dismiss();
       busy = false;
       if (snap.hands_played === 0) shownMatchModalForHand = -1;
       if (snap.trick_just_finished && snap.last_completed_trick) {
@@ -1125,6 +1184,7 @@
 
     function renderMpLobby(lobby) {
       const inRoom = Boolean(mp && mp.mode !== "solo");
+      helpBtn.disabled = inRoom;
       mpSetupPanel.hidden = inRoom;
       mpRoomPanel.hidden = !inRoom;
       mpLeaveBtn.hidden = !inRoom;
@@ -1370,7 +1430,9 @@
     (async () => {
       const token = ++runToken;
       const snap = await api("/api/state");
+      if (token !== runToken) return;
       render(snap);
+      if (!new URLSearchParams(window.location.search).get("room")) Lesson.invite(startLesson);
       if (IS_WASM_STATIC) {
         const roomParam = new URLSearchParams(window.location.search).get("room");
         if (roomParam) {

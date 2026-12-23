@@ -735,3 +735,13 @@ dialog h1 {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 1ms !important; animation-duration: 1ms !important; }
 }
+
+/* ---- words that live in the stylesheets, in Spanish ---- */
+html[lang="es"] .tc.is-new.face-up > .tc-face::before { content: "NUEVA"; }
+html[lang="es"] .classic .end-row + .end-row::before, html[lang="es"] .b-work .end-row + .end-row::before { content: "o"; }
+html[lang="es"] .b-work .clause-list[data-glue="and"] .end-row + .end-row::before { content: "y"; }
+@media (max-width: 640px), (max-height: 480px) {
+  html[lang="es"] .classic #sfx-toggle::after { content: "Sin sonido"; }
+  html[lang="es"] .classic #sfx-toggle[aria-pressed="true"]::after { content: "Con sonido"; }
+  html[lang="es"] .classic #speed-toggle::after { content: "Juego rápido"; }
+}
