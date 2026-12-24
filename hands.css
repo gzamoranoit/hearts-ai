@@ -250,3 +250,20 @@ body.hands :is(.su, .paint-cell).s0 { color: var(--su0); } body.hands :is(.su, .
 body.hands :is(.su, .paint-cell).s2 { color: var(--su2); } body.hands :is(.su, .paint-cell).s3 { color: var(--su3); }
 body.hands .suit.s0 { fill: var(--su0); } body.hands .suit.s1 { fill: var(--su1); } body.hands .suit.s2 { fill: var(--su2); } body.hands .suit.s3 { fill: var(--su3); }
 body.hands .su { font-weight: 700; white-space: nowrap; }
+
+/* ---- habits, and things to touch (hands-life.js) ---- */
+.hands .props { position: absolute; inset: 0; }
+.hands .thing { overflow: visible; }
+.hands .thing .in { transform-box: view-box; transform-origin: center; }
+.hands .scene.air { z-index: 63; }
+.hands .smoke { transform-origin: center; }
+.hands .smack, .hands .stray { position: absolute; left: 0; top: 0; }
+.hands .smack svg { display: block; width: 100%; height: 100%; }
+.hands .stray { transform-origin: 3px 2px; }
+.hands main.over-hand { cursor: pointer; }
+.hands main.over-thing { cursor: grab; }
+.hands main.holding { cursor: grabbing; touch-action: none; }
+.hands main.knocked, .hands main.knocked * { cursor: none !important; }
+.hands .breath { position: absolute; inset: 0; }
+.hands .scene.raised { z-index: 63; }
+.hands .drink, .hands .ice { transform-origin: 0 0; }

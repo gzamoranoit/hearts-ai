@@ -49,15 +49,17 @@
     const pose5 = (a, b, d, e, t) => ({ f: [a, b, d, e], t });
     const POSES = {
       west: {
-        rake: pose5([-14, 20, 30, 14], [-3, 18, 32, 14], [8, 20, 32, 14], [22, 22, 32, 12], [-46, 16, 12, 1]),
-        wrap: pose5([-4, 14, 30, 20], [1, 12, 32, 20], [6, 14, 34, 20], [12, 16, 36, 20], [-24, 18, 14, 1]),
-        rest: pose5([-9, 16, 24, 10], [-2, 14, 26, 12], [5, 16, 28, 12], [15, 18, 26, 10], [-38, 14, 8, 1]),
-        hold: pose5([-7, 6, 12, 6], [0, 5, 12, 6], [6, 6, 14, 6], [14, 10, 16, 6], [-28, 18, 14, 1]),
-        carry: pose5([-3, 16, 24, 14], [0, 16, 26, 14], [4, 18, 28, 14], [9, 24, 34, 16], [-20, 20, 14, 1.08]),
-        play: pose5([-13, 0, 2, 0], [-3, 0, 0, 0], [7, 0, 2, 0], [20, 0, 4, 0], [-48, 10, 4, 1.02]),
-        take: pose5([-10, 30, 42, 22], [-2, 28, 44, 24], [6, 30, 44, 24], [16, 32, 42, 20], [-34, 26, 22, 1]),
-        bad: pose5([-3, 62, 86, 40], [0, 60, 88, 40], [3, 62, 86, 40], [7, 64, 84, 40], [-20, 42, 34, 0.95]),
-        good: pose5([-19, 0, 6, 0], [-5, 0, 4, 0], [11, 0, 6, 0], [30, 2, 8, 0], [-62, 6, -4, 1.04]),
+        rake: pose5([-14, 20, 30, 14], [-3, 18, 32, 14], [8, 20, 32, 14], [22, 22, 32, 12], [-46, 16, 12, 1, -40]),
+        wrap: pose5([-4, 14, 30, 20], [1, 12, 32, 20], [6, 14, 34, 20], [12, 16, 36, 20], [-24, 18, 14, 1, 0]),
+        rest: pose5([-9, 16, 24, 10], [-2, 14, 26, 12], [5, 16, 28, 12], [15, 18, 26, 10], [-38, 14, 8, 1, 0]),
+        // curled round a cigar that comes out between index and middle
+        smoke: pose5([-12, 24, 48, 22], [2, 36, 60, 30], [9, 36, 56, 28], [18, 32, 48, 22], [-33, 22, 18, 1, 5]),
+        hold: pose5([-7, 6, 12, 6], [0, 5, 12, 6], [6, 6, 14, 6], [14, 10, 16, 6], [-28, 18, 14, 1, 0]),
+        carry: pose5([-3, 16, 24, 14], [0, 16, 26, 14], [4, 18, 28, 14], [9, 24, 34, 16], [-20, 20, 14, 1.08, -34]),
+        play: pose5([-13, 0, 2, 0], [-3, 0, 0, 0], [7, 0, 2, 0], [20, 0, 4, 0], [-48, 10, 4, 1.02, -36]),
+        take: pose5([-10, 30, 42, 22], [-2, 28, 44, 24], [6, 30, 44, 24], [16, 32, 42, 20], [-34, 26, 22, 1, -30]),
+        bad: pose5([-3, 62, 86, 40], [0, 60, 88, 40], [3, 62, 86, 40], [7, 64, 84, 40], [-20, 42, 34, 0.95, 2]),
+        good: pose5([-19, 0, 6, 0], [-5, 0, 4, 0], [11, 0, 6, 0], [30, 2, 8, 0], [-62, 6, -4, 1.04, -8]),
       },
       north: {
         rake: pose5([-11, 18, 30, 14], [-2, 16, 32, 14], [7, 18, 32, 14], [18, 22, 32, 14], [-42, 16, 12, 1]),
@@ -217,7 +219,7 @@
       return this.sets.get(key);
     },
     async make(name, side, q) {
-      const P = Rig.POSES[name], poses = ["rest", "carry", "play", "good", "rake", "bad"].map((n) => P[n]);
+      const P = { ...Rig.POSES[name], ...(name === "west" && { rest: Rig.POSES.west.smoke }) }, poses = ["rest", "carry", "play", "good", "rake", "bad"].map((n) => P[n]);
       for (const [a, b] of this.ways) poses.push(Rig.blend(P[a], P[b], 0.35), Rig.blend(P[a], P[b], 0.7));
       const fine = Math.min(2, window.devicePixelRatio || 1), list = [];
       const spare = () => new Promise((go) => (window.requestIdleCallback ? requestIdleCallback(go, { timeout: 400 }) : setTimeout(go, 40)));
@@ -244,8 +246,18 @@
 
   /* ---------- things ---------- */
 
-  const dark = (inner, x = 12, y = 20) => `<g transform="translate(${x} ${y})" fill="${K}" opacity=".42">${inner}</g>`;
-  const GLASS = `<circle cx="9" cy="13" r="50" fill="${K}" opacity=".42"/><circle r="50" fill="${CS}"/><path d="M-50 0A50 50 0 0 1 35-35L-35 35A50 50 0 0 1-50 0Z" fill="${CR}"/><circle r="40" fill="${DO}"/><path d="M-28-28A40 40 0 0 1 40 0L-14 37A40 40 0 0 1-28-28Z" fill="${O}"/><g transform="rotate(20)"><path d="M-24-20L-2-26L6-6L-16 2Z" fill="#fff6df"/><path d="M-16 2L6-6L2 4L-14 12Z" fill="${CS}"/></g><g transform="rotate(-24)"><path d="M-2 2L18-2L22 16L2 20Z" fill="#fff6df"/><path d="M2 20L22 16L16 24L4 27Z" fill="${CS}"/></g>`;
+  const dark = (inner, x = 12, y = 20) => `<g class="sh" data-x="${x}" data-y="${y}" transform="translate(${x} ${y})" fill="${K}" opacity=".42">${inner}</g>`;
+  /* A tumbler from straight above, measured from a photograph: a thick clear wall you see the cloth through, the drink
+     well inside it, five blunt lumps of ice packed round a dark middle, and amber light thrown into the shadow. */
+  const LUMPS = [[-19, -7, 29, 25, -14, 0], [8, -25, 21, 20, 18, 0], [25, -7, 19, 21, 34, 0], [-12, 20, 19, 18, 30, 0], [11, 12, 30, 27, -24, 1]];
+  const lump = ([x, y, w, h, r, lit]) => { const a = w / 2, b = h / 2, d = `M${-a * 0.72} ${-b}Q0 ${-b * 1.12} ${a * 0.7} ${-b * 0.96}Q${a} ${-b * 0.9} ${a * 0.98} ${-b * 0.6}Q${a * 1.08} 0 ${a * 0.94} ${b * 0.66}Q${a * 0.9} ${b} ${a * 0.55} ${b * 0.98}Q0 ${b * 1.1} ${-a * 0.66} ${b * 0.95}Q${-a} ${b * 0.9} ${-a * 0.97} ${b * 0.5}Q${-a * 1.08} 0 ${-a * 0.96} ${-b * 0.6}Q${-a * 0.94} ${-b} ${-a * 0.72} ${-b}Z`;
+    return `<g transform="translate(${x} ${y}) rotate(${r})"><path d="${d}" transform="translate(1.500 2.500)" fill="#5e2a0c" opacity=".6"/><path d="${d}" fill="${lit ? "#ffd98f" : "#e9ab5c"}"/><path d="${d}" transform="translate(${-a * 0.1} ${-b * 0.12}) scale(.74)" fill="${lit ? "#fff3d2" : "#f7cf8e"}"/><path d="M${-a * 0.55} ${b * 0.3}L${-a * 0.5} ${-b * 0.5}Q${-a * 0.45} ${-b * 0.66} ${-a * 0.2} ${-b * 0.66}H${a * 0.25}" fill="none" stroke="#fffaf0" stroke-width="2" stroke-linecap="round" opacity="${lit ? 1 : 0.75}"/></g>`; };
+  const GLASS = `<circle cx="10" cy="15" r="50" fill="${K}" opacity=".42"/><path d="M47.300 19.100A51 51 0 0 1 1.800 51Q46.500 66.600 47.300 19.100Z" fill="#c9822f" opacity=".75"/><path d="M41.800 29.300A51 51 0 0 1 15.800 48.500Q37.200 54.400 41.800 29.300Z" fill="#ffc766" opacity=".9"/>
+    <circle r="50" fill="#dff0e4" opacity=".26"/><circle r="48.500" fill="none" stroke="#f7f1df" stroke-width="3"/><circle r="41" fill="none" stroke="#f7f1df" stroke-width="1.500" opacity=".5"/>
+    <g stroke="#f7f1df" stroke-width="2" stroke-linecap="round" opacity=".55">${[...Array(20)].map((_, i) => `<path d="M42.500 0H46" transform="rotate(${i * 18})"/>`).join("")}</g>
+    <path d="M-39.400 22.800A45.500 45.500 0 0 1-41.200-19.200" fill="none" stroke="${K}" stroke-width="5" opacity=".28"/>
+    <g class="drink"><circle r="39.500" fill="#6b300f"/><circle r="38" fill="#b4621b"/><path d="M38 0A38 38 0 0 1-22 31C-4 34 24 24 27-27A38 38 0 0 1 38 0Z" fill="#f2a33a"/><g class="ice">${LUMPS.map(lump).join("")}</g><path d="M33 11A35 35 0 0 1 8 34" fill="none" stroke="#ffe2a0" stroke-width="2.500" stroke-linecap="round"/></g>
+    <path d="M-39-24A46 46 0 0 1-15-43.500" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M-8-45.300A46 46 0 0 1-3-45.900" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M43.500 15A46 46 0 0 1 25 38.600" fill="none" stroke="#ffc766" stroke-width="4" stroke-linecap="round"/>`;
   const WATCH = `${dark(`<circle r="37"/>`, 6, 9)}<path d="M-2 38C-8 74-52 66-74 92C-92 114-128 108-150 128" fill="none" stroke="#b97a26" stroke-width="7" stroke-dasharray="9 5"/><circle r="37" fill="#b97a26"/><path d="M-37 0A37 37 0 0 1 26-26L-26 26A37 37 0 0 1-37 0Z" fill="${GOLD}"/><circle r="29" fill="${CREAM}"/>${[...Array(12)].map((_, i) => `<path d="M0-26V-21" stroke="${INK}" stroke-width="${i % 3 ? 1.500 : 4}" transform="rotate(${i * 30})"/>`).join("")}<path d="M0 2V-17M0 0L12 8" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><circle r="3.500" fill="${RED2}"/>`;
   const SPECS = `${dark(`<ellipse rx="30" ry="25"/><ellipse cx="76" rx="30" ry="25"/>`, 6, 9)}<path d="M-30-4L-46 34M106-4L120 34" stroke="${CREAM}" stroke-width="5" stroke-linecap="round"/><path d="M28-6Q38-14 48-6" fill="none" stroke="${CREAM}" stroke-width="6"/>${[0, 76].map((x) => `<g transform="translate(${x})"><ellipse rx="30" ry="25" fill="#0d3a40" stroke="${CREAM}" stroke-width="5.500"/><path d="M-20-10L-6-20L-18 12L-24 4Z" fill="#79c0b4"/></g>`).join("")}`;
   const LIPSTICK = `${dark(`<rect x="-62" y="-13" width="118" height="26" rx="5"/>`, 5, 9)}<rect x="2" y="-13" width="54" height="26" rx="4" fill="${INK}"/><rect x="2" y="-13" width="54" height="9" rx="4" fill="#4a3d63"/><rect x="-22" y="-11" width="26" height="22" fill="${GOLD}"/><rect x="-22" y="-11" width="26" height="7" fill="#ffd38a"/><path d="M-22-9H-46C-58-9-62 4-52 9H-22Z" fill="${RED2}"/><path d="M-22-9H-46C-54-9-58-3-57 1H-22Z" fill="#ff7a63"/>`;
@@ -334,9 +346,9 @@
       main.insertAdjacentHTML("afterbegin", `
         <div class="scene room" aria-hidden="true"><svg class="full cloth"></svg><canvas class="full ground2" hidden></canvas><div class="flood" hidden><svg class="full wash"></svg><canvas class="full wash wash2" hidden></canvas></div>
           <svg class="limb led" viewBox="0 0 100 100"><path/></svg><svg class="limb aim" viewBox="-90 -96 180 162"><path d="M-46 24V-8H-86L0-92L86-8H46V24Q46 62 0 62Q-46 62-46 24Z"/></svg>
-          <svg class="full"><g class="props"></g>${each("g", "won")}</svg></div>
-        <div class="scene below" aria-hidden="true">${each("div", "low", `<div class="shade">${pic("arm")}${pic("palm")}${print("palm2")}</div>${pic("under")}${print("under2")}${pic("pack")}`)}</div>
-        <div class="scene above" aria-hidden="true">${each("div", "top", pic("sleeve") + pic("over") + print("over2") + pic("cuff"))}</div>
+          <div class="props"></div><svg class="full">${each("g", "won")}</svg></div>
+        <div class="scene below" aria-hidden="true">${each("div", "low", `<div class="shade">${pic("arm")}${pic("palm")}${print("palm2")}${pic("stub")}</div>${pic("under")}${print("under2")}${pic("pack")}`)}</div>
+        <div class="scene above" aria-hidden="true">${each("div", "top", pic("sleeve") + pic("cigar") + pic("over") + print("over2") + pic("cuff"))}</div>
         <div class="scene held" aria-hidden="true">${each("div", "fan", pic("cast") + pic("back") + pic("cards") + pic("front"))}</div>
         <div class="pop" aria-hidden="true"></div>`);
       const q = (s) => main.querySelector(s);
@@ -354,6 +366,7 @@
       this.lead = null;          // a suit led, whose card has not come down yet
       this.spill = null;         // the new colour, running out over the old one
       this.view = null; this.g = null; this.raf = 0; this.next = 0;
+      this.live();               // habits, and things to touch: hands-life.js
     }
 
     get tempo() { return (window.arenaTable?.tempo || 1) * (this.g?.small ? 0.86 : 1); }      // less way to go on a phone
@@ -473,9 +486,8 @@
       this.spill = null;
       this.flood.hidden = true;
       this.lay(this.ground, this.suit);
-      const thing = (x, y, r, s) => `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${r}) scale(${k.toFixed(3)})">${s}</g>`;
-      this.props.innerHTML = small ? "" : `<g class="glass">${thing(338 * k, Y(268), 0, GLASS)}</g>${thing(w - 330 * k, Y(286), -24, LIPSTICK)}${north ? thing(N(684), 92 * k, -6, SPECS) : ""}${side > 410 * k ? thing(350 * k, Y(702), 0, WATCH) : ""}`;
-      this.glass = this.props.querySelector(".glass");
+      this.setThings(small ? [] : [["glass", GLASS, 1, 338 * k, Y(268), 0], ["tray", null, 1, 412 * k, Y(392), 0], ["lipstick", LIPSTICK, 3, w - 330 * k, Y(286), -24],
+        ...(north ? [["specs", SPECS, 2, N(684), 92 * k, -6]] : []), ...(side > 410 * k ? [["watch", WATCH, 0, 350 * k, Y(702), 0]] : [])]);
       g.mark = Math.min(w * (small ? 0.0026 : 0.0019), S * 0.0034);
       for (const p of [1, 2, 3]) {        // a new shape of table: everybody back to their places
         const a = this.who[p];
@@ -491,7 +503,7 @@
 
     /* ---------- where a hand is ---------- */
 
-    at(p, t, x, y, r, lift, pose, e = "io") { return { t, x, y, r, lift, pose: typeof pose === "string" ? Rig.POSES[NAME[p]][pose] : pose, e }; }
+    at(p, t, x, y, r, lift, pose, e = "io") { if (p === 1 && pose === "rest") pose = "smoke"; return { t, x, y, r, lift, pose: typeof pose === "string" ? Rig.POSES[NAME[p]][pose] : pose, e }; }
 
     // where the wrist goes so that the grip lands on X,Y
     // how far from the wrist a card is held; on a phone West and East, half out of the picture, hold it deeper
@@ -517,6 +529,7 @@
     begin(p, now, after = 0) {
       const a = this.who[p], t = Math.max(now, after, a.rk && now < a.rk.off ? a.rk.off : 0), h = this.sample(p, t);
       if (a.rk) a.rk.end = Math.min(a.rk.end, t);
+      this.letGo(p, t);
       a.keys = [...a.keys.filter((q) => q.t < t && q.t > now - 3000), { ...h, t, e: "io" }];
       return t;
     }
@@ -615,7 +628,8 @@
     show(p, key, t) {
       const a = this.who[p], { home } = this.g.seat[p];
       if (!a.mood) return;
-      key(t + 0.12, home, 0, a.mood, "out"); key(t + 0.65, home, 0, a.mood); key(t + 0.9, home, 0, "rest");
+      if (a.mood === "bad") this.sulk(p, key, t);
+      else { key(t + 0.12, home, 0, a.mood, "out"); key(t + 0.65, home, 0, a.mood); key(t + 0.9, home, 0, "rest"); }
       a.mood = null;
     }
 
@@ -640,12 +654,7 @@
     }
 
     // ms until every hand has finished what it is doing
-    still() { return this.g ? Math.max(0, ...this.players.filter(Boolean).map((p) => this.who[p].keys.at(-1).t - performance.now())) : 0; }
-
-    jolt() {
-      const amp = 4 * this.g.k;
-      this.glass?.animate([0, 1, -0.7, 0.4, 0].map((v) => ({ transform: `translate(${v * amp}px, ${-Math.abs(v) * amp}px)` })), { duration: 260, easing: "ease-out" });
-    }
+    still() { this.hush(); return this.g ? Math.max(0, ...this.players.filter(Boolean).map((p) => this.who[p].keys.at(-1).t - performance.now())) : 0; }
 
     /* ---------- what the game says ---------- */
 
@@ -728,7 +737,7 @@
     // Waiting for their turn hands lie still; on it, each fidgets in their own way.
     fidget(p, pose, s) {
       pose = { f: pose.f.map((q) => [...q]), t: pose.t };
-      if (p === 1) pose.f.forEach((q, i) => { const w = Math.max(0, Math.sin(s * 9 + i * 0.95)) * (Math.sin(s * 1.5) > -0.2 ? 1 : 0); q[1] -= w * 20; q[2] -= w * 12; });
+      if (p === 1) pose.f.forEach((q, i) => { if (i < 2) return; const w = Math.max(0, Math.sin(s * 9 + i * 0.95)) * (Math.sin(s * 1.5) > -0.2 ? 1 : 0); q[1] -= w * 24; q[2] -= w * 16; });
       if (p === 2) { const w = Math.max(0, Math.sin(s * 5)) ** 6; pose.f[0][1] -= w * 24; pose.f[0][2] -= w * 14; }
       if (p === 3) pose.f.forEach((q, i) => { const w = Math.sin(s * 2.1 - i * 0.7); q[1] -= w * 7; q[0] += w * (i - 1) * 1.2; });
       return pose;
@@ -743,6 +752,7 @@
       for (const e of [el.palm, el.under, el.over]) fit(e, BOX.hand, q);
       fit(el.cuff, BOX.cuff, q);
       el.sleeve.innerHTML = v.svg; el.cuff.innerHTML = v.cuff; el.arm.innerHTML = `<path d="${v.shape}"/>`;
+      if (p === 1) this.light(el, q);
       fit(el.pack, BOX.pack, k);
       el.pack.innerHTML = [0, 1, 2].map((i) => `<g transform="translate(${i * 3} ${-i * 3}) rotate(${i * 2})">${BACK}</g>`).join("");
       el.pack.style.display = "none";
@@ -792,8 +802,9 @@
           if (here) this.measureArm(p, (this.teams ? PAIRS : COAT)[a.n]); else a.won.innerHTML = "";
         }
         if (!here) continue;
-        const b = BUILD[a.n], busy = a.keys[a.keys.length - 1].t > now, mine = !busy && this.view?.turn === p && !calm.matches;
+        const b = BUILD[a.n], busy = a.keys[a.keys.length - 1].t > now, mine = !busy && !calm.matches && (this.view?.turn === p || a.drum > now);
         live = live || busy || mine;
+        if (a.up && !busy) this.lower(p);
 
         // the tricks they have won
         if (a.rk && now >= a.rk.end) a.rk = null;
@@ -813,7 +824,7 @@
         } else {
           const pose = mine ? this.fidget(p, h.pose, now / 1000) : h.pose, off = a.pose ? gapOf(pose, a.pose) : 99;
           if (off > (busy || mine ? 1.5 : 0.05) && (now - a.posed >= (g.small ? (mine ? 90 : 50) : 16) || !(busy || mine) || !a.pose)) {
-            a.pose = pose; a.posed = now;
+            a.pose = pose; a.posed = now; if (p === 1) a.where = "";      // the cigar sits between the fingers
             const d = Rig.hand(a.n, pose, SKIN[a.n], b.side, `hs${p}`);
             el.palm.innerHTML = d.shape.map((q) => `<path d="${q}"/>`).join(""); el.under.innerHTML = d.under; el.over.innerHTML = d.over;
           }
@@ -825,9 +836,10 @@
           const flat = a.set ? "2" : "", put = (part, X, Y) => shift(el[part + flat], X, Y, h.r, m, f, a.set ? Poses.box[part] : BOX.hand, q);
           shift(el.arm, h.x + dx, h.y + dy, arm, m, f, a.long, q); put("palm", h.x + dx, h.y + dy);
           put("under", h.x, h.y); put("over", h.x, h.y);
+          if (p === 1) this.smoker(a, h, a.set ? a.frame.pose : a.pose, m, dx, dy);
           shift(el.sleeve, h.x, h.y, arm, m, f, a.long, q); shift(el.cuff, h.x, h.y, arm, m, f, BOX.cuff, q);
           const dim = (0.42 - h.lift * 0.1).toFixed(2);
-          if (dim !== a.dim) { a.dim = dim; el.arm.style.opacity = el.palm.style.opacity = el.palm2.style.opacity = dim; }
+          if (dim !== a.dim) { a.dim = dim; el.arm.style.opacity = el.palm.style.opacity = el.palm2.style.opacity = el.stub.style.opacity = dim; }
         }
         const pack = Boolean(a.rk && now >= a.rk.back && now < a.rk.end);
         if (pack) { const [x, y] = this.grip(p, h); shift(el.pack, x, y, s.pile[2] + h.r - this.face(p, s.pile[0], s.pile[1]), 1, 1, BOX.pack, k); }
@@ -855,6 +867,7 @@
         if (u >= 1) { this.lay(this.ground, this.suit); this.flood.hidden = true; this.spill = null; }
         else { this.spread(ease.io(clamp(u, 0, 1))); live = true; }
       }
+      live = this.moveThings(now) || live;
       const q = Math.max(0, this.ledS.x), A = Math.max(0, this.aimS.x);
       if (q !== this.ledAt || this.markAt !== g) { this.ledAt = q; shift(this.led, g.cx, g.cy, (1 - q) * -24, q, q, [-50, -50], g.mark * 1.25); }
       if (A !== this.aimed || this.markAt !== g || this.aimAt !== this.aimedAt) { this.aimed = A; this.aimedAt = this.aimAt; shift(this.aim, g.cx, g.cy - (g.small ? 26 : 0), { 1: -90, 2: 0, 3: 90 }[this.aimAt] ?? 0, A, A, [-90, -96], g.mark); }
@@ -901,5 +914,6 @@
     }
   }
 
+  HandsScene.kit = { Rig, BUILD, NAME, WHO: Rig.WHO, fit, shift, turn, near, ease, clamp, calm, dark, K, CR, CS, INK, CREAM, GOLD, RED2 };
   window.HandsScene = HandsScene;
 })();
