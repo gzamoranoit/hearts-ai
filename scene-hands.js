@@ -619,6 +619,29 @@
       a.mood = null;
     }
 
+    /* Somebody is about to shoot the moon (moments.js draws the gun). Their hand slips off the table to fetch it;
+       the others see it, throw up their fingers, and are gone. With nobody shooting: everyone back to their places. */
+    panic(from, { gun = 1000, rate = 1, back = 2500, each = null } = {}) {
+      if (!this.g || calm.matches) return;
+      const now = performance.now(), { k, small } = this.g;
+      for (const p of this.players.filter(Boolean)) {
+        const { home, elbow } = this.g.seat[p], T = this.begin(p, now), d = Math.hypot(elbow[0] - home[0], elbow[1] - home[1]) || 1, u = [(elbow[0] - home[0]) / d, (elbow[1] - home[1]) / d], gone = Math.min(620, (d / k) * (small ? 0.6 : 0.76)), from0 = this.sample(p, T);      // never past the elbow
+        const key = (ms, q, lift, pose, e, r = 0) => this.who[p].keys.push(this.at(p, T + ms / rate, home[0] + u[0] * q * k, home[1] + u[1] * q * k, home[2] + r, lift, pose, e));
+        if (from === null) { this.who[p].keys = [from0]; key(180 + p * 60, gone * 0.5, 0.2, "rest"); key(470 + p * 60, 0, 0, "rest", "out"); continue; }
+        if (p === from) {      // it lies still, and then it slides away
+          key(170, 0, 0, "rest"); key(900, gone, 0, "rest"); key(back + 200, gone, 0, "rest"); key(back + 620, 0, 0, "rest");
+          continue;
+        }
+        const t0 = each ? each[p] : gun + p * 34, far = small ? 14 : 34;
+        key(t0, 0, 0, "rest"); key(t0 + 260, far, 1, "good");
+        key(t0 + 1150, gone, 0.6, "good", "io"); key(back + 200, gone, 0, "rest"); key(back + 520, 0, 0, "rest");
+      }
+      this.wake();
+    }
+
+    // ms until every hand has finished what it is doing
+    still() { return this.g ? Math.max(0, ...this.players.filter(Boolean).map((p) => this.who[p].keys.at(-1).t - performance.now())) : 0; }
+
     jolt() {
       const amp = 4 * this.g.k;
       this.glass?.animate([0, 1, -0.7, 0.4, 0].map((v) => ({ transform: `translate(${v * amp}px, ${-Math.abs(v) * amp}px)` })), { duration: 260, easing: "ease-out" });
@@ -857,6 +880,14 @@
       const z = size * 1.15, back = card ? `<g transform="rotate(${turn}) scale(${z}) translate(${n === "north" ? 150 : 140} 0) rotate(82) scale(.84)"><rect x="-50" y="-66" width="116" height="162" rx="8" fill="${K}" opacity=".4"/><rect x="-58" y="-81" width="116" height="162" rx="8" fill="${CREAM}"/><rect x="-50" y="-73" width="100" height="146" rx="4" fill="${DR}"/><path d="M0-52L34 0L0 52L-34 0Z" fill="none" stroke="${CREAM}" stroke-width="6"/><path d="M0-24L16 0L0 24L-16 0Z" fill="${O}"/></g>` : "";
       return `<svg class="b-arm" data-p="${p}" width="1" height="1" aria-hidden="true">${under}${back}${over}</svg>`;
     }
+
+    // The same arm in two pieces, for something to go between: [behind, in front]. And how far from the wrist it is held.
+    static limbs(p, { turn = 0, arm = turn, size = 1, pose = "rest", fist = false } = {}) {
+      const n = NAME[p];
+      return draw(`ha${++ids}`, n, COAT[n], { x: 0, y: 0, r: turn, arm, k: size, flip: BUILD[n].flip, side: BUILD[n].side, pose: fist ? POSE.J : Rig.POSES[n][pose] });
+    }
+    static scale(p) { return BUILD[NAME[p]].z; }
+    static hold(p) { return BUILD[NAME[p]].hold * BUILD[NAME[p]].z; }
 
     // A page that knows its rules sends card.tag; without one these are Hearts cards.
     card(card) {

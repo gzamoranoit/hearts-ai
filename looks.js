@@ -17,7 +17,7 @@
 
   const asked = new URLSearchParams(location.search).get("look");
   if (THEMES[asked]) keep(asked);
-  let now = THEMES[asked] ? asked : THEMES[read()] ? read() : "classic";
+  let now = THEMES[asked] ? asked : THEMES[read()] ? read() : "hands";      // for whoever has not chosen
   let owned = [];
 
   // Put up the scenery. Whatever the last theme added to the page comes down first.

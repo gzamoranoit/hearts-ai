@@ -1,6 +1,6 @@
 /* =====================================================================
    Trick-Taking Arena — sound effects
-   Three recorded clips from Kenney's CC0 "Casino Audio" pack
+   Recorded clips: cards from Kenney's CC0 "Casino Audio" pack, and two for the moon
    (see sfx/LICENSE.txt), played through the Web Audio API.
    Shared by index.html and universal.html.
 
@@ -18,8 +18,8 @@
   const BASE = new URL("./sfx/", document.currentScript?.src || location.href);
   const MASTER = 0.9;
 
-  // Only three sounds: everything else the pages ask for stays silent.
-  const CLIPS = { place: ["card-place"], deal: ["card-deal"], shuffle: ["shuffle"] };
+  // Three sounds of cards, and two for shooting the moon (moments.js): everything else the pages ask for stays silent.
+  const CLIPS = { place: ["card-place"], deal: ["card-deal"], shuffle: ["shuffle"], gunshot: ["gunshot"], moonbreak: ["moon-break"] };
 
   let ctx = null;
   let master = null;
@@ -50,7 +50,7 @@
     }
   }
 
-  // ~20 KB of clips: prefetch quietly once the page has settled.
+  // ~70 KB of clips: prefetch quietly once the page has settled.
   const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 1200));
   if (document.readyState === "complete") idle(fetchAll);
   else window.addEventListener("load", () => idle(fetchAll), { once: true });
@@ -109,6 +109,9 @@
     deal: (t) => { for (let i = 0; i < 5; i++) clip(t, "deal", { at: i * 0.085 }); },
     // "roll random rules" in the builder
     shuffle: (t) => clip(t, "shuffle"),
+    // somebody shoots the moon, and hits it
+    gunshot: (t) => clip(t, "gunshot"),
+    moonbreak: (t) => clip(t, "moonbreak"),
   };
 
   /* Throttle identical sounds so bursts (e.g. re-renders) don't stack. */

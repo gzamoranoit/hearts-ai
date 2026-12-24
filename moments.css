@@ -1,0 +1,42 @@
+/* Signature moments (moments.js). Under your own cards, except the moon, which stops everything. */
+.mo { position: absolute; inset: 0; z-index: 95; overflow: hidden; pointer-events: none; }
+.mo.over { z-index: 400; }
+.mo.front { z-index: 30; }
+.mo-w { position: absolute; inset: 0; pointer-events: none; }
+.mo-p { position: absolute; will-change: transform; }
+.mo-p > b { position: absolute; left: 0; top: 0; translate: -50% -50%; width: max-content; font-family: var(--font-display); font-weight: 900; line-height: 0.92; letter-spacing: -0.05em; text-align: center; text-wrap: balance; }
+.mo-p > b.mo-price { -webkit-text-stroke: 0.2em #15111d; paint-order: stroke fill; letter-spacing: -0.07em; }
+.mo-arm svg { position: absolute; left: 0; top: 0; overflow: visible; }
+.mo-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.mo-card { --paper: #f4e6cb; position: absolute; inset: 0; border-radius: 6%; box-shadow: 0.7rem 1rem 0 rgb(11 8 16 / 0.35); }
+.mo-card > svg { display: block; width: 100%; height: 100%; border-radius: 6%; }
+.mo-band, .mo-bow { position: absolute; inset: 0; }
+.mo-ring { border-radius: 50%; }
+.mo-p > b.mo-line { max-width: none !important; white-space: nowrap; }
+.mo-p > b.mo-ink { -webkit-text-stroke: 0.16em #0e0b1a; paint-order: stroke fill; }
+.mo-shade { border-radius: 9px; background: #0b0810; }
+.mo-bullet i { position: absolute; right: 70%; height: 9%; translate: 0 -50%; border-radius: 99px 0 0 99px; background: #f4e6cb; }
+/* The moon's camera moves the whole table: keep it painted once, at its own size, however near it comes. */
+body.hands main { will-change: transform; }
+.mo-print { position: absolute; display: block; }
+
+/* The switch for them, next to Theme: a burst, struck through when off. Hidden where they never play. */
+#moments-btn .wide { display: none; }
+.classic button.ctrl-btn#moments-btn { padding-inline: 0.6rem; }
+#moments-btn[aria-pressed="true"] .off { display: none; }
+#moments-btn[aria-pressed="false"] svg { opacity: 0.6; }
+body:not(.hands) #moments-btn { display: none !important; }
+@media (prefers-reduced-motion: reduce) { #moments-btn { display: none !important; } }
+@media (max-width: 640px), (max-height: 480px) {
+  #moments-btn .wide { display: inline; }
+  @media (prefers-reduced-motion: no-preference) { body.classic.hands .app-bar .controls:has(#moments-btn) #theme-btn { grid-column: auto; } }
+}
+/* Room for the switch, so the header keeps to one line on a laptop. */
+@media (min-width: 961px) and (max-width: 1535px) and (min-height: 481px) {
+  body.classic.hands #bot-select { max-inline-size: 150px; }
+  body.classic.hands .app-bar:has(#moments-btn) #theme-btn { font-size: 0; gap: 0; padding-inline: 0.6rem; }
+}
+@media (min-width: 961px) and (max-width: 1365px) and (min-height: 481px) {
+  body.classic.hands #bot-select { max-inline-size: 128px; }
+  body.classic.hands .app-bar:has(#moments-btn) :is(#mp-btn, #new-match-btn) { padding-inline: 0.6rem; }
+}

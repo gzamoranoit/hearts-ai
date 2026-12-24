@@ -7,7 +7,7 @@
   <link rel="preload" href="./fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23f4e6cb'/%3E%3Cpath d='M64 0v52a12 12 0 0 1-12 12H0Z' fill='%23e23a2c'/%3E%3Cpath d='M20 7C15 15 6 18 6 26c0 6 7 8 11 4l-2 7h10l-2-7c4 4 11 2 11-4 0-8-9-11-14-19Z' fill='%2315111d'/%3E%3Cpath d='M44 58C40 51 30 47 30 39c0-6 11-8 14-1 3-7 14-5 14 1 0 8-10 12-14 19Z' fill='%23f4e6cb'/%3E%3C/svg%3E" />
   <meta name="theme-color" content="#15111d" />
-  <script src="./lang.js?v=9f1529a194"></script>
+  <script src="./lang.js?v=77e65d777f"></script>
   <link rel="stylesheet" href="./theme.css?v=0459589b60" />
   <link rel="stylesheet" href="./table.css?v=dcae0e2734" />
   <link rel="stylesheet" href="./classic.css?v=e6beccd553" id="look-classic" />
@@ -15,20 +15,22 @@
   <link rel="stylesheet" href="./turf.css?v=37235e49b8" />
   <link rel="stylesheet" href="./hands.css?v=7c3761c49c" />
   <link rel="stylesheet" href="./lesson.css?v=3c9c0b35b3" />
+  <link rel="stylesheet" href="./moments.css?v=e963185080" />
   <script>
     // The two themes people can pick are in looks.js; ?look=turf and ?look=paper show two older experiments.
     const ASKED = new URLSearchParams(location.search).get("look");
     const LOOK = ["turf", "paper"].includes(ASKED) ? ASKED : null;
     document.getElementById(LOOK === "paper" ? "look-classic" : "look-paper").disabled = true;
   </script>
-  <script src="./sfx.js?v=c908b80484"></script>
+  <script src="./sfx.js?v=fabf766135"></script>
   <script src="./table.js?v=6020f75d96"></script>
   <script src="./scene-classic.js?v=8ed0f0c2ac"></script>
   <script src="./scene-paper.js?v=7ed6c462a2"></script>
   <script src="./scene-turf.js?v=e9fd2c5d16"></script>
-  <script src="./scene-hands.js?v=ed664a58d1"></script>
-  <script src="./looks.js?v=9fb7596738"></script>
+  <script src="./scene-hands.js?v=8fae093792"></script>
+  <script src="./looks.js?v=10e76f3024"></script>
   <script src="./lesson.js?v=d7a93df4d9"></script>
+  <script src="./moments.js?v=cfbd7d8577"></script>
   <style>
     /* ---- Classic Hearts: page layout (shared look lives in theme.css) ---- */
 
@@ -930,6 +932,7 @@
     }
     function startLesson() {
       if (online() || !state) return;
+      Moments.stop();
       runToken++;
       busy = false;
       selectedPass.clear();
@@ -964,6 +967,7 @@
 
     window.arenaTable = table;
     if (!OLD) Looks.offer((name) => {        // a new theme, mid-game: same cards, new room
+      Moments.stop();
       scene = Looks.build(sceneParts, name);
       table.redress();
       if (state) render(state, ...lastDrawn);
@@ -976,6 +980,26 @@
     helpBtn.setAttribute("aria-label", "How to play");
     helpBtn.addEventListener("click", startLesson);
     document.getElementById("lang-btn").before(helpBtn);
+
+    /* ---- The big animations (moments.js): on unless switched off. Only one theme has them, so only it shows the switch. ---- */
+    const MOMENTS_KEY = "trick_arena_moments_v1";
+    const momentsBtn = Object.assign(document.createElement("button"), { type: "button", id: "moments-btn", className: "ctrl-btn", innerHTML: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500l2 5.300 5-2.300-2.300 5 5.300 2-5.300 2 2.300 5-5-2.300-2 5.300-2-5.300-5 2.300 2.300-5-5.300-2 5.300-2-2.300-5 5 2.300Z" fill="currentColor"/><path class="off" d="M4 20L20 4" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/></svg><span class="wide"></span>' });
+    let moments = true;
+    function setMoments(v) {
+      moments = v;
+      if (!v) Moments.stop();
+      momentsBtn.setAttribute("aria-pressed", String(v));
+      momentsBtn.setAttribute("aria-label", "Big animations");
+      momentsBtn.title = `Big animations: ${v ? "on" : "off"}`;
+      momentsBtn.querySelector(".wide").textContent = `Animations ${v ? "on" : "off"}`;
+    }
+    try { moments = localStorage.getItem(MOMENTS_KEY) !== "0"; } catch {}
+    setMoments(moments);
+    momentsBtn.addEventListener("click", () => {
+      setMoments(!moments);
+      try { localStorage.setItem(MOMENTS_KEY, moments ? "1" : "0"); } catch {}
+    });
+    document.getElementById("theme-btn")?.after(momentsBtn);
 
     /* ---- Quick play ---- */
     const SPEED_KEY = "trick_arena_quick_play_v1";
@@ -1064,13 +1088,30 @@
       await advanceBots(token);
     }
 
+    // A moment worth stopping for? Read the trick first; the table is cleared while it is out of sight.
+    async function signature(snap, current) {
+      const what = Moments.of(practice ? { ...snap, scores: snap.scores.map((n) => n || 1) } : snap);      // in the lesson the rest of the hand is imagined
+      if (!what || !moments || !document.body.classList.contains("hands") || (quick && what.kind !== "moon")) return null;
+      const asked = performance.now();
+      await sleep(Math.min(900, scene.still?.() || 0));      // every hand back in its place first
+      if (!current()) return null;
+      const show = Moments.play(what, { after: Math.max(pace(220), pace(380) - (performance.now() - asked)), main: mainEl, height: scene.g?.S || mainEl.clientHeight, names: snap.names.map(shortName), quick, onHit: (sound = "card") => sfx(sound) });
+      await (innerWidth < 640 ? show?.done : show?.covered);      // a phone does one thing at a time
+      if (!show) await sleep(pace(380));
+      if (!current()) return null;
+      return show;
+    }
+
     async function pauseIfTrickFinished(snap, token) {
       if (snap.trick_just_finished && snap.last_completed_trick) {
         render(snap, snap.last_completed_trick, snap.last_trick_winner);
         await table.landed();
-        await sleep(pace(trickHold(snap.last_completed_trick)));
+        const show = await signature(snap, () => token === runToken);
+        if (!show) await sleep(pace(trickHold(snap.last_completed_trick)));
         if (token !== runToken) return false;
         render(snap);
+        await show?.done;
+        if (token !== runToken) return false;
       }
       return true;
     }
@@ -1132,6 +1173,7 @@
     async function startNewHand(resetMatch = false) {
       if (mp && mp.mode === "guest") return;
       closeLesson();
+      Moments.stop();
       if (sfxPrev) sfxPrev.fresh = false; // next fresh render plays the deal sound
       if (mp && mp.mode === "host") {
         selectedPass.clear();
@@ -1160,6 +1202,7 @@
 
     async function handleMultiplayerSnapshot(snap) {
       const tok = ++mpSnapToken;
+      Moments.leave();
       closeLesson();
       Lesson.dismiss();
       busy = false;
@@ -1168,7 +1211,7 @@
         busy = true;
         render(snap, snap.last_completed_trick, snap.last_trick_winner);
         await table.landed();
-        await sleep(trickHold(snap.last_completed_trick));
+        if (!await signature(snap, () => tok === mpSnapToken)) await sleep(trickHold(snap.last_completed_trick));
         if (tok !== mpSnapToken) return;
         busy = false;
         render(snap);

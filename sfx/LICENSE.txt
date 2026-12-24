@@ -1,4 +1,4 @@
-Sound effects in this folder come from Kenney's "Casino Audio" pack (www.kenney.nl),
+The card sounds in this folder come from Kenney's "Casino Audio" pack (www.kenney.nl),
 released under Creative Commons Zero (CC0 1.0):
   http://creativecommons.org/publicdomain/zero/1.0/
 
@@ -7,3 +7,13 @@ released under Creative Commons Zero (CC0 1.0):
   shuffle.mp3     <- dice-shake-1.ogg (trimmed)
 
 Attribution is not required; credit to Kenney (www.kenney.nl) is given with thanks.
+
+gunshot.mp3 is made from cz.wav in "Gunshot Sounds"
+(https://opengameart.org/content/gunshot-sounds),
+Copyright (c) 2009 Vincent Sevedge, Creative Commons Attribution 3.0:
+  http://creativecommons.org/licenses/by/3.0/
+Changes: one shot cut out, a little more bass, faded, made louder.
+
+moon-break.mp3 is mixed from rock sounds in "75 CC0 breaking / falling / hit sfx"
+by rubberduck (https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx),
+released under Creative Commons Zero (CC0 1.0).

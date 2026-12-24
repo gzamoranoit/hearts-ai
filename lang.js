@@ -33,6 +33,11 @@ Sound off|Sin sonido
 Quick play|Juego rápido
 Quick play: on|Juego rápido: sí
 Quick play: off|Juego rápido: no
+Big animations|Animaciones grandes
+Big animations: on|Animaciones grandes: sí
+Big animations: off|Animaciones grandes: no
+Animations on|Con animaciones
+Animations off|Sin animaciones
 Theme|Tema
 Menu|Menú
 Royal Deck|Baraja Real
@@ -504,6 +509,12 @@ played|jugó
 passed|pasó
 . Received|. Recibió
 Max^n|Max^n
+All yours!|¡Toda tuya!
+No returns!|¡Sin devoluciones!
+With love!|¡Con cariño!
+Own goal!|¡Autogol!
+It came back!|¡Volvió solita!
+Return to sender|Devuelta al remitente
 New to Hearts?|¿Primera vez en Corazones?
 Learn it by playing three tricks. It takes about a minute.|Te lo explico en tres rondas. Es un minuto.
 Teach me|Enséñame
@@ -662,6 +673,8 @@ Waiting for {x}|Esperando a {1}
 {w} takes the trick|{1} se lleva la ronda
 You won the last trick|Ganaste la última ronda
 {w} won the last trick|{1} ganó la última ronda
+For you, {w}!|¡Para ti, {1}!
+With love, {w}|Con cariño, {1}
 {w} wins the match|{1} gana la partida
 {w} win the match|{1} ganan la partida
 {w} wins!|¡{1} gana!
